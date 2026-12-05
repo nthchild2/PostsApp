@@ -9,9 +9,11 @@
     "scheme": "postsapp",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.nthchild.postsapp",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.nthchild.postsapp",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
