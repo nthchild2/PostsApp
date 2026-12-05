@@ -1,0 +1,35 @@
+# Release pipeline: runs only when a release tag (v<version>) is pushed.
+# See docs/WORKFLOW.md §5 for the reasoning behind tag-only builds.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  # iOS: store build, uploaded to TestFlight and sent to Beta App Review,
+  # then shared through the public link of the external testing group.
+  build_ios:
+    name: Build iOS (production)
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  testflight:
+    name: Distribute to TestFlight
+    type: testflight
+    needs: [build_ios]
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      external_groups: ['Public']
+      submit_beta_review: true
+
+  # Android: installable APK, shared through an EAS internal distribution link.
+  build_android:
+    name: Build Android (preview APK)
+    type: build
+    params:
+      platform: android
+      profile: preview
