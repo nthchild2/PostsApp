@@ -8,6 +8,7 @@ it.each([
   const theme = makeTheme(mode);
   expect(rootColors(theme)).toEqual({
     statusBar,
+    systemBackground: theme.color.bg,
     screen: {
       headerStyle: { backgroundColor: theme.color.bg },
       headerTintColor: theme.color.fg,

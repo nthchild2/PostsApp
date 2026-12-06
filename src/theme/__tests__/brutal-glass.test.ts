@@ -51,13 +51,17 @@ const contrast = (a: string, b: string) => {
 
 describe.each(['light', 'dark'] as const)('contrast in %s mode', (m) => {
   const c = () => mode(m).color;
+  const grounds = ['bg', 'surface', 'surfaceSunken'] as const;
+  const onGrounds = <T extends string>(names: readonly T[]) =>
+    names.flatMap((name) => grounds.map((ground) => [name, ground] as const));
+
   it.each([
-    ['fg', 'bg'], ['fg', 'surface'], ['fgMuted', 'bg'], ['fgMuted', 'surface'],
-    ['onPrimary', 'primary'], ['onAccent', 'accent'], ['dangerText', 'bg'],
+    ...onGrounds(['fg', 'fgMuted', 'fgSubtle', 'dangerText'] as const),
+    ['onPrimary', 'primary'], ['onAccent', 'accent'],
   ] as const)('%s on %s is at least 4.5:1', (text, background) => {
     expect(contrast(c()[text], c()[background])).toBeGreaterThanOrEqual(4.5);
   });
-  it('borderStrong on surface is at least 3:1', () => {
-    expect(contrast(c().borderStrong, c().surface)).toBeGreaterThanOrEqual(3);
+  it.each(onGrounds(['borderStrong'] as const))('%s on %s is at least 3:1', (border, background) => {
+    expect(contrast(c()[border], c()[background])).toBeGreaterThanOrEqual(3);
   });
 });

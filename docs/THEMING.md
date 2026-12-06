@@ -94,6 +94,8 @@ tokens/
 }
 ```
 
+**Colours are hex strings** (`"#f4f4f8"`), not the 2025.10 Colour Module's object form (`{ "colorSpace": "srgb", "components": [...] }`). Hex is what Style Dictionary and most tools also accept, and it stays readable for hand edits, which is how these files are maintained (§8). The cost: a strictly 2025.10 reader would reject them. The package accepts both forms, so converting later changes nothing in the app.
+
 **Why one file per mode:** the stable spec has no "modes" field. Its **Resolver Module** ([2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-resolver-20251028/)) handles theming by combining token *sets* according to *modifiers*, such as mode. Our `theme.json` follows the same idea in a minimal form: for each mode, which files to merge. It can be replaced by a real resolver document once tool support arrives. As of late 2025, Style Dictionary had not shipped resolver support.
 
 ---
@@ -112,7 +114,7 @@ tokens/*.tokens.json  ──build──▶  src/theme/generated/<theme>.ts  ─�
 - **Build time, not runtime:** no JSON parsing or reference resolution on the device. Themes are plain objects, so switching costs a re-render.
 - **Commands, theme folder format and errors:** the [package README](https://github.com/nthchild2/dtcg-react-native#readme). `npm run tokens:build` and `npm run tokens:check` run its CLI. The app's tests use a theme written directly in TypeScript (`src/theme/__tests__/theme.helper.ts`), so they don't depend on the build.
 - **What the package expects:** standard DTCG in px, ms or s, hex or sRGB colours, typography with a line-height multiplier and the font file's name as `fontFamily`, and shadows as DTCG shadow objects. It rejects anything else (`em`, `rem`, `rgba()` strings, unknown types) rather than guessing. Any top-level group outside the contract's seven (for example `palette`) is private to the theme. A source that isn't DTCG has to be converted to DTCG first (§8).
-- Generated files are committed, so TypeScript, Jest and reviewers see them without Metro. `npm run tokens:check` rebuilds and fails if the output changed; CI runs it once CI exists.
+- Generated files are committed, so TypeScript, Jest and reviewers see them without Metro. `npm run tokens:check` rebuilds and fails if the output changed. `npm test` runs it first, so tests never pass against stale output; CI runs it once CI exists.
 
 ### Code layout (Decided)
 
