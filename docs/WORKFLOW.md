@@ -1,5 +1,7 @@
 # Development Workflow
 
+> Also on the [docs site](https://nthchild2.github.io/PostsApp/docs/WORKFLOW/). <!-- repo-only -->
+
 How code moves from an idea to a build in a reviewer's hands. Each section records the decision and the reasoning behind it.
 
 > Status markers: **In place** = configured and working. **Planned** = decided, not yet set up.

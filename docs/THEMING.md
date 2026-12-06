@@ -1,5 +1,7 @@
 # Theming
 
+> Also on the [docs site](https://nthchild2.github.io/PostsApp/docs/THEMING/). <!-- repo-only -->
+
 How the app supports interchangeable themes ("skins"), how design tokens are written and ingested, and how light and dark mode fit in.
 
 > Status markers: **Proposed** = written down, awaiting my sign-off. **Decided** = agreed. **Open** = still to decide.

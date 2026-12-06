@@ -1,5 +1,7 @@
 # Architecture
 
+> Also on the [docs site](https://nthchild2.github.io/PostsApp/docs/ARCHITECTURE/). <!-- repo-only -->
+
 How the code is organised: what belongs to this app and what is reusable, how folders follow the navigation, and how data and actions move between layers.
 
 > Status markers: **Decided** = agreed. **Open** = still to decide.
