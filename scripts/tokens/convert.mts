@@ -40,7 +40,13 @@ export function toMs(duration: Duration): number {
 const hexByte = (n: number) => Math.round(n).toString(16).padStart(2, '0');
 
 export function toColor(color: Color): string {
-  if (typeof color === 'string') return color.toLowerCase();
+  if (typeof color === 'string') {
+    // Hex only: React Native's support for other CSS colour syntaxes varies by version and platform.
+    if (!/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) {
+      throw new Error(`Unsupported colour "${color}": use a hex value or an srgb colour object`);
+    }
+    return color.toLowerCase();
+  }
   if (color.colorSpace !== 'srgb') {
     throw new Error(`Unsupported colour space "${color.colorSpace}": only srgb is supported`);
   }

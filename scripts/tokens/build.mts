@@ -40,16 +40,32 @@ export type BuildOptions = {
   only?: string[];
   /** Import path of the contract types, as seen from the generated file. */
   typesImport?: string;
+  /** Delete `.ts` files in `outDir` that this build didn't write (themes removed or renamed). */
+  prune?: boolean;
 };
 
+/** Theme ids become file names, so they're kept to a safe, predictable form. */
+const ID_FORMAT = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
 /** Builds every theme in `tokensDir` into `outDir`. Returns the paths written. */
-export async function buildThemes({ tokensDir, outDir, only, typesImport = '../types' }: BuildOptions): Promise<string[]> {
+export async function buildThemes({
+  tokensDir,
+  outDir,
+  only,
+  typesImport = '../types',
+  prune = false,
+}: BuildOptions): Promise<string[]> {
   const folders = await themeFolders(tokensDir, only);
   const written: string[] = [];
+  const folderById = new Map<string, string>();
 
   for (const folder of folders) {
     const dir = path.join(tokensDir, folder);
     const manifest = await readManifest(dir, folder);
+    const other = folderById.get(manifest.id);
+    if (other) throw new Error(`Theme "${manifest.id}": the id is used by both ${other}/ and ${folder}/`);
+    folderById.set(manifest.id, folder);
+
     const modes: Partial<Record<Mode, unknown>> = {};
     for (const mode of MODES) {
       const files = manifest.modes[mode];
@@ -61,6 +77,13 @@ export async function buildThemes({ tokensDir, outDir, only, typesImport = '../t
     await mkdir(outDir, { recursive: true });
     await writeFile(file, renderModule(definition, folder, typesImport));
     written.push(file);
+  }
+
+  if (prune) {
+    for (const name of await tsFiles(outDir)) {
+      const file = path.join(outDir, name);
+      if (!written.includes(file)) await rm(file);
+    }
   }
   return written;
 }
@@ -88,6 +111,7 @@ async function readManifest(dir: string, folder: string): Promise<Manifest> {
   };
 
   if (typeof manifest.id !== 'string' || !manifest.id) fail('theme.json needs an "id"');
+  if (!ID_FORMAT.test(manifest.id)) fail(`id "${manifest.id}" must be lowercase letters, digits and dashes`);
   if (typeof manifest.name !== 'string' || !manifest.name) fail('theme.json needs a "name"');
   const declared = Object.keys(manifest.modes ?? {});
   if (declared.length === 0) fail('theme.json declares no modes');
@@ -119,7 +143,11 @@ async function buildMode(themeId: string, mode: Mode, files: string[]) {
   try {
     tokens = (await sd.getPlatformTokens('rn', { cache: false })).allTokens;
   } catch (err) {
-    throw new Error(`Theme "${themeId}" (${mode}): ${(err as Error).message}`);
+    // Style Dictionary doesn't name the token when the broken reference sits inside a
+    // composite value (a shadow's colour, a type style's font), so find the holders ourselves.
+    const holders = await tokensWithBrokenReferences(sd);
+    const where = holders.length ? `\nTokens with a broken reference: ${holders.map((p) => `"${p}"`).join(', ')}` : '';
+    throw new Error(`Theme "${themeId}" (${mode}): ${(err as Error).message}${where}`);
   }
 
   const theme: Record<string, unknown> = { mode };
@@ -134,6 +162,30 @@ async function buildMode(themeId: string, mode: Mode, files: string[]) {
     }
   }
   return theme;
+}
+
+type TokenTree = { [key: string]: TokenTree | unknown };
+
+/** Paths of the tokens whose value (at any depth) references a token that doesn't exist. */
+async function tokensWithBrokenReferences(sd: StyleDictionary): Promise<string[]> {
+  await sd.hasInitialized;
+  const values = new Map<string, unknown>();
+  const collect = (node: TokenTree, trail: string[]) => {
+    for (const [key, child] of Object.entries(node)) {
+      if (key.startsWith('$') || !child || typeof child !== 'object') continue;
+      const childTree = child as TokenTree;
+      if ('$value' in childTree) values.set([...trail, key].join('.'), childTree.$value);
+      else collect(childTree, [...trail, key]);
+    }
+  };
+  collect(sd.tokens as TokenTree, []);
+
+  const references = (value: unknown): string[] => {
+    if (typeof value === 'string') return [...value.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
+    if (value && typeof value === 'object') return Object.values(value).flatMap(references);
+    return [];
+  };
+  return [...values].filter(([, value]) => references(value).some((ref) => !values.has(ref))).map(([p]) => p);
 }
 
 function setPath(target: Record<string, unknown>, keys: string[], value: unknown) {
@@ -221,7 +273,7 @@ async function main() {
     return;
   }
 
-  const written = await buildThemes({ tokensDir, outDir });
+  const written = await buildThemes({ tokensDir, outDir, prune: true });
   console.log(written.length ? written.map((f) => `wrote ${path.relative(root, f)}`).join('\n') : 'No themes in tokens/.');
 }
 

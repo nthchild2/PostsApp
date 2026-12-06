@@ -30,6 +30,13 @@ test('toColor normalises hex strings to lowercase', () => {
   assert.equal(toColor('#FFFFFF'), '#ffffff');
 });
 
+test('toColor rejects colour strings React Native may not render', () => {
+  assert.throws(() => toColor('oklch(0.7 0.1 200)'), /oklch/);
+  assert.throws(() => toColor('red'), /red/);
+  assert.equal(toColor('#ABC'), '#abc');
+  assert.equal(toColor('#00000099'), '#00000099');
+});
+
 test('toColor turns srgb objects into hex, with alpha when below 1', () => {
   assert.equal(toColor({ colorSpace: 'srgb', components: [0, 0, 0], alpha: 0.6 }), '#00000099');
   assert.equal(toColor({ colorSpace: 'srgb', components: [1, 1, 1], hex: '#ffffff' }), '#ffffff');

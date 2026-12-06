@@ -1,0 +1,1 @@
+{ "id": "broken-composite-reference", "name": "Broken composite reference", "defaultMode": "light", "modes": { "light": ["light.tokens.json"] } }

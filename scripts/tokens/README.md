@@ -30,7 +30,7 @@ Only the contract's top-level groups (`color`, `type`, `font`, `space`, `radius`
 
 | Command | What it does | When to run it |
 |---|---|---|
-| `npm run tokens:build` | Builds every theme in `tokens/` into `src/theme/generated/`. | After changing any token file. Commit the generated files with the token change. |
+| `npm run tokens:build` | Builds every theme in `tokens/` into `src/theme/generated/`, and deletes generated files whose theme no longer exists (removed or renamed). | After changing any token file. Commit the generated files with the token change. |
 | `npm run tokens:check` | Builds into a temp folder and compares with `src/theme/generated/`. Exits 1 and lists the files that differ. | Before committing, and in CI once CI exists. It catches token edits committed without a rebuild, and hand edits to generated files. |
 | `npm run tokens:fixture` | Rebuilds the test theme (`__fixtures__/test-theme`) into `src/theme/__fixtures__/test-theme.ts`. | After changing the test theme or the build. The app's tests import this file, and the typecheck checks it against the contract. |
 | `npm run test:scripts` | Runs the build's own tests with Node's built-in test runner. | After changing `convert.mts` or `build.mts`. |
@@ -75,15 +75,17 @@ A theme can support only one mode. `defaultMode` is used whenever the requested 
 | `shadow` | `{ boxShadow: '3px 3px 0px 0px #000000' }`, ready to spread into a style |
 | `transition` | `{ duration, easing }` (easing is a cubic-bezier array) |
 
-Anything React Native can't express exactly fails the build instead of being guessed: `rem` or `em` units, non-sRGB colours, and unknown token types.
+Anything React Native can't express exactly fails the build instead of being guessed: `rem` or `em` units, colour strings that aren't hex, non-sRGB colour objects, and unknown token types.
 
 ## When the build fails
 
 Every error names the theme, and the mode or token where it can:
 
 - `Theme "x": defaultMode "dark" is not one of its modes (light)`: fix `theme.json`.
+- `Theme "x": id "My Theme" must be lowercase letters, digits and dashes`: the id becomes the generated file's name.
+- `Theme "x": the id is used by both a/ and b/`: two theme folders declare the same id.
 - `Theme "x": token file "y.tokens.json" (mode "light") not found`: a path in `theme.json` is wrong.
-- `Theme "x" (light): Reference Errors: … {color.bg} tries to reference {color.nope}, which is not defined.`: a `{reference}` points at a token that doesn't exist in that mode's files.
+- `Theme "x" (light): Reference Errors: … tries to reference {color.nope}, which is not defined. Tokens with a broken reference: "color.bg"`: a `{reference}` points at a token that doesn't exist in that mode's files. The last line names the token holding it, even inside a shadow or type style.
 - `Theme "x" (dark), token "space.4": Unsupported unit "rem"`: the value can't be converted. Write it in `px`.
 
 ## Adding a theme

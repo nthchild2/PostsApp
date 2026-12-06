@@ -139,7 +139,7 @@ Brutal-Glass was written for CSS. The build turns its values into what React Nat
 | Source | In the generated theme |
 |---|---|
 | `"16px"` | `16` (a number) |
-| `letterSpacing: "-0.02em"` | points: em × font size, e.g. `-0.32` at 16px |
+| `letterSpacing: "-0.02em"` | points: em × font size, e.g. `-0.32` at 16px. Done by the Brutal-Glass import, since DTCG dimensions only allow px and rem; the build itself rejects em. |
 | A CSS font stack (`"Inter", system-ui, ...`) plus a weight | The name of one loaded font file per family and weight (e.g. `Inter_600SemiBold`). On Android, `fontWeight` doesn't select a custom font's weight, so each text style names its exact font. |
 | `"3px 3px 0 0 #000000"` (brick shadow) | Passed through as a `boxShadow` string, which React Native supports on the New Architecture |
 | Colours with `{ light, dark }` values | Split into `light.tokens.json` and `dark.tokens.json` |

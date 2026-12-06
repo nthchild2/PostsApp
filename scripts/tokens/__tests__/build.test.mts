@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -51,12 +51,35 @@ test('produces byte-identical output on every run', async () => {
   assert.equal(await readFile(a.files[0], 'utf8'), await readFile(b.files[0], 'utf8'));
 });
 
-test('fails on a broken reference, naming the theme and the token', async () => {
+test('fails on a broken reference, naming the theme and the token holding it', async () => {
   await assert.rejects(build('broken-reference'), (err: Error) => {
     assert.match(err.message, /broken-reference/);
-    assert.match(err.message, /color\.(bg|nope)/);
+    assert.match(err.message, /broken reference: "color\.bg"/);
     return true;
   });
+});
+
+test('names the holding token when the broken reference is inside a composite value', async () => {
+  await assert.rejects(build('broken-composite-reference'), /broken reference: "elevation\.card"/);
+});
+
+test('fails when two themes share an id', async () => {
+  const out = await outDir();
+  await assert.rejects(
+    buildThemes({ tokensDir: fixtures, outDir: out, only: ['dup-a', 'dup-b'] }),
+    /Theme "dup".*dup-a.*dup-b/s,
+  );
+});
+
+test('rejects an id that is not a safe file name', async () => {
+  await assert.rejects(build('bad-id'), /id "\.\.\/escape"/);
+});
+
+test('with prune, removes generated files for themes that no longer exist', async () => {
+  const out = await outDir();
+  await writeFile(path.join(out, 'old-theme.ts'), '// stale');
+  await buildThemes({ tokensDir: fixtures, outDir: out, only: ['test-theme'], prune: true });
+  assert.deepEqual((await readdir(out)).sort(), ['test-theme.ts']);
 });
 
 test('fails when defaultMode is not one of the modes', async () => {

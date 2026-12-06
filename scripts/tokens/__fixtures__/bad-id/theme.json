@@ -1,0 +1,9 @@
+{
+  "id": "../escape",
+  "name": "Test theme",
+  "defaultMode": "light",
+  "modes": {
+    "light": ["base.tokens.json", "light.tokens.json"],
+    "dark": ["base.tokens.json", "dark.tokens.json"]
+  }
+}
