@@ -1,7 +1,6 @@
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { fonts, rootColors, useTheme } from '@/theme';
@@ -11,7 +10,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts(fonts);
-  const { statusBar, systemBackground, screen } = rootColors(useTheme());
+  const { systemBackground, screen } = rootColors(useTheme());
 
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync();
@@ -23,10 +22,5 @@ export default function RootLayout() {
 
   if (!loaded && !error) return null;
 
-  return (
-    <>
-      <StatusBar style={statusBar} />
-      <Stack screenOptions={screen} />
-    </>
-  );
+  return <Stack screenOptions={screen} />;
 }
