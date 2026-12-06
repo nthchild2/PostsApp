@@ -127,6 +127,29 @@
         }
       },
       "$description": "Brutal-Glass shadow-brick-md. Brick, medium: buttons. Hard, zero blur, always black; absorbed on press."
+    },
+    "focus": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{palette.signal.500}",
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "$description": "Brutal-Glass shadow-glow-focus, ring only: a 2px signal-lime ring around the focused field. Same in both modes. Its soft 16px glow is left out until dtcg-react-native supports layered shadows."
     }
   }
 }

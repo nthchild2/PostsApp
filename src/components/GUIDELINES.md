@@ -18,7 +18,7 @@ There are two kinds of component, built for different reasons:
 | Rule | Shared | Local |
 |---|---|---|
 | [Single responsibility](#single-responsibility) | Yes | Yes |
-| [Props extend and spread](#open-closed-and-liskov) | Yes | Optional; use it when the piece wraps one element and callers style it |
+| [Props extend and spread](#open-closed-and-liskov) | Yes | Optional; use it when callers style or configure the piece |
 | [Interface segregation](#interface-segregation): primitives only | Yes | No: domain props (`post`, `user`) are fine |
 | [Dependency inversion](#dependency-inversion) | Yes | Yes |
 | [Styling](#styling) | Yes | Yes |
@@ -94,13 +94,18 @@ src/components/Icon/
 ## Open-closed and Liskov
 
 **Rule (shared components; optional for local ones):** a component is closed for modification and open for extension.
-- Its props are its own props plus **everything its outermost element accepts**, minus the ones it redefines.
+- Its props are its own props plus **everything its primary element accepts**, minus the ones it redefines.
 - It spreads the rest onto that element, so it can be used wherever that element could: Liskov substitution.
+- **The primary element is the one callers mostly want to configure, not necessarily the outermost one.** For Button it's the `Pressable`, which is also the outermost. For a search field it's the `TextInput`, even though a `View` frame wraps it: callers want `value`, `onChangeText` and `placeholder`, not the frame's props.
+- **Props can go to more than one element.** Other sub-components get their own props object, named after the piece: `containerProps` for a frame, `clearButtonProps` for a button inside. Each is spread onto its piece after that piece's defaults, so a caller can override anything in any piece.
+- This is guidance for keeping components extensible, not a fixed shape. Pick whatever split lets callers reach every piece they could reasonably need.
 - **Defaults, not locks.** What the component sets (a role, a size, a colour) is its default. A caller who passes something else gets it. These are best practices, not laws: misusing an override is the caller's responsibility, and a component never closes off a possibility to stop a mistake nobody makes by accident.
 
 **Why:** when every customisation (a margin, a `testID`, an accessibility hint, a `ref`) needs a new prop, the component gets edited for every new caller. If it passes through everything its element supports, and lets callers override its defaults, it never needs to be.
 
 ### The props pattern
+
+The one-element case, where the primary element is also the outermost:
 
 ```tsx
 type OwnProps = {
@@ -115,6 +120,22 @@ export type ButtonProps = OwnProps & Omit<ComponentPropsWithRef<typeof Pressable
 - **Use `ComponentPropsWithRef<typeof Element>`** so the props include `ref`. In React 19 `ref` is a normal prop, so spreading `rest` forwards it; there's no `forwardRef`.
 - **`Omit` only what the component redefines:** a prop it replaces with its own (Button's `label` replaces `children`), or one it keeps the name of but gives a different type (Icon's `size` takes `'sm' | 'md'`, not a number). Don't omit a prop just because the component sets a default for it.
 - **Callers type refs as `ComponentRef<typeof Pressable>`**, not `View` or `Pressable`. React Native 0.88 elements are function components, so their names aren't instance types.
+
+When the primary element sits inside a frame, the rest goes to it and each other piece gets a props object:
+
+```tsx
+type OwnProps = {
+  /** Props for the frame around the input: margins, width, a testID. */
+  containerProps?: ComponentPropsWithRef<typeof View>;
+  /** Props for the clear (×) button; override its label, icon or onPress. */
+  clearButtonProps?: Partial<IconButtonProps>;
+};
+
+/** Everything TextInput accepts: the input is the primary element. */
+export type SearchFieldProps = OwnProps & ComponentPropsWithRef<typeof TextInput>;
+```
+
+- `ref`, `style` and the rest go to the `TextInput`. The frame's style comes in through `containerProps.style`.
 
 ### Defaults first, then the caller
 

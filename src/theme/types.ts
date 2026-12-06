@@ -47,7 +47,7 @@ export type Theme = {
   font: Record<'body' | 'mono', string>;
   space: Record<'0' | '1' | '2' | '3' | '4' | '5' | '6' | '8' | '10' | '12' | 'gutter', number>;
   radius: Record<'control' | 'card' | 'badge' | 'pill', number>;
-  elevation: Record<'card' | 'control', { boxShadow: string }>;
+  elevation: Record<'card' | 'control' | 'focus', { boxShadow: string }>;
   motion: Record<'feedback' | 'object', Motion>;
 };
 

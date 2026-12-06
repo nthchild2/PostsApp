@@ -20,7 +20,7 @@ For how things look (hierarchy, spacing, colour), use the `ui-design-principles`
    - **Local component:** goes in the `components/` folder of the nearest common parent of what uses it: a component, a screen, or the route folder above the screens that share it.
    - **Screen:** a route's orchestrator; goes in `src/screens/`, mirroring `src/app/` ([where screens live](../../../src/screens/GUIDELINES.md#where-screens-live)).
 2. Read the matching guide in full. Its examples are checked against this project's React, React Native and testing-library versions; follow them over what you remember.
-3. **Components:** decide the one job ([single responsibility](../../../src/components/GUIDELINES.md#single-responsibility)). Anything that fetches, reads a store or navigates stays in the screen. For a shared component, pick the outermost element and list the props the component decides itself; those get omitted from the base.
+3. **Components:** decide the one job ([single responsibility](../../../src/components/GUIDELINES.md#single-responsibility)). Anything that fetches, reads a store or navigates stays in the screen. For a shared component, pick the primary element (the one callers mostly configure, not necessarily the outermost) and list the props the component redefines; those get omitted from the base. Other pieces callers may need to reach get their own props object (`containerProps`, `clearButtonProps`).
 4. **Screens:** list what the screen gathers (params, store slices, service calls) and what it hands down ([what a screen does](../../../src/screens/GUIDELINES.md#what-a-screen-does)).
 
 If a rule doesn't fit a case, say so and explain why rather than quietly breaking it. If the guidelines are wrong or missing something, propose a change to them.
@@ -39,7 +39,7 @@ Check each line that applies, and fix what fails.
 
 **Shared components** (`src/components/`)
 
-- [ ] Props are `OwnProps & Omit<ComponentPropsWithRef<typeof Element>, ...>`, omitting only the props the component redefines ([open-closed and Liskov](../../../src/components/GUIDELINES.md#open-closed-and-liskov)).
+- [ ] Props are `OwnProps & Omit<ComponentPropsWithRef<typeof Primary>, ...>` for the primary element, omitting only the props the component redefines; other pieces take a props object each ([open-closed and Liskov](../../../src/components/GUIDELINES.md#open-closed-and-liskov)).
 - [ ] Defaults, not locks: the component's defaults are set first (every alias, `role`/`accessibilityRole`), then `{...rest}`, so a caller can override any of them.
 - [ ] The caller's `style` merges after the component's, and a function `style` (Pressable) is called with the state.
 - [ ] Optional content comes in through `children` or slot props, not boolean flags.
