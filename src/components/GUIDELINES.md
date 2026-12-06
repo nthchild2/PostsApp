@@ -22,7 +22,7 @@ There are two kinds of component, built for different reasons:
 | [Interface segregation](#interface-segregation): primitives only | Yes | No: domain props (`post`, `user`) are fine |
 | [Dependency inversion](#dependency-inversion) | Yes | Yes |
 | [Styling](#styling) | Yes | Yes |
-| [Testing](#testing) | Yes | Yes, or covered by the parent's test while the piece is small |
+| [Testing](#testing) | Deferred | Deferred |
 
 **Both kinds are dumb by default.** They get data and handlers from the screen, and keep their own state only when there's a reason: an open/closed toggle, an input's text before it's submitted. Fetching, store reads and navigation stay in the screen ([screen guidelines](../screens/GUIDELINES.md#what-a-screen-does)).
 
@@ -56,7 +56,7 @@ Rungs 1–3 are local. The top rung is decided by where a component *could* be u
 
 - rename it away from the domain (`PostList` → `List`)
 - replace domain props with primitives, `children` or slot props
-- apply every shared rule in the table: extend and spread the outer element's props, and add the full test
+- apply every shared rule in the table: extend and spread the outer element's props
 
 **Hooks climb the same ladder.** A hook lives in the `hooks/` folder next to what uses it, moves up to the nearest common parent when another place needs it, and reaches `src/hooks/` once any part of the app could use it.
 
@@ -243,30 +243,4 @@ export function usePostsApi(): PostsApi {
 
 ## Testing
 
-**Rule (shared components; local ones per the [table](#shared-and-local-components)):** every shared component has a React Native Testing Library test next to it (`Button.test.tsx`). A local component gets its own test once it has behaviour of its own; while it's small, its parent's test covers it. Either way, a test checks what a user gets, not how the component is built.
-
-```tsx
-import { render, screen, userEvent } from '@testing-library/react-native';
-import { Button } from './Button';
-
-it('is a button named by its label that calls onPress', async () => {
-  const user = userEvent.setup();
-  const onPress = jest.fn();
-  await render(<Button label="Save" onPress={onPress} />);
-  await user.press(screen.getByRole('button', { name: 'Save' }));
-  expect(onPress).toHaveBeenCalledTimes(1);
-});
-
-it('passes Pressable props and style through to the outer element', async () => {
-  await render(<Button label="Save" testID="save" accessibilityHint="Saves the post" style={{ marginTop: 8 }} />);
-  const button = screen.getByTestId('save');
-  expect(button).toHaveStyle({ marginTop: 8 });
-  expect(button).toHaveProp('accessibilityHint', 'Saves the post');
-});
-```
-
-- **Cover two things:**
-  - its behaviour, found by role and name the way a screen reader would
-  - that `style` and other spread props reach the outer element (when it uses the props pattern)
-- **`render` is async in this version of RNTL:** `await render(...)`. Use `userEvent` for presses and typing.
-- **No snapshots.** They break on every style change and don't say what's wrong.
+**Deferred.** What to test, how and why will be decided later. Don't add tests for now.

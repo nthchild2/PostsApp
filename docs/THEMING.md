@@ -114,9 +114,9 @@ tokens/*.tokens.json  ──build──▶  src/theme/generated/<theme>.ts  ─�
 - **No command to run (Decided 2026-12-05):** `metro.config.js` wraps the config with `withDtcgReactNative`. When Metro starts (dev server and release bundles), it builds the themes before bundling; while the dev server runs, editing a token file rebuilds them and the app hot-reloads. Chosen over a Metro transformer that imports DTCG files directly, which loses the typed, committed output and can't tell when a theme's token files change.
 - **Type safety:** the generated objects are checked with `satisfies ThemeDefinition`. **A theme that misses a semantic token fails the typecheck**, so an incomplete theme can't ship.
 - **Build time, not runtime:** no JSON parsing or reference resolution on the device. Themes are plain objects, so switching costs a re-render.
-- **Commands, theme folder format and errors:** the [package README](https://github.com/nthchild2/dtcg-react-native#readme). `npm run tokens:build` and `npm run tokens:check` run its CLI. The app's tests use a theme written directly in TypeScript (`src/theme/__tests__/theme.helper.ts`), so they don't depend on the build.
+- **Commands, theme folder format and errors:** the [package README](https://github.com/nthchild2/dtcg-react-native#readme). `npm run tokens:build` and `npm run tokens:check` run its CLI.
 - **What the package expects:** standard DTCG in px, ms or s, hex or sRGB colours, typography with a line-height multiplier and the font file's name as `fontFamily`, and shadows as DTCG shadow objects. It rejects anything else (`em`, `rem`, `rgba()` strings, unknown types) rather than guessing. Any top-level group outside the contract's seven (for example `palette`) is private to the theme. A source that isn't DTCG has to be converted to DTCG first (§8).
-- Generated files are committed, so TypeScript, Jest and reviewers see them without Metro. `npm run tokens:check` rebuilds and fails if the output changed. `npm test` runs it first, so tests never pass against stale output; CI runs it once CI exists.
+- Generated files are committed, so TypeScript, Jest and reviewers see them without Metro. `npm run tokens:check` rebuilds and fails if the output changed; CI runs it once CI exists.
 
 ### Code layout (Decided)
 

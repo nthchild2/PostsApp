@@ -33,7 +33,6 @@ A screen's folder holds only what that screen needs:
 ```
 src/screens/main/Feed/
   FeedScreen.tsx
-  FeedScreen.test.tsx
   components/        local components (src/components/GUIDELINES.md#shared-and-local-components)
   hooks/             local hooks, including the view-model hook if it has one
   utils/
@@ -201,91 +200,9 @@ export default function FeedScreen() {
 ```
 
 - If the view-model hook itself grows, split it the same way you split components: smaller local hooks in the same `hooks/` folder.
-- A hook that another screen needs moves to `src/hooks/` and is rewritten so it doesn't depend on this screen ([shared and local components](../components/GUIDELINES.md#shared-and-local-components)).
+- A hook that another screen needs climbs the [promotion ladder](../components/GUIDELINES.md#the-promotion-ladder): to the nearest common parent's `hooks/`, and to `src/hooks/` only once any part of the app could use it.
 - Don't add a view-model hook to a screen that doesn't need one ([ARCHITECTURE §5](../../docs/ARCHITECTURE.md#5-screens-orchestrate-decided)).
 
 ## Testing screens
 
-Every screen has a test next to it. It renders the screen with a **fake service** in the context provider (provisional, like the context hook itself), and checks what the user sees and what the screen asks the service to do:
-
-```tsx
-import { render, screen, userEvent } from '@testing-library/react-native';
-import { type PostsService, PostsServiceContext } from '@/services/posts';
-import FeedScreen from './FeedScreen';
-
-function fakePostsService(overrides: Partial<PostsService> = {}): PostsService {
-  return {
-    fetchPosts: jest.fn().mockResolvedValue([
-      { id: 1, title: 'First post', body: 'One' },
-      { id: 2, title: 'Second post', body: 'Two' },
-    ]),
-    fetchPost: jest.fn(),
-    favoritePost: jest.fn().mockResolvedValue(undefined),
-    ...overrides,
-  };
-}
-
-function renderFeed(service: PostsService) {
-  return render(
-    <PostsServiceContext value={service}>
-      <FeedScreen />
-    </PostsServiceContext>,
-  );
-}
-
-it('shows the posts the service returns', async () => {
-  await renderFeed(fakePostsService());
-  expect(await screen.findByText('First post')).toBeOnTheScreen();
-  expect(screen.getByText('Second post')).toBeOnTheScreen();
-});
-
-it('favorites a post through the service', async () => {
-  const user = userEvent.setup();
-  const service = fakePostsService();
-  await renderFeed(service);
-  const favoriteButtons = await screen.findAllByRole('button', { name: 'Favourite' });
-  await user.press(favoriteButtons[1]);
-  expect(service.favoritePost).toHaveBeenCalledWith(2);
-});
-
-it('offers a retry when the posts fail to load', async () => {
-  const user = userEvent.setup();
-  const service = fakePostsService();
-  jest.mocked(service.fetchPosts).mockRejectedValueOnce(new Error('offline'));
-  await renderFeed(service);
-  await user.press(await screen.findByRole('button', { name: 'Try again' }));
-  expect(await screen.findByText('First post')).toBeOnTheScreen();
-});
-```
-
-- **Cover:**
-  - the data shown
-  - each action reaching the service with the right arguments
-  - each UX §7 state the screen renders
-- **Rendering:** `await render(...)`. Use `findBy…` for anything that appears after loading.
-- **Fakes:** build them from the service's type, so they break when the service changes.
-
-**A screen that reads route params needs a router.** Render it through its real route file with `renderRouter` from `expo-router/testing-library`, which also checks the one-line re-export:
-
-```tsx
-import { renderRouter, screen } from 'expo-router/testing-library';
-import type { ReactNode } from 'react';
-import PostRoute from '@/app/post/[id]';
-import { type PostsService, PostsServiceContext } from '@/services/posts';
-
-it('reads the post id from the route', async () => {
-  const service: PostsService = {
-    fetchPosts: jest.fn(),
-    fetchPost: jest.fn().mockResolvedValue({ id: 7, title: 'Seventh post', body: 'Seven' }),
-    favoritePost: jest.fn(),
-  };
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <PostsServiceContext value={service}>{children}</PostsServiceContext>
-  );
-  await renderRouter({ 'post/[id]': PostRoute }, { initialUrl: '/post/7', wrapper });
-  expect(await screen.findByText('Seventh post')).toBeOnTheScreen();
-  expect(service.fetchPost).toHaveBeenCalledWith(7);
-});
-```
-
-A view-model hook can also be tested on its own with `renderHook`, wrapped in the same provider, when its logic is worth testing apart from the layout.
+**Deferred.** What to test, how and why will be decided later. Don't add tests for now.
