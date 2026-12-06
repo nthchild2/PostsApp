@@ -11,6 +11,7 @@ Every screen shows text, and every component that shows text would otherwise map
 - Wraps React Native's `Text`.
 - `variant`: a key of `theme.type` (`caption`, `bodySmall`, `body`, `title`, `headline`). Default `body`.
 - `color`: a key of `theme.color`. Default `fg`.
+- A Text nested inside another Text keeps its parent's style and colour, and applies only what it's given, the way React Native text inherits.
 - `mono`: uses `theme.font.mono` and keeps the variant's size, line height and spacing. For lines like "5 comments".
 - Defaults, not locks: everything React Native's `Text` takes passes through, and the caller's `style` merges last, so a caller can override any default.
 

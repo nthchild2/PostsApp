@@ -49,3 +49,14 @@ it('lets the caller override its defaults', async () => {
   expect(text()).toHaveStyle({ color: '#ff0000', marginTop: 8 });
   expect(text()).toHaveProp('numberOfLines', 2);
 });
+
+it("keeps its parent's style and colour when nested, unless it sets its own", async () => {
+  await render(
+    <Text variant="title" color="fgMuted">
+      Hello <Text color="primary">there</Text> and <Text mono>more</Text>
+    </Text>,
+  );
+  expect(screen.getByText('there')).toHaveStyle({ color: '#0000ff' });
+  expect(screen.getByText('there')).not.toHaveStyle({ fontSize: 16 });
+  expect(screen.getByText('more')).not.toHaveStyle({ color: '#000000' });
+});
