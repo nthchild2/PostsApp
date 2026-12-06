@@ -44,6 +44,7 @@ Check each line that applies, and fix what fails.
 - [ ] The caller's `style` merges after the component's, and a function `style` (Pressable) is called with the state.
 - [ ] Optional content comes in through `children` or slot props, not boolean flags.
 - [ ] Props are primitives or narrow callbacks; no domain objects (`user`, `post`) ([interface segregation](../../../src/components/GUIDELINES.md#interface-segregation)).
+- [ ] It has a folder with an `index.ts` listing only its public exports; files inside import each other directly, never through the index ([its folder and index](../../../src/components/GUIDELINES.md#a-components-folder-and-its-index)).
 - [ ] It's here because any part of the app could use it, not because several screens use it today. A local component made shared was rewritten, not moved: generic name, no domain props.
 
 **Screens** (`src/screens/`, `src/app/`)

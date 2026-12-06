@@ -34,6 +34,7 @@ src/screens/main/Feed/
   components/
     PostList.tsx
     WeekCarousel/
+      index.ts
       WeekCarousel.tsx
       components/
         Controls.tsx
@@ -59,6 +60,27 @@ Rungs 1–3 are local. The top rung is decided by where a component *could* be u
 - apply every shared rule in the table: extend and spread the outer element's props
 
 **Hooks climb the same ladder.** A hook lives in the `hooks/` folder next to what uses it, moves up to the nearest common parent when another place needs it, and reaches `src/hooks/` once any part of the app could use it.
+
+### A component's folder and its index
+
+Every shared component, and any local one with pieces of its own, gets a folder with an `index.ts` that re-exports what the rest of the app may use:
+
+```
+src/components/Icon/
+  index.ts      export { Icon, type IconProps } from './Icon'; export type { IconName } from './glyphs';
+  Icon.tsx
+  glyphs.ts     internal: not in the index
+```
+
+- **Code outside the folder imports only through the index:** `import { Icon } from '@/components/Icon'`, never `'@/components/Icon/Icon'` or `'@/components/Icon/glyphs'`. Lint enforces it for `src/components/`.
+- **Files inside the folder import each other directly** (`'./Icon'`, `'./glyphs'`), never through their own index (`'.'`, `'./index'`). That makes an import cycle, which can break fast refresh. Lint enforces it.
+- **There is no `src/components/index.ts`** listing every component. Each import names its component's folder.
+
+**Why keep the index files:** the index is the component's public surface. What it doesn't list (Icon's glyph map) is internal and can change freely, and the files behind it can be split without changing anyone's imports. Imports also stay short.
+
+**Why no folder-wide index:** importing one thing from a file that re-exports everything loads everything it lists, slows builds and is the usual source of import cycles ([TkDodo](https://tkdodo.eu/blog/please-stop-using-barrel-files), [Atlassian](https://www.atlassian.com/blog/how-we-build/faster-builds-when-removing-barrel-files)). A per-component index lists one component and its types, so it costs almost nothing.
+
+**Trade-off accepted:** one extra file per component, and "go to definition" lands on the index first.
 
 ## Single responsibility
 
