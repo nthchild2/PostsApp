@@ -1,4 +1,4 @@
-import { theme as fixture } from '../__fixtures__/test-theme';
+import { testTheme as fixture } from './theme.helper';
 import { resolveMode, resolveTheme } from '../resolve';
 import type { ThemeDefinition } from '../types';
 

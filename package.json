@@ -50,7 +50,6 @@
     "typecheck": "tsc --noEmit",
     "tokens:build": "dtcg-react-native build",
     "tokens:check": "dtcg-react-native check",
-    "tokens:fixture": "dtcg-react-native build --config src/theme/__fixtures__/dtcg-react-native.config.json",
     "test": "jest"
   },
   "private": true

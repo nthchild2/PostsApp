@@ -1,10 +1,10 @@
 import { act, renderHook } from '@testing-library/react-native';
-import { theme as fixture } from '../__fixtures__/test-theme';
+import { testTheme as fixture } from './theme.helper';
 import { makeStyles } from '../makeStyles';
 import { useThemePreferences } from '../store';
 import type { Theme } from '../types';
 
-jest.mock('../themes', () => ({ themes: [jest.requireActual('../__fixtures__/test-theme').theme] }));
+jest.mock('../themes', () => ({ themes: [jest.requireActual('./theme.helper').testTheme] }));
 jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({ __esModule: true, default: jest.fn() }));
 
 const phoneScheme: jest.Mock = jest.requireMock('react-native/Libraries/Utilities/useColorScheme').default;

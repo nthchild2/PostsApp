@@ -1,6 +1,0 @@
-{
-  "tokensDir": "tokens",
-  "outDir": ".",
-  "groups": ["color", "type", "font", "space", "radius", "elevation", "motion"],
-  "typeImport": { "from": "../types", "name": "ThemeDefinition" }
-}

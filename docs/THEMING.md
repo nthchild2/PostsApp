@@ -110,7 +110,7 @@ tokens/*.tokens.json  ──build──▶  src/theme/generated/<theme>.ts  ─�
 - **No command to run (Decided 2026-12-05):** `metro.config.js` wraps the config with `withDtcgReactNative`. When Metro starts (dev server and release bundles), it builds the themes before bundling; while the dev server runs, editing a token file rebuilds them and the app hot-reloads. Chosen over a Metro transformer that imports DTCG files directly, which loses the typed, committed output and can't tell when a theme's token files change.
 - **Type safety:** the generated objects are checked with `satisfies Theme`. **A theme that misses a semantic token fails the typecheck**, so an incomplete theme can't ship.
 - **Build time, not runtime:** no JSON parsing or reference resolution on the device. Themes are plain objects, so switching costs a re-render.
-- **Commands, theme folder format and errors:** the [package README](https://github.com/nthchild2/dtcg-react-native#readme). `npm run tokens:build` and `npm run tokens:check` run its CLI; `npm run tokens:fixture` rebuilds the test theme the app's tests use (`src/theme/__fixtures__/`).
+- **Commands, theme folder format and errors:** the [package README](https://github.com/nthchild2/dtcg-react-native#readme). `npm run tokens:build` and `npm run tokens:check` run its CLI. The app's tests use a theme written directly in TypeScript (`src/theme/__tests__/theme.helper.ts`), so they don't depend on the build.
 - Generated files are committed, so TypeScript, Jest and reviewers see them without Metro. `npm run tokens:check` rebuilds and fails if the output changed; CI runs it once CI exists.
 
 ### Code layout (Decided)
