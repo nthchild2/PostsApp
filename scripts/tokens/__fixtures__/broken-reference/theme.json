@@ -1,1 +1,0 @@
-{ "id": "broken-reference", "name": "Broken reference", "defaultMode": "light", "modes": { "light": ["light.tokens.json"] } }

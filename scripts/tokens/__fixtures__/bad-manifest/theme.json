@@ -1,1 +1,0 @@
-{ "id": "bad-manifest", "name": "Bad manifest", "defaultMode": "dark", "modes": { "light": ["light.tokens.json"] } }

@@ -34,11 +34,11 @@
     "@types/jest": "30.0.0",
     "@types/node": "^22.20.7",
     "@types/react": "~19.3.0",
+    "dtcg-react-native": "^0.1.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
-    "style-dictionary": "^5.8.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -47,11 +47,10 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts/tokens",
-    "test:scripts": "node --test \"scripts/tokens/__tests__/*.test.mts\"",
-    "tokens:build": "node scripts/tokens/build.mts",
-    "tokens:check": "node scripts/tokens/build.mts --check",
-    "tokens:fixture": "node scripts/tokens/build.mts --fixture",
+    "typecheck": "tsc --noEmit",
+    "tokens:build": "dtcg-react-native build",
+    "tokens:check": "dtcg-react-native check",
+    "tokens:fixture": "dtcg-react-native build --config src/theme/__fixtures__/dtcg-react-native.config.json",
     "test": "jest"
   },
   "private": true

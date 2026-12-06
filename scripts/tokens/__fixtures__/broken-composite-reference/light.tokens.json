@@ -1,6 +1,0 @@
-{
-  "elevation": {
-    "$type": "shadow",
-    "card": { "$value": { "color": "{palette.nope}", "offsetX": { "value": 3, "unit": "px" }, "offsetY": { "value": 3, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 0, "unit": "px" } } }
-  }
-}

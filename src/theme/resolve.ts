@@ -29,7 +29,7 @@ export function resolveTheme(
   system: SystemScheme,
 ): Theme {
   const def = registry.find((t) => t.id === themeId) ?? registry[0];
-  if (!def) throw new Error('No themes registered. Add one to src/theme/themes.ts (see scripts/tokens/README.md).');
+  if (!def) throw new Error('No themes registered. Add one to src/theme/themes.ts (see docs/THEMING.md §5).');
   // The manifest guarantees defaultMode is one of the theme's modes, so this is always defined.
   return def.modes[resolveMode(def, preference, system)]!;
 }

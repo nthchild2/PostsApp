@@ -105,11 +105,13 @@ tokens/*.tokens.json  ──build──▶  src/theme/generated/<theme>.ts  ─�
 ```
 
 - **A build step** reads each theme's manifest, merges the files per mode, resolves `{references}`, and writes one typed TypeScript module per theme (`{ light?: Theme; dark?: Theme }`).
-- **Tool (Decided): [Style Dictionary](https://github.com/style-dictionary/style-dictionary) v5**, which uses DTCG 2025.10 as its base format, with a small custom format for the TypeScript output. Chosen over a script of our own (no code of ours to maintain or explain) and over writing themes directly in TypeScript (which drops the standard format).
+- **Tool (Decided): [Style Dictionary](https://github.com/style-dictionary/style-dictionary) v5**, which uses DTCG 2025.10 as its base format. Chosen over a script of our own and over writing themes directly in TypeScript (which drops the standard format).
+- **Packaged (Decided 2026-12-05): [`dtcg-react-native`](https://www.npmjs.com/package/dtcg-react-native)** ([source](https://github.com/nthchild2/dtcg-react-native)), a dev dependency. It wraps Style Dictionary with the React Native conversions and the typed output. It started as this repo's `scripts/tokens/` and was extracted so the app carries no build code. Its settings are in `dtcg-react-native.config.json`: the contract's groups and `typeImport` (`ThemeDefinition` from `src/theme/types.ts`).
+- **No command to run (Decided 2026-12-05):** `metro.config.js` wraps the config with `withDtcgReactNative`. When Metro starts (dev server and release bundles), it builds the themes before bundling; while the dev server runs, editing a token file rebuilds them and the app hot-reloads. Chosen over a Metro transformer that imports DTCG files directly, which loses the typed, committed output and can't tell when a theme's token files change.
 - **Type safety:** the generated objects are checked with `satisfies Theme`. **A theme that misses a semantic token fails the typecheck**, so an incomplete theme can't ship.
 - **Build time, not runtime:** no JSON parsing or reference resolution on the device. Themes are plain objects, so switching costs a re-render.
-- **How to run the scripts:** [scripts/tokens/README.md](../scripts/tokens/README.md) explains each command, when to run it, and what its errors mean.
-- Generated files are committed, so the app builds without running the token step. `npm run tokens:check` rebuilds and fails if the output changed; CI runs it once CI exists.
+- **Commands, theme folder format and errors:** the [package README](https://github.com/nthchild2/dtcg-react-native#readme). `npm run tokens:build` and `npm run tokens:check` run its CLI; `npm run tokens:fixture` rebuilds the test theme the app's tests use (`src/theme/__fixtures__/`).
+- Generated files are committed, so TypeScript, Jest and reviewers see them without Metro. `npm run tokens:check` rebuilds and fails if the output changed; CI runs it once CI exists.
 
 ### Code layout (Decided)
 
@@ -121,7 +123,8 @@ tokens/
 scripts/tokens/
   import-brutal-glass.ts    converter: source/tokens.json → DTCG files. Holds all mapping
                             and gap-filling; rerun it to re-sync, it overwrites its output
-  build.ts                  Style Dictionary config + the custom TypeScript format
+dtcg-react-native.config.json   the build's settings (the build itself is the npm package)
+metro.config.js             runs the build when Metro starts and when tokens change
 src/theme/                  the only place components get design values from
   types.ts                  the Theme type: the semantic contract (§3)
   generated/brutal-glass.ts build output, committed, never edited by hand
@@ -130,7 +133,7 @@ src/theme/                  the only place components get design values from
 src/ui/                     the component library: imports only from src/theme
 ```
 
-`npm run tokens:build` runs the build. Brutal-Glass's files live in this repo; nothing links to the `design-systems` repo.
+Metro runs the build; `npm run tokens:build` runs it by hand. Brutal-Glass's files live in this repo; nothing links to the `design-systems` repo.
 
 ### Translating web tokens for React Native
 
