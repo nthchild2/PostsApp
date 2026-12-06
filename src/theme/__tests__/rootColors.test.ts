@@ -1,0 +1,18 @@
+import { rootColors } from '../rootColors';
+import { makeTheme } from './theme.helper';
+
+it.each([
+  ['light', 'dark'],
+  ['dark', 'light'],
+] as const)('uses %s-mode colours with %s status bar text', (mode, statusBar) => {
+  const theme = makeTheme(mode);
+  expect(rootColors(theme)).toEqual({
+    statusBar,
+    screen: {
+      headerStyle: { backgroundColor: theme.color.bg },
+      headerTintColor: theme.color.fg,
+      headerTitleStyle: { fontFamily: theme.type.title.fontFamily },
+      contentStyle: { backgroundColor: theme.color.bg },
+    },
+  });
+});
