@@ -11,4 +11,4 @@
 
 ## Docs
 
-- `docs/` (except `docs/superpowers/`) and both `GUIDELINES.md` files will be mirrored to a Confluence space (not set up yet). Once it exists, a doc change is done only when its page matches: use the `confluence-sync` skill in the same task.
+- `docs/` (except `docs/superpowers/`) and both `GUIDELINES.md` files are mirrored to the [PostsApp Confluence space](https://postsapp.atlassian.net/wiki/spaces/POSTS/overview). A doc change is done only when its page matches: use the `confluence-sync` skill in the same task.

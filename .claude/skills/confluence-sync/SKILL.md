@@ -5,24 +5,22 @@ description: Keeps the Confluence mirror of this repo's docs in sync. Use this s
 
 # Confluence sync
 
-The repo is the source of truth. A Confluence space will mirror its docs, one page per file, and must never drift from it. Once the space exists, a doc change isn't done until its page matches.
+The repo is the source of truth. A Confluence space mirrors its docs, one page per file, and must never drift from it: a doc change isn't done until its page matches.
 
-**Not set up yet.** The first mirror, on the Obelisk site, was removed: PostsApp's docs go in a space on another Atlassian account. Until it exists, skip the sync and say so. When it's created, fill in below the site and its cloudId, the space key and id, the home page id, and one row per page; then the steps apply as written.
-
-- **Site:** _to be set_
-- **Space:** _to be set_. Never write PostsApp docs to the Obelisk site (`obelisk-software.atlassian.net`), which holds unrelated work.
-- **Home page:** _to be set_. Its tables list every page, with a one-line summary and the repo file.
+- **Site:** `postsapp.atlassian.net` (cloudId `d2531baf-fd23-4cdc-9d7f-2c1f91480bcb`)
+- **Space:** PostsApp, key `POSTS`, id `196611`: https://postsapp.atlassian.net/wiki/spaces/POSTS/overview. Never write PostsApp docs to the Obelisk site (`obelisk-software.atlassian.net`), which holds unrelated work.
+- **Home page:** `196723`. Its tables list every page, with a one-line summary and the repo file.
 
 ## Page map
 
 | Repo file | Page | Page id |
 |---|---|---|
-| `docs/ARCHITECTURE.md` | Architecture | |
-| `docs/UX.md` | User Experience | |
-| `docs/THEMING.md` | Theming | |
-| `docs/WORKFLOW.md` | Development Workflow | |
-| `src/components/GUIDELINES.md` | Component guidelines | |
-| `src/screens/GUIDELINES.md` | Screen guidelines | |
+| `docs/ARCHITECTURE.md` | Architecture | `262146` |
+| `docs/UX.md` | User Experience | `294913` |
+| `docs/THEMING.md` | Theming | `327681` |
+| `docs/WORKFLOW.md` | Development Workflow | `294938` |
+| `src/components/GUIDELINES.md` | Component guidelines | `196738` |
+| `src/screens/GUIDELINES.md` | Screen guidelines | `294971` |
 
 `docs/superpowers/` (specs and plans) isn't mirrored.
 
