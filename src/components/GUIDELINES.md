@@ -37,7 +37,8 @@ src/screens/main/Feed/
         Controls.tsx
 ```
 
-- A piece used by two siblings moves up to their nearest common parent's `components/`.
+- A piece used by two sibling components **within one screen** moves up to their nearest common parent's `components/`.
+- A piece needed by **a second screen** is promoted to `src/components/` (below), even when both screens sit under the same navigator. Screens never share local components.
 - Keep it to about three levels. Deeper than that usually means a piece is doing too much, or is really shared.
 
 **Promotion is a rewrite, not a move.** When a second screen needs a local component, lift it to `src/components/` and make it shared:
@@ -237,7 +238,7 @@ export function usePostsApi(): PostsApi {
 
 ## Testing
 
-**Rule:** every component has a React Native Testing Library test next to it (`Button.test.tsx`). It checks what a user gets, not how the component is built.
+**Rule (shared components; local ones per the [table](#shared-and-local-components)):** every shared component has a React Native Testing Library test next to it (`Button.test.tsx`). A local component gets its own test once it has behaviour of its own; while it's small, its parent's test covers it. Either way, a test checks what a user gets, not how the component is built.
 
 ```tsx
 import { render, screen, userEvent } from '@testing-library/react-native';
@@ -267,7 +268,7 @@ it.each(['role', 'accessibilityRole'])('keeps its own role when a caller spreads
 
 - **Cover three things:**
   - its behaviour, found by role and name the way a screen reader would
-  - that `style` and other spread props reach the outer element
-  - that the props it owns can't be overridden, under each of their names
+  - that `style` and other spread props reach the outer element (when it uses the props pattern)
+  - that the props it owns can't be overridden, under each of their names (when it uses the props pattern)
 - **`render` is async in this version of RNTL:** `await render(...)`. Use `userEvent` for presses and typing.
 - **No snapshots.** They break on every style change and don't say what's wrong.

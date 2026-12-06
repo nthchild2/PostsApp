@@ -35,7 +35,8 @@ Check each line that applies, and fix what fails.
 - [ ] No imports of API clients, `fetch`, stores (other than the theme), storage or `expo-router` navigation; a service needed deep in the tree comes through a context hook typed by an interface ([dependency inversion](../../../src/components/GUIDELINES.md#dependency-inversion)).
 - [ ] State only with a reason (a toggle, an input's text before submit).
 - [ ] Styles come from `makeStyles` and tokens; no raw colours or sizes ([styling](../../../src/components/GUIDELINES.md#styling)).
-- [ ] A local component sits in the nearest common parent's `components/`, no more than about three levels deep.
+- [ ] A local component sits in the nearest common parent's `components/` within one screen, no more than about three levels deep; a piece a second screen needs was promoted instead.
+- [ ] A local component with behaviour of its own has a test next to it; a small one is covered by its parent's test.
 
 **Shared components** (`src/components/`)
 
@@ -51,9 +52,9 @@ Check each line that applies, and fix what fails.
 
 - [ ] The route file in `src/app/` is the one-line re-export, and the screen's path mirrors it (groups without parentheses, no folder for dynamic segments).
 - [ ] Handlers are named `handleX` and passed to `onX` props; services are called by their verb-noun names, never through HTTP calls in the screen ([naming handlers](../../../src/screens/GUIDELINES.md#naming-handlers)).
-- [ ] Loading, error with retry, and empty states are rendered.
+- [ ] Loading, error with retry, empty and offline states are rendered (`docs/UX.md` §7).
 - [ ] Logic stays in the screen until it's complex or cluttered, then moves to a view-model hook in `hooks/` ([when to extract a view-model hook](../../../src/screens/GUIDELINES.md#when-to-extract-a-view-model-hook)).
-- [ ] A screen test with a fake service in a provider; screens that read params are rendered with `renderRouter` ([testing screens](../../../src/screens/GUIDELINES.md#testing-screens)).
+- [ ] A screen test with a fake service in a provider (provisional until the services layer is designed); screens that read params are rendered with `renderRouter` ([testing screens](../../../src/screens/GUIDELINES.md#testing-screens)).
 
 **Everything**
 

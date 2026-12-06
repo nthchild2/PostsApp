@@ -24,6 +24,8 @@ The examples below were typechecked and their tests run against this project bef
 export { default } from '@/screens/post/PostDetails/PostDetailsScreen';
 ```
 
+Typed routes are on (`app.json`), so after adding a route, run `npx expo start` once to regenerate `.expo/types/router.d.ts`. Until then, `npx tsc --noEmit` rejects `router.push` to the new path.
+
 A screen's folder holds only what that screen needs:
 
 ```
@@ -66,14 +68,28 @@ export default function PostDetailsScreen() {
   const postsService = usePostsService();
   const [post, setPost] = useState<Post | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    postsService.fetchPost(postId).then(setPost, () => setFailed(true));
-  }, [postsService, postId]);
+    let current = true;
+    postsService.fetchPost(postId).then(
+      (loaded) => current && setPost(loaded),
+      () => current && setFailed(true),
+    );
+    return () => {
+      current = false;
+    };
+  }, [postsService, postId, attempt]);
 
+  const handleRetry = () => {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  };
   const handleFavoritePost = () => postsService.favoritePost(postId);
 
-  if (failed) return <EmptyState title="This post couldn't be loaded" />;
+  if (failed) {
+    return <EmptyState title="This post couldn't be loaded" actionLabel="Try again" onAction={handleRetry} />;
+  }
   if (!post) return <PostCardSkeleton />;
   return (
     <PostCard title={post.title} body={post.body}>
@@ -183,12 +199,12 @@ export default function FeedScreen() {
 ```
 
 - If the view-model hook itself grows, split it the same way you split components: smaller local hooks in the same `hooks/` folder.
-- A hook that another screen needs moves up to the nearest shared parent, or to `src/hooks/` if it's reusable across the app. In that case it's rewritten so it doesn't depend on this screen.
+- A hook that another screen needs moves to `src/hooks/` and is rewritten so it doesn't depend on this screen ([shared and local components](../components/GUIDELINES.md#shared-and-local-components)).
 - Don't add a view-model hook to a screen that doesn't need one ([ARCHITECTURE §5](../../docs/ARCHITECTURE.md#5-screens-orchestrate-decided)).
 
 ## Testing screens
 
-Every screen has a test next to it. It renders the screen with a **fake service** in the context provider, and checks what the user sees and what the screen asks the service to do:
+Every screen has a test next to it. It renders the screen with a **fake service** in the context provider (provisional, like the context hook itself), and checks what the user sees and what the screen asks the service to do:
 
 ```tsx
 import { render, screen, userEvent } from '@testing-library/react-native';
