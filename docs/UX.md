@@ -1,5 +1,7 @@
 # User Experience
 
+> Also on the [docs site](https://nthchild2.github.io/PostsApp/docs/UX/). <!-- repo-only -->
+
 Screens, navigation and interaction decisions, with the reasoning behind each. The aim is to meet the assignment's requirements with a structure that can grow beyond them.
 
 > Status markers: **Decided** = agreed. **Open** = still to decide.

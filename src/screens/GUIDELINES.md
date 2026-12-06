@@ -1,5 +1,7 @@
 # Screen guidelines
 
+> Also on the [docs site](https://nthchild2.github.io/PostsApp/src/screens/GUIDELINES/). <!-- repo-only -->
+
 How to build the screens in `src/screens/`. A screen is the **orchestrator** for its part of the app. It gathers what its part needs and decides what happens, then passes data and handlers down to components that mostly just render. The reasons behind these rules are in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Components follow [`src/components/GUIDELINES.md`](../components/GUIDELINES.md).
 
 The examples below were typechecked and their tests run against this project before being written here. They use a posts service and shared components (`Button`, `PostCard`, `EmptyState`, `PostCardSkeleton`) the app will have.

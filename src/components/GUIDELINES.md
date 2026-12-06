@@ -1,5 +1,7 @@
 # Component guidelines
 
+> Also on the [docs site](https://nthchild2.github.io/PostsApp/src/components/GUIDELINES/). <!-- repo-only -->
+
 How to design React components. The rules below are written for **shared** components in `src/components/`; [shared and local components](#shared-and-local-components) says which of them also apply to the local components that live next to a screen. These rules are about structure: what a component takes, what it decides and what it leaves to the caller. They're based on SOLID, and above all on **open for extension, closed for modification**: a caller should be able to customise a component without anyone editing it.
 
 How components *look* is covered by the `ui-design-principles` skill, and theming by `docs/THEMING.md`. The `component-design` skill says when to apply these rules and has a review checklist.

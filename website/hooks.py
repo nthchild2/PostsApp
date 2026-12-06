@@ -1,5 +1,6 @@
 """Point links to repo files that aren't pages of the site (eas.json, workflows,
-source files) at GitHub, so they don't break on the site."""
+source files) at GitHub, so they don't break on the site, and drop lines marked
+<!-- repo-only --> (such as each doc's link to the site itself)."""
 import posixpath
 import re
 
@@ -9,6 +10,7 @@ FENCE = re.compile(r'(^```.*?^```)', re.M | re.S)
 
 
 def on_page_markdown(markdown, page, config, files):
+    markdown = '\n'.join(line for line in markdown.split('\n') if '<!-- repo-only -->' not in line)
     pages = {f.src_uri for f in files}
     base = posixpath.dirname(page.file.src_uri)
 

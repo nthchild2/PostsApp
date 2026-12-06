@@ -12,5 +12,5 @@
 ## Docs
 
 - `docs/` (except `docs/superpowers/`), both `GUIDELINES.md` files and the README are published to GitHub Pages by `.github/workflows/docs.yml`, built with MkDocs from `website/`. The site reads the files themselves, so there's nothing to sync.
-- `website/content/` mirrors the repo's paths with symlinks. A new doc gets a symlink there at its repo path and an entry in `website/mkdocs.yml`'s `nav`; a renamed or deleted one updates both.
+- `website/content/` mirrors the repo's paths with symlinks. A new doc gets a symlink there at its repo path, an entry in `website/mkdocs.yml`'s `nav`, and a link to its page under its title (`> Also on the [docs site](<url>). <!-- repo-only -->`; the site build drops `repo-only` lines). A renamed or deleted doc updates all three.
 - `mkdocs build --strict -f website/mkdocs.yml` must pass (CI runs it on PRs): it fails on broken links and anchors.
