@@ -1,0 +1,97 @@
+# User Experience
+
+Screens, navigation and interaction decisions, with the reasoning behind each. The aim is to meet the assignment's requirements with a structure that can grow beyond them.
+
+> Status markers: **Decided** = agreed. **Open** = still to decide.
+
+**Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states, built from shared components (Post Card, Post Card Skeleton, Search Field, Comment Row, Drawer Item, Empty State, Button). Spacing, radii and type follow the Brutal-Glass (Boletify) scale; colour comes later.
+
+---
+
+## 1. Screens (Decided)
+
+| Screen | Purpose | Requirement it covers |
+|---|---|---|
+| **Feed** | Scrollable list of all posts, with a search bar in the header. | List posts with `title`, `body` and comment count; search posts. |
+| **Post details** | The selected post in full, followed by its comments. | Navigate to a detail screen showing the post and its comments. |
+| **Favorites** | The posts the user has favorited, with the same search. | Favorite posts and filter them. |
+
+---
+
+## 2. Navigation: side drawer (Decided)
+
+The app's main navigation is a **draggable side drawer**, opened from a menu button in the header or by swiping from the edge.
+
+**Drawer contents:**
+- **Now:** Favorite posts.
+- **Later:** theme / brand switcher, settings, about.
+
+**Options considered:**
+
+| Option | For | Against |
+|---|---|---|
+| Favorites filter on the feed ("All / Favorites") | The most literal reading of "filter them"; no extra screen. | Mixes two different lists in one place. Apps with saved items, such as X/Twitter, give them their own destination instead. Doesn't grow beyond favorites. |
+| Bottom tabs (Feed / Favorites) | One tap away and very discoverable. | Tabs suit a few equally important, frequently used destinations. Favorites is visited occasionally, and every future section would need its own tab. |
+| **Side drawer** | Proven pattern for occasional destinations (X uses it for Bookmarks and Lists). Grows naturally as sections are added. | One extra tap to reach favorites, and less discoverable than tabs. |
+
+**Decision: side drawer.**
+- Favorites is a place you visit occasionally, not a mode of the feed. It deserves its own screen.
+- The drawer gives the app a home for future sections without redesigning navigation. Building for growth, not just the requirements, is a goal of this project.
+
+**Implementation note:** Expo Router provides a drawer layout. Its gesture and animation libraries are already installed.
+
+---
+
+## 3. Feed (Decided, with open details)
+
+- **Infinite scroll:** posts load in pages as the user scrolls. JSONPlaceholder supports pagination (`_page` / `_limit`). It only has 100 posts, so the feed ends quickly, but the pattern is what a real feed needs.
+- **Post card:** title, body and comment count, plus a favorite toggle.
+- **Tap a card** to open Post details.
+- **Pull to refresh.**
+
+**Open:**
+- Show the full body on the card, or a truncated preview?
+- Search scope: only the posts loaded so far, or all posts? JSONPlaceholder has no search endpoint, so search is client-side either way.
+
+---
+
+## 4. Post details (Decided)
+
+- The full post (title and body) at the top, followed by its comments (name, email, body).
+- The favorite toggle is available here too.
+
+---
+
+## 5. Favorites (Decided, with open details)
+
+- Reached from the drawer.
+- Reuses the feed's list and search, scoped to favorited posts. Searching within favorites is what covers "filter them" in the requirements.
+- Favorites are stored on the device and survive app restarts. JSONPlaceholder can't save anything, so they can't live on the server.
+
+**Empty state (Decided):** a heart icon, "No favorites yet", one line on how to add one, and a **Browse posts** button back to the feed.
+
+**Open:**
+- Unfavoriting from this screen: remove the post right away, or offer undo?
+
+---
+
+## 6. Visual design (Decided, with open details)
+
+- **Design tokens** for colors, typography, spacing and radii, as the assignment requires.
+- **Built for multiple themes:** the token system supports swapping brand themes. That makes a brand switcher in the drawer a small addition later. How tokens are written, built and consumed, and how light and dark mode fit in: [THEMING.md](THEMING.md).
+
+**Open:**
+- Brand direction, palette and fonts.
+- Light and dark mode support.
+
+---
+
+## 7. States every screen handles (Decided)
+
+Loading, error with retry, empty, and offline. A production app has to get these right; the assignment asks for close to production quality.
+
+Wireframed (screens 5–8):
+- **Loading:** skeleton cards in the shape of a Post Card on first load. A small inline indicator only for the next page.
+- **Empty:** one Empty State component (icon, title, one sentence, at most one action), reused for no favorites and for a search with no results ("Clear search").
+- **Error:** the same component with the cause in plain words and **Try again**.
+- Every tappable control has a 44pt target; icons stay 24pt and the extra area is invisible.
