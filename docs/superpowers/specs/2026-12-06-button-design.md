@@ -34,5 +34,5 @@
 - Reusing `borderStrong` and `elevation.card`: no contract change, but not Brutal-Glass's button (grey border, 3px shadow).
 
 ## Left to the builder
-- `Button` props: `label: string` plus Pressable's props minus `children`. The visible label is what screen readers read; no aria-label default.
+- `Button` props: `label: string` plus Pressable's props minus `children`. `aria-label` / `accessibilityLabel` default to `label` as written (when the caller passed neither), because React Native hands screen readers the uppercased text. `disabled` defaults to whichever of `disabled`, `aria-disabled`, `accessibilityState.disabled` the caller set, since Pressable only blocks touches on `disabled`.
 - The press offset is a constant matching `elevation.control`'s offset; a caller's `style` merges last.

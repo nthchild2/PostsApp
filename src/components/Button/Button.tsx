@@ -9,7 +9,7 @@ const TARGET = 44;
 const PRESS_OFFSET = 6;
 
 type OwnProps = {
-  /** The button's text. Shown uppercase, and read by screen readers as written. */
+  /** The button's text. Shown uppercase; screen readers get it as written, through the default accessibility label. */
   label: string;
 };
 
@@ -23,13 +23,19 @@ export type ButtonProps = OwnProps & Omit<ComponentPropsWithRef<typeof Pressable
  */
 export function Button({ label, style, ...rest }: ButtonProps) {
   const styles = useStyles();
-  // Same order React Native uses to decide whether a Pressable is disabled.
+  // Pressable reads all three spellings for its accessibility state but only `disabled` for touches,
+  // so the derived value is passed back as the `disabled` default: an aria-disabled Button can't fire.
   const disabled = rest.disabled ?? rest['aria-disabled'] ?? rest.accessibilityState?.disabled ?? false;
   // role outranks accessibilityRole, so the default applies only when the caller passed neither.
   const defaultRole = rest.role === undefined && rest.accessibilityRole === undefined;
+  // React Native uppercases the text itself, so screen readers would get "BROWSE POSTS" and may
+  // spell it out. The label as written is the default, unless the caller passed either spelling.
+  const defaultLabel = rest['aria-label'] === undefined && rest.accessibilityLabel === undefined;
   return (
     <Pressable
       {...(defaultRole ? { role: 'button', accessibilityRole: 'button' } : {})}
+      {...(defaultLabel ? { 'aria-label': label, accessibilityLabel: label } : {})}
+      disabled={disabled}
       {...rest}
       style={(state) => [
         styles.button,
