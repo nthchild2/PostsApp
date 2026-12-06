@@ -46,4 +46,4 @@ example
 .idea/
 
 # docs site build output
-website/site/
+docs-site/site/
