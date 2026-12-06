@@ -47,3 +47,4 @@ Full specification: **[docs/WORKFLOW.md](docs/WORKFLOW.md)**
 
 - **[docs/UX.md](docs/UX.md):** screens, navigation and interaction decisions, with links to the wireframes.
 - **[docs/THEMING.md](docs/THEMING.md):** interchangeable themes. Tokens are written in the W3C design-tokens format and compiled into typed themes; light and dark are modes within a theme.
+- **Token build:** [`dtcg-react-native`](https://github.com/nthchild2/dtcg-react-native#readme), a dev dependency. Metro builds the themes when it starts and whenever a token file changes, so there's no command to run. `npm run tokens:check` fails if the committed output is stale.
