@@ -18,6 +18,7 @@ export const theme = {
         "fgSubtle": "#62627c",
         "border": "#dddde6",
         "borderStrong": "#83839a",
+        "borderInk": "#000000",
         "primary": "#08080c",
         "onPrimary": "#c6ff2e",
         "accent": "#d6005f",
@@ -56,6 +57,12 @@ export const theme = {
           "fontSize": 24,
           "lineHeight": 30,
           "letterSpacing": -0.24
+        },
+        "label": {
+          "fontFamily": "Inter_600SemiBold",
+          "fontSize": 12,
+          "lineHeight": 16,
+          "letterSpacing": 0.48
         }
       },
       "font": {
@@ -84,6 +91,9 @@ export const theme = {
       "elevation": {
         "card": {
           "boxShadow": "3px 3px 0px 0px #000000"
+        },
+        "control": {
+          "boxShadow": "6px 6px 0px 0px #000000"
         }
       },
       "motion": {
@@ -118,6 +128,7 @@ export const theme = {
         "fgSubtle": "#8a8aa3",
         "border": "#1f1f2b",
         "borderStrong": "#626279",
+        "borderInk": "#000000",
         "primary": "#c6ff2e",
         "onPrimary": "#08080c",
         "accent": "#ff2e88",
@@ -156,6 +167,12 @@ export const theme = {
           "fontSize": 24,
           "lineHeight": 30,
           "letterSpacing": -0.24
+        },
+        "label": {
+          "fontFamily": "Inter_600SemiBold",
+          "fontSize": 12,
+          "lineHeight": 16,
+          "letterSpacing": 0.48
         }
       },
       "font": {
@@ -184,6 +201,9 @@ export const theme = {
       "elevation": {
         "card": {
           "boxShadow": "3px 3px 0px 0px #000000"
+        },
+        "control": {
+          "boxShadow": "6px 6px 0px 0px #000000"
         }
       },
       "motion": {

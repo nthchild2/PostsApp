@@ -237,6 +237,23 @@
         }
       },
       "$description": "Brutal-Glass heading-md. Headings."
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter_600SemiBold",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.333333,
+        "letterSpacing": {
+          "value": 0.48,
+          "unit": "px"
+        }
+      },
+      "$description": "Brutal-Glass label, at its sm button size (12px, not 13px, to keep the scale at five sizes). Button and chip labels. Uppercase: the component applies it, since DTCG typography has no text transform."
     }
   },
   "font": {
