@@ -11,4 +11,6 @@
 
 ## Docs
 
-- `docs/` (except `docs/superpowers/`) and both `GUIDELINES.md` files are mirrored to the [PostsApp Confluence space](https://postsapp.atlassian.net/wiki/spaces/POSTS/overview). A doc change is done only when its page matches: use the `confluence-sync` skill in the same task.
+- `docs/` (except `docs/superpowers/`), both `GUIDELINES.md` files and the README are published to GitHub Pages by `.github/workflows/docs.yml`, built with MkDocs from `website/`. The site reads the files themselves, so there's nothing to sync.
+- `website/content/` mirrors the repo's paths with symlinks. A new doc gets a symlink there at its repo path and an entry in `website/mkdocs.yml`'s `nav`; a renamed or deleted one updates both.
+- `mkdocs build --strict -f website/mkdocs.yml` must pass (CI runs it on PRs): it fails on broken links and anchors.

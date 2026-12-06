@@ -1,0 +1,59 @@
+# The docs site, published to GitHub Pages by .github/workflows/docs.yml.
+# content/ mirrors the repo's paths with symlinks to the real files, so the
+# docs' relative links work unchanged. Add a page: symlink it into content/
+# at its repo path, then list it under nav.
+site_name: PostsApp
+site_description: Engineering docs for PostsApp, a React Native (Expo) app.
+site_url: https://nthchild2.github.io/PostsApp/
+repo_url: https://github.com/nthchild2/PostsApp
+repo_name: nthchild2/PostsApp
+edit_uri: edit/develop/
+
+docs_dir: content
+exclude_docs: |
+  docs/superpowers/
+
+nav:
+  - Home: README.md
+  - Decisions:
+      - Architecture: docs/ARCHITECTURE.md
+      - User Experience: docs/UX.md
+      - Theming: docs/THEMING.md
+      - Development Workflow: docs/WORKFLOW.md
+  - Guidelines:
+      - Components: src/components/GUIDELINES.md
+      - Screens: src/screens/GUIDELINES.md
+
+hooks:
+  - hooks.py
+
+validation:
+  links:
+    anchors: warn
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - content.action.edit
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences

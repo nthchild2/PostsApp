@@ -4,7 +4,7 @@ A React Native (Expo) app that lists posts from [JSONPlaceholder](https://jsonpl
 
 > This README is a work in progress. Architecture, setup and design sections will be added as the project takes shape.
 
-**Docs:** also on [Confluence](https://postsapp.atlassian.net/wiki/spaces/POSTS/overview), mirrored from this repo and kept in sync with it.
+**Docs:** also published as a site at [nthchild2.github.io/PostsApp](https://nthchild2.github.io/PostsApp/), built from these files on every merge to `develop`.
 
 ## How this app is built: AI-assisted engineering
 
