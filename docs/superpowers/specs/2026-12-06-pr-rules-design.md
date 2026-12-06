@@ -19,6 +19,6 @@
 
 **My calls:**
 - Node 22 in CI, the current LTS, which local work also uses.
-- The required check is not strict (a PR needn't be up to date with `develop`), to save a CI run per merge. Revisit if `develop` breaks.
+- The required check is strict: a PR must be up to date with its target branch. Changed by the user from my first call (not strict), since two PRs that pass alone can break `develop` together.
 - The check requires GitHub Actions as its source, so nothing else can report it.
 - Comment labels are `Blocking:` / `Non-blocking:` prefixes, not GitHub labels.

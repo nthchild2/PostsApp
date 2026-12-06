@@ -129,7 +129,7 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 | Setting | Where | Value |
 |---|---|---|
 | PR rules, approvals and threads | Rulesets "Protect develop" and "Protect main" | As in §2. |
-| Required check | Both rulesets | **Lint, typecheck and tokens**, reported by GitHub Actions. |
+| Required check | Both rulesets | **Lint, typecheck and tokens**, reported by GitHub Actions. The PR must be up to date with its target branch. |
 | Merge methods | Both rulesets | `develop`: squash and merge commit. `main`: merge commit. |
 | Squash commit title and message | Repository settings | The PR's title and description. |
 | Rebase merging | Repository settings | Off. |
@@ -139,7 +139,9 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 
 - **It runs on every PR, whatever the PR touches.** A required check that never runs leaves the PR waiting forever. That's also why the [docs workflow](../.github/workflows/docs.yml) is not required: it only runs when docs change.
 - **Its job name is the check's name.** Renaming the job means updating both rulesets.
-- **A PR doesn't have to be up to date with `develop` to merge.** With small PRs that are squashed, forcing each one to catch up with `develop` costs another CI run every time for little extra safety. If `develop` starts breaking after merges, turn this on.
+- **A PR must be up to date with its target branch to merge.** Two PRs can each pass on their own and still break `develop` together. For example, one renames a function and the other, branched earlier, adds a call to the old name. Neither conflicts with the other, so without this rule both would merge and `develop` would fail typecheck. With it, once the first merges, the second shows an "Update branch" button; updating brings in the first PR's changes and reruns the check on both together.
+  - **The cost:** each merge makes every other open PR update and rerun the check, about a minute each. With one developer and PRs landing one at a time, that's close to nothing.
+  - **If the team grows:** GitHub's merge queue does the same job without the manual updates, but it needs the repo to belong to an organization.
 
 **Written but not enforced:** PR size, the title format, using the template, labelling comments and noting AI involvement. The reviewer checks these.
 
