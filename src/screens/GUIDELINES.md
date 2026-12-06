@@ -1,6 +1,6 @@
 # Screen guidelines
 
-How to build the screens in `src/screens/`. A screen is the **orchestrator** for its part of the app. It gathers what its part needs and decides what happens, then passes primitives and handlers down to components that mostly just render. The reasons behind these rules are in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Components follow [`src/components/GUIDELINES.md`](../components/GUIDELINES.md).
+How to build the screens in `src/screens/`. A screen is the **orchestrator** for its part of the app. It gathers what its part needs and decides what happens, then passes data and handlers down to components that mostly just render. The reasons behind these rules are in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Components follow [`src/components/GUIDELINES.md`](../components/GUIDELINES.md).
 
 The examples below were typechecked and their tests run against this project before being written here. They use a posts service and shared components (`Button`, `PostCard`, `EmptyState`, `PostCardSkeleton`) the app will have.
 
@@ -47,7 +47,7 @@ A screen owns everything its components shouldn't know about:
 - **Navigation:** `router.push` and friends, from expo-router.
 - **States:** loading, error with retry, empty and offline (`docs/UX.md` §7), using the shared state components. Components never decide on their own to show a skeleton.
 
-It passes primitives and handlers down: `title={post.title}`, `onPress={() => handleOpenPost(post.id)}`. Components don't receive the service, the store or `router`.
+It passes data and handlers down; shared components get primitives (`title={post.title}`, `onPress={() => handleOpenPost(post.id)}`), local ones may take a `post`. Components don't receive the service, the store or `router`.
 
 A screen that does all this in a few lines keeps it in the screen file:
 

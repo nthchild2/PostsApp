@@ -1,43 +1,60 @@
 ---
 name: component-design
-description: How to structure React components in this app so they're extended, not modified - props that extend the wrapped element's and are spread through, composition over boolean flags, primitives instead of whole objects, no service or store imports, themed styles and a test per component. Use this skill whenever creating, changing, reviewing or refactoring anything in src/components/ - a button, card, avatar, list item, row, input, header, badge, sheet or any other reusable UI piece - and whenever a screen's JSX is being pulled out into a component, even if the request only says "make a card for posts", "add a prop", "this component needs a variant" or "clean up this component".
+description: How to structure React components and screens in this app - shared components that are extended, not modified (props that extend the wrapped element's and are spread through, composition over boolean flags, primitives instead of whole objects), local components next to the screen that uses them, screens in src/screens/ that orchestrate params, stores, services and navigation, one-line route files in src/app/, view-model hooks when a screen gets complex, themed styles and tests. Use this skill whenever creating, changing, reviewing or refactoring anything in src/components/, src/screens/ or src/app/ - a button, card, avatar, list item, input, header, a screen, a route, a view-model hook - and whenever JSX is being pulled out into a component or a component is promoted to shared, even if the request only says "make a card for posts", "add a favorites screen", "add a prop", "this screen is getting messy" or "clean up this component".
 ---
 
-# Component design
+# Component and screen design
 
-The rules live in [`src/components/GUIDELINES.md`](../../../src/components/GUIDELINES.md). Read that file before working on a component; this skill only says when to apply each rule and how to check the result. For how components look (hierarchy, spacing, colour), use the `ui-design-principles` skill as well.
+The rules live in three files; this skill says which to read and how to check the result:
+
+- [`src/components/GUIDELINES.md`](../../../src/components/GUIDELINES.md): shared and local components.
+- [`src/screens/GUIDELINES.md`](../../../src/screens/GUIDELINES.md): screens, route files and view-model hooks.
+- [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md): the decisions behind them.
+
+For how things look (hierarchy, spacing, colour), use the `ui-design-principles` skill as well.
 
 ## Before writing code
 
-1. Read `src/components/GUIDELINES.md` in full. Its examples are checked against this project's React, React Native and testing-library versions; follow them over what you remember.
-2. Decide the component's one job ([single responsibility](../../../src/components/GUIDELINES.md#single-responsibility)). Anything that fetches, reads a store or navigates stays in the screen.
-3. Pick the outermost element (`View`, `Pressable`, `Text`, `Image` from `expo-image`, or another component of ours). Its props are the base of this component's props.
-4. List the props the component decides itself; those get omitted from the base.
+1. **Decide what you're building** ([shared and local components](../../../src/components/GUIDELINES.md#shared-and-local-components)):
+   - **Shared component:** reusable by any screen; goes in `src/components/`.
+   - **Local component:** organises one screen or component; goes in a `components/` folder next to it.
+   - **Screen:** a route's orchestrator; goes in `src/screens/`, mirroring `src/app/` ([where screens live](../../../src/screens/GUIDELINES.md#where-screens-live)).
+2. Read the matching guide in full. Its examples are checked against this project's React, React Native and testing-library versions; follow them over what you remember.
+3. **Components:** decide the one job ([single responsibility](../../../src/components/GUIDELINES.md#single-responsibility)). Anything that fetches, reads a store or navigates stays in the screen. For a shared component, pick the outermost element and list the props the component decides itself; those get omitted from the base.
+4. **Screens:** list what the screen gathers (params, store slices, service calls) and what it hands down ([what a screen does](../../../src/screens/GUIDELINES.md#what-a-screen-does)).
 
-## While writing
-
-- **Props and spreading:** follow [open-closed and Liskov](../../../src/components/GUIDELINES.md#open-closed-and-liskov).
-  - `OwnProps & Omit<ComponentPropsWithRef<typeof Element>, owned keys>`
-  - spread `rest` first, then set the owned props, then merge `style` last
-- **Something optional to show:** add `children` or a slot prop, not a boolean flag.
-- **Data in:** take primitives, not whole objects ([interface segregation](../../../src/components/GUIDELINES.md#interface-segregation)).
-- **Effects out:** take handler props; never import a concrete service ([dependency inversion](../../../src/components/GUIDELINES.md#dependency-inversion)).
-- **Styling:** `makeStyles` and tokens only ([styling](../../../src/components/GUIDELINES.md#styling)).
-- **Test:** a test file next to the component ([testing](../../../src/components/GUIDELINES.md#testing)).
-
-If a rule doesn't fit a case, say so and explain why rather than quietly breaking it. If the guidelines are wrong or missing something, propose a change to `GUIDELINES.md`.
+If a rule doesn't fit a case, say so and explain why rather than quietly breaking it. If the guidelines are wrong or missing something, propose a change to them.
 
 ## Before calling it done
 
-Check each line, and fix what fails:
+Check each line that applies, and fix what fails.
 
-- [ ] One job; no data fetching, store reads or navigation inside the component.
-- [ ] Props are `OwnProps & Omit<ComponentPropsWithRef<typeof Element>, ...>`, and every prop the component sets itself is in the `Omit` under all its names (`role`/`accessibilityRole`, `aria-label`/`accessibilityLabel`).
+**All components**
+
+- [ ] One job; no data fetching, store reads or navigation inside.
+- [ ] No imports of API clients, `fetch`, stores (other than the theme), storage or `expo-router` navigation; a service needed deep in the tree comes through a context hook typed by an interface ([dependency inversion](../../../src/components/GUIDELINES.md#dependency-inversion)).
+- [ ] State only with a reason (a toggle, an input's text before submit).
+- [ ] Styles come from `makeStyles` and tokens; no raw colours or sizes ([styling](../../../src/components/GUIDELINES.md#styling)).
+- [ ] A local component sits in the nearest common parent's `components/`, no more than about three levels deep.
+
+**Shared components** (`src/components/`)
+
+- [ ] Props are `OwnProps & Omit<ComponentPropsWithRef<typeof Element>, ...>`, and every prop the component sets itself is in the `Omit` under all its names (`role`/`accessibilityRole`, `aria-label`/`accessibilityLabel`) ([open-closed and Liskov](../../../src/components/GUIDELINES.md#open-closed-and-liskov)).
 - [ ] `{...rest}` is spread onto the outermost element **before** the props the component owns, and every alias of an owned prop is set after it.
 - [ ] The caller's `style` merges after the component's, and a function `style` (Pressable) is called with the state.
 - [ ] Optional content comes in through `children` or slot props, not boolean flags.
-- [ ] Props are primitives or narrow callbacks; no domain objects (`user`, `post`).
-- [ ] No imports of API clients, `fetch`, stores (other than the theme), storage or `expo-router` navigation; a service needed deep in the tree comes through a context hook typed by an interface.
-- [ ] Styles come from `makeStyles` and tokens; no raw colours or sizes.
-- [ ] A test next to the component (`await render`, found by role and name) that covers behaviour, pass-through of `style` and spread props, and that owned props can't be overridden.
+- [ ] Props are primitives or narrow callbacks; no domain objects (`user`, `post`) ([interface segregation](../../../src/components/GUIDELINES.md#interface-segregation)).
+- [ ] A promoted local component was rewritten, not moved: generic name, no domain props.
+- [ ] A test next to the component (`await render`, found by role and name) that covers behaviour, pass-through of `style` and spread props, and that owned props can't be overridden ([testing](../../../src/components/GUIDELINES.md#testing)).
+
+**Screens** (`src/screens/`, `src/app/`)
+
+- [ ] The route file in `src/app/` is the one-line re-export, and the screen's path mirrors it (groups without parentheses, no folder for dynamic segments).
+- [ ] Handlers are named `handleX` and passed to `onX` props; services are called by their verb-noun names, never through HTTP calls in the screen ([naming handlers](../../../src/screens/GUIDELINES.md#naming-handlers)).
+- [ ] Loading, error with retry, and empty states are rendered.
+- [ ] Logic stays in the screen until it's complex or cluttered, then moves to a view-model hook in `hooks/` ([when to extract a view-model hook](../../../src/screens/GUIDELINES.md#when-to-extract-a-view-model-hook)).
+- [ ] A screen test with a fake service in a provider; screens that read params are rendered with `renderRouter` ([testing screens](../../../src/screens/GUIDELINES.md#testing-screens)).
+
+**Everything**
+
 - [ ] `npx tsc --noEmit`, `npx expo lint` and `npm test` pass.

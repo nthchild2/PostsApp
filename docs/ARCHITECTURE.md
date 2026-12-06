@@ -115,7 +115,7 @@ Props are `onX`, screen handlers are `handleX`, and services are verb-noun in ca
 - reads slices of stores, and derives and organises state
 - calls services and navigates
 - renders the loading, error, empty and offline states (UX §7)
-- passes primitives and handlers down
+- passes data and handlers down: primitives to shared components, domain objects allowed for local ones
 
 **Components stay dumb by default.** They get state passed in, and keep their own state only when there's a reason (an open/closed toggle, an input's text before it's submitted).
 

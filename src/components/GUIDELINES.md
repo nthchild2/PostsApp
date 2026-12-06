@@ -1,14 +1,56 @@
 # Component guidelines
 
-How to design the components in `src/components/`. These rules are about structure: what a component takes, what it decides and what it leaves to the caller. They're based on SOLID, and above all on **open for extension, closed for modification**: a caller should be able to customise a component without anyone editing it.
+How to design React components. The rules below are written for **shared** components in `src/components/`; [shared and local components](#shared-and-local-components) says which of them also apply to the local components that live next to a screen. These rules are about structure: what a component takes, what it decides and what it leaves to the caller. They're based on SOLID, and above all on **open for extension, closed for modification**: a caller should be able to customise a component without anyone editing it.
 
 How components *look* is covered by the `ui-design-principles` skill, and theming by `docs/THEMING.md`. The `component-design` skill says when to apply these rules and has a review checklist.
 
 The examples below were typechecked against this project (React 19, React Native 0.88) and their behaviour tested before they were written here.
 
+## Shared and local components
+
+There are two kinds of component, built for different reasons:
+
+- **Shared** components live in `src/components/`. They're built for **reuse**: any screen, or another app, can use and customise them without editing them. Everything in this file applies.
+- **Local** components live in a `components/` folder next to the screen or component that uses them (`src/screens/main/Feed/components/PostList.tsx`). They're built to **keep that code organised**: a screen or component split into named pieces, not a library.
+
+| Rule | Shared | Local |
+|---|---|---|
+| [Single responsibility](#single-responsibility) | Yes | Yes |
+| [Props extend and spread](#open-closed-and-liskov) | Yes | Optional; use it when the piece wraps one element and callers style it |
+| [Interface segregation](#interface-segregation): primitives only | Yes | No: domain props (`post`, `user`) are fine |
+| [Dependency inversion](#dependency-inversion) | Yes | Yes |
+| [Styling](#styling) | Yes | Yes |
+| [Testing](#testing) | Yes | Yes, or covered by the parent's test while the piece is small |
+
+**Both kinds are dumb by default.** They get data and handlers from the screen, and keep their own state only when there's a reason: an open/closed toggle, an input's text before it's submitted. Fetching, store reads and navigation stay in the screen ([screen guidelines](../screens/GUIDELINES.md#what-a-screen-does)).
+
+**Nesting.** A local component's own pieces go in its own `components/` folder:
+
+```
+src/screens/main/Feed/
+  FeedScreen.tsx
+  components/
+    PostList.tsx
+    WeekCarousel/
+      WeekCarousel.tsx
+      components/
+        Controls.tsx
+```
+
+- A piece used by two siblings moves up to their nearest common parent's `components/`.
+- Keep it to about three levels. Deeper than that usually means a piece is doing too much, or is really shared.
+
+**Promotion is a rewrite, not a move.** When a second screen needs a local component, lift it to `src/components/` and make it shared:
+
+- rename it away from the domain (`PostList` → `List`)
+- replace domain props with primitives, `children` or slot props
+- apply every shared rule in the table: extend and spread the outer element's props, and add the full test
+
+**Hooks split the same way.** Local hooks live in the screen's or component's `hooks/` folder. A hook needed by two screens moves to `src/hooks/` and loses its knowledge of this app.
+
 ## Single responsibility
 
-**Rule:** a component does one job. Components in `src/components/` don't fetch data, read stores or navigate. Screens in `src/app/` do that, and pass the results down as props. The one exception is the theme: `useStyles` and `useTheme` from `@/theme` are how every component gets its tokens.
+**Rule:** a component does one job. Components, shared or local, don't fetch data, read stores or navigate. Screens in `src/screens/` do that, and pass the results down as props. The one exception is the theme: `useStyles` and `useTheme` from `@/theme` are how every component gets its tokens.
 
 **Why:** a component that fetches its own data can't be reused with other data, previewed or tested without mocking the network.
 
@@ -17,7 +59,7 @@ The examples below were typechecked against this project (React 19, React Native
 
 ## Open-closed and Liskov
 
-**Rule:** a component is closed for modification and open for extension.
+**Rule (shared components; optional for local ones):** a component is closed for modification and open for extension.
 - Its props are its own props plus **everything its outermost element accepts**, minus the props it decides itself.
 - It spreads the rest onto that element, so it can be used wherever that element could: Liskov substitution.
 
@@ -114,7 +156,7 @@ export function PostCard({ title, body, children, style, ...rest }: PostCardProp
 
 ## Interface segregation
 
-**Rule:** a component takes the primitives it uses, not the object they come from.
+**Rule (shared components):** a component takes the primitives it uses, not the object they come from.
 
 **Why:** an `Avatar` that takes a `user` depends on the whole `User` type. It breaks when that type changes, can't show anyone who isn't a `User`, and needs a full fake user in every test.
 
