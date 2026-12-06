@@ -71,3 +71,8 @@ it('lets a caller override its defaults', async () => {
   await render(<Icon name="menu" testID="icon" width={40} stroke="#ff0000" accessible aria-hidden={false} />);
   expect(icon().props).toMatchObject({ width: 40, stroke: '#ff0000', accessible: true, 'aria-hidden': false });
 });
+
+it('lets a caller unhide it under any spelling', async () => {
+  await render(<Icon name="menu" testID="icon" accessibilityElementsHidden={false} importantForAccessibility="auto" />);
+  expect(isHiddenFromAccessibility(icon())).toBe(false);
+});

@@ -28,6 +28,12 @@ export function Icon({ name, size = 'md', color = 'fg', filled = false, ...rest 
   const Glyph = glyphs[name];
   // A raw colour that got past the types isn't a theme key; fall back to the foreground.
   const colour = theme.color[color] ?? theme.color.fg;
+  // aria-hidden outranks the platform spellings, so the hidden default applies only when the
+  // caller passed none of them; otherwise a caller's accessibilityElementsHidden would lose.
+  const defaultHidden =
+    rest['aria-hidden'] === undefined &&
+    rest.accessibilityElementsHidden === undefined &&
+    rest.importantForAccessibility === undefined;
   return (
     <Glyph
       size={theme.space[size === 'sm' ? '4' : '6']}
@@ -35,9 +41,9 @@ export function Icon({ name, size = 'md', color = 'fg', filled = false, ...rest 
       fill={filled ? colour : 'none'}
       strokeWidth={2}
       accessible={false}
-      aria-hidden
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...(defaultHidden
+        ? { 'aria-hidden': true, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' }
+        : {})}
       {...rest}
     />
   );
