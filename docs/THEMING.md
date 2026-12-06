@@ -6,7 +6,7 @@ How the app supports interchangeable themes ("skins"), how design tokens are wri
 >
 > This document is **Decided** (approved 2026-12-05), except where a section says **Open**.
 >
-> **Build order:** the app-side infrastructure comes first (the Style Dictionary build, `src/theme` and the Zustand store). Importing Brutal-Glass's files comes later.
+> **Build order:** the app-side infrastructure is done (PR #3): the `dtcg-react-native` build run by Metro, `src/theme` and the Zustand store. Next is getting Brutal-Glass in (§8).
 
 ---
 
@@ -87,12 +87,14 @@ tokens/
 // brutal-glass/dark.tokens.json (excerpt)
 {
   "color": {
-    "bg":      { "$type": "color", "$value": "{ink.950}" },
-    "primary": { "$type": "color", "$value": "{signal.500}",
+    "bg":      { "$type": "color", "$value": "{palette.ink.950}" },
+    "primary": { "$type": "color", "$value": "{palette.signal.500}",
                  "$description": "Where you act: the one primary action per screen." }
   }
 }
 ```
+
+**Colours are hex strings** (`"#f4f4f8"`), not the 2025.10 Colour Module's object form (`{ "colorSpace": "srgb", "components": [...] }`). Hex is what Style Dictionary and most tools also accept, and it stays readable for hand edits, which is how these files are maintained (§8). The cost: a strictly 2025.10 reader would reject them. The package accepts both forms, so converting later changes nothing in the app.
 
 **Why one file per mode:** the stable spec has no "modes" field. Its **Resolver Module** ([2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-resolver-20251028/)) handles theming by combining token *sets* according to *modifiers*, such as mode. Our `theme.json` follows the same idea in a minimal form: for each mode, which files to merge. It can be replaced by a real resolver document once tool support arrives. As of late 2025, Style Dictionary had not shipped resolver support.
 
@@ -108,57 +110,59 @@ tokens/*.tokens.json  ──build──▶  src/theme/generated/<theme>.ts  ─�
 - **Tool (Decided): [Style Dictionary](https://github.com/style-dictionary/style-dictionary) v5**, which uses DTCG 2025.10 as its base format. Chosen over a script of our own and over writing themes directly in TypeScript (which drops the standard format).
 - **Packaged (Decided 2026-12-05): [`dtcg-react-native`](https://www.npmjs.com/package/dtcg-react-native)** ([source](https://github.com/nthchild2/dtcg-react-native)), a dev dependency. It wraps Style Dictionary with the React Native conversions and the typed output. It started as this repo's `scripts/tokens/` and was extracted so the app carries no build code. Its settings are in `dtcg-react-native.config.json`: the contract's groups and `typeImport` (`ThemeDefinition` from `src/theme/types.ts`).
 - **No command to run (Decided 2026-12-05):** `metro.config.js` wraps the config with `withDtcgReactNative`. When Metro starts (dev server and release bundles), it builds the themes before bundling; while the dev server runs, editing a token file rebuilds them and the app hot-reloads. Chosen over a Metro transformer that imports DTCG files directly, which loses the typed, committed output and can't tell when a theme's token files change.
-- **Type safety:** the generated objects are checked with `satisfies Theme`. **A theme that misses a semantic token fails the typecheck**, so an incomplete theme can't ship.
+- **Type safety:** the generated objects are checked with `satisfies ThemeDefinition`. **A theme that misses a semantic token fails the typecheck**, so an incomplete theme can't ship.
 - **Build time, not runtime:** no JSON parsing or reference resolution on the device. Themes are plain objects, so switching costs a re-render.
 - **Commands, theme folder format and errors:** the [package README](https://github.com/nthchild2/dtcg-react-native#readme). `npm run tokens:build` and `npm run tokens:check` run its CLI. The app's tests use a theme written directly in TypeScript (`src/theme/__tests__/theme.helper.ts`), so they don't depend on the build.
-- Generated files are committed, so TypeScript, Jest and reviewers see them without Metro. `npm run tokens:check` rebuilds and fails if the output changed; CI runs it once CI exists.
+- **What the package expects:** standard DTCG in px, ms or s, hex or sRGB colours, typography with a line-height multiplier and the font file's name as `fontFamily`, and shadows as DTCG shadow objects. It rejects anything else (`em`, `rem`, `rgba()` strings, unknown types) rather than guessing. Any top-level group outside the contract's seven (for example `palette`) is private to the theme. A source that isn't DTCG has to be converted to DTCG first (§8).
+- Generated files are committed, so TypeScript, Jest and reviewers see them without Metro. `npm run tokens:check` rebuilds and fails if the output changed. `npm test` runs it first, so tests never pass against stale output; CI runs it once CI exists.
 
 ### Code layout (Decided)
 
 ```
 tokens/
   brutal-glass/
-    source/tokens.json      the artifact's file, copied in as-is (the input to the import)
-    theme.json, *.tokens.json   DTCG files written by the import, never edited by hand
-scripts/tokens/
-  import-brutal-glass.ts    converter: source/tokens.json → DTCG files. Holds all mapping
-                            and gap-filling; rerun it to re-sync, it overwrites its output
+    theme.json              the manifest: light and dark, each base + its colour file
+    base.tokens.json        palette primitives, type, font, space, radius, motion
+    light.tokens.json       colour and elevation, light
+    dark.tokens.json        colour and elevation, dark
 dtcg-react-native.config.json   the build's settings (the build itself is the npm package)
 metro.config.js             runs the build when Metro starts and when tokens change
 src/theme/                  the only place components get design values from
   types.ts                  the Theme type: the semantic contract (§3)
-  generated/brutal-glass.ts build output, committed, never edited by hand
+  generated/brutal-glass.ts build output (by Metro or tokens:build), committed, never edited by hand
   themes.ts                 the list of available themes
   useTheme.ts, makeStyles.ts
 src/ui/                     the component library: imports only from src/theme
 ```
 
-Metro runs the build; `npm run tokens:build` runs it by hand. Brutal-Glass's files live in this repo; nothing links to the `design-systems` repo.
+Metro runs the build; `npm run tokens:build` runs it by hand. Brutal-Glass's files live in this repo; nothing links to the `design-systems` repo. How the DTCG files are produced from Brutal-Glass's own format is §8.
 
 ### Translating web tokens for React Native
 
-Brutal-Glass was written for CSS. The build turns its values into what React Native accepts:
+Brutal-Glass was written for CSS, in its own list format. Turning it into what React Native accepts happens in two steps: the conversion to DTCG (§8), then the package. The last column says which.
 
-| Source | In the generated theme |
-|---|---|
-| `"16px"` | `16` (a number) |
-| `letterSpacing: "-0.02em"` | points: em × font size, e.g. `-0.32` at 16px. Done by the Brutal-Glass import, since DTCG dimensions only allow px and rem; the build itself rejects em. |
-| A CSS font stack (`"Inter", system-ui, ...`) plus a weight | The name of one loaded font file per family and weight (e.g. `Inter_600SemiBold`). On Android, `fontWeight` doesn't select a custom font's weight, so each text style names its exact font. |
-| `"3px 3px 0 0 #000000"` (brick shadow) | Passed through as a `boxShadow` string, which React Native supports on the New Architecture |
-| Colours with `{ light, dark }` values | Split into `light.tokens.json` and `dark.tokens.json` |
+| Brutal-Glass source | In the generated theme | Done by |
+|---|---|---|
+| `"16px"`, and unitless `"0"` | `16`, `0` (numbers) | Conversion writes `{ "value": 16, "unit": "px" }`; the package makes it a number |
+| `letterSpacing: "-0.02em"` | points: em × font size, e.g. `-0.32` at 16px | Conversion (DTCG dimensions allow only px and rem; the package rejects em) |
+| A CSS font stack (`"Inter", system-ui, ...`) plus a weight | The name of one loaded font file per family and weight (e.g. `Inter_600SemiBold`). On Android, `fontWeight` doesn't select a custom font's weight, so each text style names its exact font. | Conversion picks the file name; the package drops `fontWeight` |
+| `lineHeight: "24px"` at 16px | `24` | Conversion writes the DTCG multiplier (`1.5`); the package turns it back into points |
+| `"3px 3px 0 0 #000000"` (brick shadow) | `{ boxShadow: "3px 3px 0px 0px #000000" }`, which React Native supports on the New Architecture | Conversion parses it into a DTCG shadow object; the package writes the string |
+| Colours with `{ light, dark }` values | One value per mode | Conversion splits them into `light.tokens.json` and `dark.tokens.json` |
+| Motion (README only: 120ms and 220ms ease-out) | `{ duration: 120, easing: [0, 0, 0.58, 1] }` | Conversion writes DTCG `transition` tokens; the package converts them |
 
-Fonts come from the `@expo-google-fonts` packages, loading only the weights the type tokens use. In Brutal-Glass's source every style up to 32px, headings included, is Inter; Bricolage Grotesque is only for display sizes (40px and up). So only Inter and JetBrains Mono are loaded for now.
+Fonts come from the `@expo-google-fonts` packages, loading only the weights the type tokens use. In Brutal-Glass's source every style up to 32px, headings included, is Inter; Bricolage Grotesque is only for display sizes (40px and up). So only Inter and JetBrains Mono are loaded for now: `Inter_400Regular` (caption, bodySmall, body), `Inter_600SemiBold` (title), `Inter_700Bold` (headline) and `JetBrainsMono_500Medium` (`font.mono`).
 
 **Platforms:** iOS and Android only. Web isn't a target (the assignment asks for an app on a device), so there's no server-rendering or first-paint handling for the mode.
 
 ### Mapping Brutal-Glass onto the contract
 
-Most semantic colours already exist in Brutal-Glass under close names (`color-fg-muted` → `fgMuted`, `color-primary-fg` → `onPrimary`, `color-accent-fg` → `onAccent`, `color-danger-text` → `dangerText`). Two gaps are filled by the import:
+Most semantic colours already exist in Brutal-Glass under close names (`color-fg-muted` → `fgMuted`, `color-primary-fg` → `onPrimary`, `color-accent-fg` → `onAccent`, `color-danger-text` → `dangerText`). Two gaps are filled by the conversion:
 
-- **Motion** isn't in `tokens.json`, only in its README (80ms linear for state changes, 120ms and 220ms ease-out). The import adds `motion.feedback` (120ms ease-out) and `motion.object` (220ms ease-out).
-- **`skeleton` and `scrim`** don't exist. The import defines them from primitives: `skeleton` = the sunken surface colour, `scrim` = `ink-1000` at 60% opacity.
+- **Motion** isn't in `tokens.json`, only in its README (80ms linear for state changes, 120ms and 220ms ease-out). The conversion adds `motion.feedback` (120ms ease-out) and `motion.object` (220ms ease-out).
+- **`skeleton` and `scrim`** don't exist. The conversion defines them from primitives: `skeleton` = the sunken surface colour, `scrim` = `ink-1000` at 60% opacity, written as `#00000099` (the package accepts hex, not `rgba()`).
 
-Each text style in the contract maps to one Brutal-Glass style: `caption` → `caption` (12), `bodySmall` → `body-sm` (14), `body` → `body-md` (16, Brutal-Glass's default body text), `title` → `heading-sm` (18), `headline` → `heading-md` (24). Glass blur, the marquee and the display sizes (40px and up) are left out until a screen needs them.
+Radii: `control` → `radius-md` (8), `card` → `radius-lg` (14), `badge` → `radius-xs` (2), `pill` → `radius-full`. `elevation.card` → `shadow-brick-sm`. Space keeps Brutal-Glass's `space-N` steps up to 12, plus `gutter`. Each text style in the contract maps to one Brutal-Glass style: `caption` → `caption` (12), `bodySmall` → `body-sm` (14), `body` → `body-md` (16, Brutal-Glass's default body text), `title` → `heading-sm` (18), `headline` → `heading-md` (24). Glass blur, the marquee and the display sizes (40px and up) are left out until a screen needs them.
 
 ---
 
@@ -167,7 +171,7 @@ Each text style in the contract maps to one Brutal-Glass style: `caption` → `c
 - **No React Context (Decided).** The assignment makes Zustand the client-state tool, so there's no `ThemeProvider`. The chosen theme and the mode preference live in the Zustand store (below). The themes themselves are static objects imported from `generated/`, not state.
 - **`useTheme()`** reads the store and the phone's scheme, resolves the mode, and returns the matching `Theme` object. Components build styles with a small helper, `makeStyles(theme => ({ ... }))`, memoized on the theme object, so styles are rebuilt only when the theme or mode actually changes.
 - **Plain `StyleSheet`**, with no styling library. NativeWind (which the Boletify app uses) would add a dependency and a compile step this app doesn't need.
-- **Fonts:** every theme's fonts are bundled at build time with `expo-font`, so switching themes never downloads anything.
+- **Fonts:** every theme's fonts are bundled at build time with `expo-font`, so switching themes never downloads anything. The root layout loads them with `useFonts` and keeps the splash screen up until they're ready, so text never renders in the system font first.
 - **Outside React components:** the navigation theme (header and background colours for Expo Router), the status bar style, and the system background behind the app all read from the same `Theme`.
 
 ### Mode resolution
@@ -185,10 +189,11 @@ mode        = theme supports requested ? requested : theme.defaultMode
 
 ## 7. Adding a theme
 
-1. Create `tokens/<theme>/` with a manifest and token files that fill in the semantic contract.
-2. Run the token build. The typecheck lists any missing tokens.
+1. Create `tokens/<theme>/` with a manifest and DTCG token files that fill in the semantic contract.
+2. Start Metro (or run `npm run tokens:build`): it writes `src/theme/generated/<theme>.ts`. `npm run typecheck` lists any missing tokens.
 3. Check contrast: text at least 4.5:1, large text and control borders at least 3:1, in every mode.
-4. Register the theme in the theme list (one line) so it appears in the drawer.
+4. Register the theme in `src/theme/themes.ts` (one line) so it appears in the drawer.
+5. Load any new font files the theme names.
 
 No component changes.
 
@@ -196,7 +201,15 @@ No component changes.
 
 ## 8. Getting Brutal-Glass in
 
-Boletify's design system stores tokens in its own list format (`tokens.json`, one list per family), not DTCG. An import script maps its primitives and semantic colours into the files above. That conversion is also the first real test of the ingest pipeline. To re-sync after the design system changes, copy the new `tokens.json` into `source/` and rerun the import.
+Boletify's design system stores tokens in its own list format (`tokens.json`, one list per family), not DTCG, with CSS values. The package reads DTCG only (and, by design, never Brutal-Glass's format), so Brutal-Glass is converted to DTCG first: the "Conversion" column in §5's table, plus the mapping above. The package then does the rest. The conversion writes:
+
+- `base.tokens.json`: a private `palette` group (every primitive colour), and the contract's `type`, `font`, `space`, `radius` and `motion`, referencing primitives where Brutal-Glass does.
+- `light.tokens.json` / `dark.tokens.json`: the contract's `color` and `elevation`, one value per mode.
+- `theme.json`: id `brutal-glass`, name "Brutal-Glass", default mode `light`, both modes.
+
+Glass tints, the `*-hover`/`*-pressed` states, success/warning/info, display sizes and the marquee are left out until a screen needs them.
+
+**One-off conversion (Decided 2026-12-05).** Brutal-Glass is converted to DTCG once, and only the DTCG files are committed. From then on `tokens/brutal-glass/` is the source of truth for this app and is edited by hand; no import script or copy of `tokens.json` stays in the repo. Chosen over a re-runnable import script: PostsApp is a throwaway app with no need to follow Brutal-Glass's later changes, so a script would be code kept only to be run once. The cost: later Brutal-Glass changes aren't picked up unless someone ports them by hand.
 
 ---
 
