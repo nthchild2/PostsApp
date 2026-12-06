@@ -40,6 +40,11 @@
       "$value": "#626279",
       "$description": "Brutal-Glass color-border-strong. Emphasised border that marks an interactive boundary (inputs, outline buttons). At least 3:1 on color-bg, color-surface and color-surface-sunken in both themes (raised from #B8B8CB / #2E2E3E, which were 1.4–2:1)."
     },
+    "borderInk": {
+      "$type": "color",
+      "$value": "{palette.ink.1000}",
+      "$description": "Brutal-Glass color-border-ink. The 1.5px load-bearing border on brutal buttons. Black in both modes."
+    },
     "primary": {
       "$type": "color",
       "$value": "{palette.signal.500}",
@@ -99,6 +104,29 @@
         }
       },
       "$description": "Brutal-Glass shadow-brick-sm. Brick — small: chips, small cards. Hard, zero blur, always black; absorbed on press."
+    },
+    "control": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{palette.ink.1000}",
+        "offsetX": {
+          "value": 6,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 6,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Brutal-Glass shadow-brick-md. Brick, medium: buttons. Hard, zero blur, always black; absorbed on press."
     }
   }
 }

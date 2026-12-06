@@ -33,6 +33,7 @@ export type Theme = {
     | 'fgSubtle'
     | 'border'
     | 'borderStrong'
+    | 'borderInk'
     | 'primary'
     | 'onPrimary'
     | 'accent'
@@ -42,11 +43,11 @@ export type Theme = {
     | 'skeleton',
     string
   >;
-  type: Record<'caption' | 'bodySmall' | 'body' | 'title' | 'headline', TextStyle>;
+  type: Record<'caption' | 'bodySmall' | 'body' | 'title' | 'headline' | 'label', TextStyle>;
   font: Record<'body' | 'mono', string>;
   space: Record<'0' | '1' | '2' | '3' | '4' | '5' | '6' | '8' | '10' | '12' | 'gutter', number>;
   radius: Record<'control' | 'card' | 'badge' | 'pill', number>;
-  elevation: { card: { boxShadow: string } };
+  elevation: Record<'card' | 'control', { boxShadow: string }>;
   motion: Record<'feedback' | 'object', Motion>;
 };
 

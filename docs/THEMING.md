@@ -58,12 +58,12 @@ Kept to what this app needs; it grows when a screen needs something new, never s
 
 | Group | Tokens |
 |---|---|
-| `color` | `bg`, `surface`, `surfaceSunken`, `fg`, `fgMuted`, `fgSubtle`, `border`, `borderStrong`, `primary`, `onPrimary`, `accent`, `onAccent`, `dangerText`, `scrim`, `skeleton` |
-| `type` | `caption`, `bodySmall`, `body` (the default for all text), `title`, `headline`: each sets family, size, line height, weight and tracking. Five sizes at most, per the design skill. Each theme picks its own sizes (Brutal-Glass: 12, 14, 16, 18, 24). |
+| `color` | `bg`, `surface`, `surfaceSunken`, `fg`, `fgMuted`, `fgSubtle`, `border`, `borderStrong`, `borderInk`, `primary`, `onPrimary`, `accent`, `onAccent`, `dangerText`, `scrim`, `skeleton` |
+| `type` | `caption`, `bodySmall`, `body` (the default for all text), `title`, `headline`, `label` (buttons; the component uppercases it): each sets family, size, line height, weight and tracking. Five sizes at most, per the design skill. Each theme picks its own sizes (Brutal-Glass: 12, 14, 16, 18, 24). |
 | `font` | `body`, `mono` (counts, IDs). A `display` font is added when a screen needs display sizes. |
 | `space` | A 4px scale whose keys follow the theme's steps (Brutal-Glass: `0`–`6`, `8`, `10`, `12`, i.e. 0–24, 32, 40, 48px), plus `gutter` |
 | `radius` | `control` (inputs, buttons), `card`, `badge`, `pill` |
-| `elevation` | `card`: the theme decides what that means. Brutal-Glass uses a hard offset "brick" shadow; another theme might use a soft shadow or none. |
+| `elevation` | `card`, `control` (buttons): the theme decides what each means. Brutal-Glass uses a hard offset "brick" shadow; another theme might use a soft shadow or none. |
 | `motion` | `feedback` (press and toggle), `object` (sheets, the drawer): a duration and an easing curve each |
 
 Mode-dependent tokens are **only** in `color` (and the colour part of `elevation`). Everything else is shared across modes.
@@ -153,7 +153,7 @@ Brutal-Glass was written for CSS, in its own list format. Turning it into what R
 | Colours with `{ light, dark }` values | One value per mode | Conversion splits them into `light.tokens.json` and `dark.tokens.json` |
 | Motion (README only: 120ms and 220ms ease-out) | `{ duration: 120, easing: [0, 0, 0.58, 1] }` | Conversion writes DTCG `transition` tokens; the package converts them |
 
-Fonts come from the `@expo-google-fonts` packages, loading only the weights the type tokens use. In Brutal-Glass's source every style up to 32px, headings included, is Inter; Bricolage Grotesque is only for display sizes (40px and up). So only Inter and JetBrains Mono are loaded for now: `Inter_400Regular` (caption, bodySmall, body), `Inter_600SemiBold` (title), `Inter_700Bold` (headline) and `JetBrainsMono_500Medium` (`font.mono`).
+Fonts come from the `@expo-google-fonts` packages, loading only the weights the type tokens use. In Brutal-Glass's source every style up to 32px, headings included, is Inter; Bricolage Grotesque is only for display sizes (40px and up). So only Inter and JetBrains Mono are loaded for now: `Inter_400Regular` (caption, bodySmall, body), `Inter_600SemiBold` (title, label), `Inter_700Bold` (headline) and `JetBrainsMono_500Medium` (`font.mono`).
 
 **Platforms:** iOS and Android only. Web isn't a target (the assignment asks for an app on a device), so there's no server-rendering or first-paint handling for the mode.
 
@@ -164,7 +164,7 @@ Most semantic colours already exist in Brutal-Glass under close names (`color-fg
 - **Motion** isn't in `tokens.json`, only in its README (80ms linear for state changes, 120ms and 220ms ease-out). The conversion adds `motion.feedback` (120ms ease-out) and `motion.object` (220ms ease-out).
 - **`skeleton` and `scrim`** don't exist. The conversion defines them from primitives: `skeleton` = the sunken surface colour, `scrim` = `ink-1000` at 60% opacity, written as `#00000099` (the package accepts hex, not `rgba()`).
 
-Radii: `control` → `radius-md` (8), `card` → `radius-lg` (14), `badge` → `radius-xs` (2), `pill` → `radius-full`. `elevation.card` → `shadow-brick-sm`. Space keeps Brutal-Glass's `space-N` steps up to 12, plus `gutter`. Each text style in the contract maps to one Brutal-Glass style: `caption` → `caption` (12), `bodySmall` → `body-sm` (14), `body` → `body-md` (16, Brutal-Glass's default body text), `title` → `heading-sm` (18), `headline` → `heading-md` (24). Glass blur, the marquee and the display sizes (40px and up) are left out until a screen needs them.
+Radii: `control` → `radius-md` (8), `card` → `radius-lg` (14), `badge` → `radius-xs` (2), `pill` → `radius-full`. `elevation.card` → `shadow-brick-sm`, `elevation.control` → `shadow-brick-md` (6px, Brutal-Glass's button shadow). `color.borderInk` → `color-border-ink` (black in both modes, the brutal button border). Space keeps Brutal-Glass's `space-N` steps up to 12, plus `gutter`. Each text style in the contract maps to one Brutal-Glass style: `caption` → `caption` (12), `bodySmall` → `body-sm` (14), `body` → `body-md` (16, Brutal-Glass's default body text), `title` → `heading-sm` (18), `headline` → `heading-md` (24), `label` → `label` at Brutal-Glass's small-button size (12, not its usual 13, so the scale stays at five sizes). Glass blur, the marquee and the display sizes (40px and up) are left out until a screen needs them.
 
 ---
 
