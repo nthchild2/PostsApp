@@ -44,3 +44,6 @@ example
 
 # IDE
 .idea/
+
+# docs site build output
+website/site/

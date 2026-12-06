@@ -4,6 +4,8 @@ A React Native (Expo) app that lists posts from [JSONPlaceholder](https://jsonpl
 
 > This README is a work in progress. Architecture, setup and design sections will be added as the project takes shape.
 
+**Docs:** also published as a site at [nthchild2.github.io/PostsApp](https://nthchild2.github.io/PostsApp/), built from these files on every merge to `develop`.
+
 ## How this app is built: AI-assisted engineering
 
 The assignment asks to see *my* craft and thinking, not an agent's. I take that seriously, and I want to be upfront about how I work.
@@ -26,6 +28,8 @@ In 2026, writing every line by hand is no longer the best use of an engineer's t
 2. **Small, reviewed steps.** The agent works in small increments. I review each change before it's committed, and I reject or redirect anything that doesn't meet the bar.
 3. **Honest history.** Commits made with the agent carry a `Co-Authored-By` trailer, so the git history shows exactly how the work was done.
 4. **Quality gates apply to everyone.** AI-written code gets the same treatment as human-written code: types, linting, tests and review.
+
+**See it for yourself:** the [Claude Code session this app is being built in](https://claude.ai/code/cshk_013gNYxyiKjh7LwDtcfwhBxK7QRjb9RtnZVsxQbCQWwSHs) shows every decision, question and review as it happened.
 
 ### Why work this way
 

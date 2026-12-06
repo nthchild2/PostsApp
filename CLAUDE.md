@@ -1,0 +1,16 @@
+@AGENTS.md
+
+## Structure
+
+- `src/app/` and `src/screens/` are this app; everything else in `src/` could be lifted into another app.
+- `src/app/` mirrors the navigation; each route file is a one-line re-export of its screen.
+- `src/screens/` mirrors `src/app/`; a screen orchestrates and passes data and handlers down to mostly dumb components.
+- Layers: client → service → screen → components. Services receive the client; screens and components never call HTTP.
+- Decisions: `docs/ARCHITECTURE.md`. Rules: `src/components/GUIDELINES.md` and `src/screens/GUIDELINES.md`.
+- Use the `component-design` skill for any component, screen or route, and `ui-design-principles` for how it looks.
+
+## Docs
+
+- `docs/` (except `docs/superpowers/`), both `GUIDELINES.md` files and the README are published to GitHub Pages by `.github/workflows/docs.yml`, built with MkDocs from `website/`. The site reads the files themselves, so there's nothing to sync.
+- `website/content/` mirrors the repo's paths with symlinks. A new doc gets a symlink there at its repo path and an entry in `website/mkdocs.yml`'s `nav`; a renamed or deleted one updates both.
+- `mkdocs build --strict -f website/mkdocs.yml` must pass (CI runs it on PRs): it fails on broken links and anchors.
