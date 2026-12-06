@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.2",
+    "@expo-google-fonts/jetbrains-mono": "^0.4.1",
     "@expo/ui": "~58.1.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.1",
@@ -50,7 +52,8 @@
     "typecheck": "tsc --noEmit",
     "tokens:build": "dtcg-react-native build",
     "tokens:check": "dtcg-react-native check",
-    "test": "jest"
+    "test": "jest",
+    "pretest": "dtcg-react-native check"
   },
   "private": true
 }
