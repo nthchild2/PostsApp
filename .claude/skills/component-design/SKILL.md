@@ -21,7 +21,7 @@ The rules live in [`src/components/GUIDELINES.md`](../../../src/components/GUIDE
   - spread `rest` first, then set the owned props, then merge `style` last
 - **Something optional to show:** add `children` or a slot prop, not a boolean flag.
 - **Data in:** take primitives, not whole objects ([interface segregation](../../../src/components/GUIDELINES.md#interface-segregation)).
-- **Effects out:** take handler props; never import a service ([dependency inversion](../../../src/components/GUIDELINES.md#dependency-inversion)).
+- **Effects out:** take handler props; never import a concrete service ([dependency inversion](../../../src/components/GUIDELINES.md#dependency-inversion)).
 - **Styling:** `makeStyles` and tokens only ([styling](../../../src/components/GUIDELINES.md#styling)).
 - **Test:** a test file next to the component ([testing](../../../src/components/GUIDELINES.md#testing)).
 
@@ -32,12 +32,12 @@ If a rule doesn't fit a case, say so and explain why rather than quietly breakin
 Check each line, and fix what fails:
 
 - [ ] One job; no data fetching, store reads or navigation inside the component.
-- [ ] Props are `OwnProps & Omit<ComponentPropsWithRef<typeof Element>, ...>`, and every prop the component sets itself is in the `Omit`.
-- [ ] `{...rest}` is spread onto the outermost element **before** the props the component owns.
+- [ ] Props are `OwnProps & Omit<ComponentPropsWithRef<typeof Element>, ...>`, and every prop the component sets itself is in the `Omit` under all its names (`role`/`accessibilityRole`, `aria-label`/`accessibilityLabel`).
+- [ ] `{...rest}` is spread onto the outermost element **before** the props the component owns, and every alias of an owned prop is set after it.
 - [ ] The caller's `style` merges after the component's, and a function `style` (Pressable) is called with the state.
 - [ ] Optional content comes in through `children` or slot props, not boolean flags.
 - [ ] Props are primitives or narrow callbacks; no domain objects (`user`, `post`).
-- [ ] No imports of API clients, `fetch`, stores, storage or `expo-router` navigation.
+- [ ] No imports of API clients, `fetch`, stores (other than the theme), storage or `expo-router` navigation; a service needed deep in the tree comes through a context hook typed by an interface.
 - [ ] Styles come from `makeStyles` and tokens; no raw colours or sizes.
 - [ ] A test next to the component (`await render`, found by role and name) that covers behaviour, pass-through of `style` and spread props, and that owned props can't be overridden.
 - [ ] `npx tsc --noEmit`, `npx expo lint` and `npm test` pass.

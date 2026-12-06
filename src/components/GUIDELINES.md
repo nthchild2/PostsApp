@@ -8,7 +8,7 @@ The examples below were typechecked against this project (React 19, React Native
 
 ## Single responsibility
 
-**Rule:** a component does one job. Components in `src/components/` don't fetch data, read stores or navigate. Screens in `src/app/` do that, and pass the results down as props.
+**Rule:** a component does one job. Components in `src/components/` don't fetch data, read stores or navigate. Screens in `src/app/` do that, and pass the results down as props. The one exception is the theme: `useStyles` and `useTheme` from `@/theme` are how every component gets its tokens.
 
 **Why:** a component that fetches its own data can't be reused with other data, previewed or tested without mocking the network.
 
@@ -37,7 +37,12 @@ export type ButtonProps = OwnProps &
 ```
 
 - **Use `ComponentPropsWithRef<typeof Element>`** so the props include `ref`. In React 19 `ref` is a normal prop, so spreading `rest` forwards it; there's no `forwardRef`.
-- **`Omit` every prop the component sets itself.** If Button sets `accessibilityRole` but leaves it in the type, a caller can pass a role that is silently ignored.
+- **`Omit` every prop the component sets itself, under every name it has.** React Native has aliases for its accessibility props, and the `role` and `aria-*` ones win over the `accessibility*` ones:
+  - `role` / `accessibilityRole`
+  - `aria-label` / `accessibilityLabel` (and `alt` on images)
+  - `aria-disabled` / `aria-checked` / … / `accessibilityState`
+  
+  If Button owns its role, omit both `role` and `accessibilityRole`, or a caller can pass a role that is silently ignored, or worse, wins.
 - **Callers type refs as `ComponentRef<typeof Pressable>`**, not `View` or `Pressable`. React Native 0.88 elements are function components, so their names aren't instance types.
 
 ### Spread first, then decide
@@ -48,6 +53,7 @@ export function Button({ label, style, ...rest }: ButtonProps) {
   return (
     <Pressable
       {...rest}
+      role="button"
       accessibilityRole="button"
       style={(state) => [
         styles.root,
@@ -62,6 +68,7 @@ export function Button({ label, style, ...rest }: ButtonProps) {
 ```
 
 - **Order:** spread `{...rest}` first, then set the props the component owns. A prop written after the spread wins, so the component's own decisions can't be overridden by mistake.
+- **Set every alias you own, after the spread.** Types alone don't protect them: TypeScript never checks hyphenated JSX attributes (`aria-*`, `data-*`), and a caller spreading a wider props object gets past `Omit`. Button sets both `role` and `accessibilityRole`, because a spread `role="link"` would otherwise beat its `accessibilityRole`.
 - **Style merges, it doesn't replace:** the component's styles come first and the caller's `style` last, so a caller can adjust a margin without losing the theme.
 - **`Pressable` (and anything with a `style` function) gets both forms:** call the caller's `style` with the state when it's a function, and use it directly otherwise. Writing `[styles.root, style]` breaks callers who pass `({ pressed }) => ...`.
 - **Destructure only what you use.** Leave the rest in `rest`; don't pick props out one by one to pass them on.
@@ -123,7 +130,10 @@ type OwnProps = {
 };
 
 export type AvatarProps = OwnProps &
-  Omit<ComponentPropsWithRef<typeof Image>, 'source' | 'accessibilityLabel' | 'alt'>;
+  Omit<
+    ComponentPropsWithRef<typeof Image>,
+    'source' | 'accessible' | 'accessibilityLabel' | 'aria-label' | 'alt' | 'accessibilityRole' | 'role'
+  >;
 
 export function Avatar({ avatarUrl, name, style, ...rest }: AvatarProps) {
   const styles = useStyles();
@@ -131,6 +141,10 @@ export function Avatar({ avatarUrl, name, style, ...rest }: AvatarProps) {
     <Image
       {...rest}
       source={{ uri: avatarUrl }}
+      accessible
+      role="img"
+      accessibilityRole="image"
+      aria-label={name}
       accessibilityLabel={name}
       style={[styles.root, style]}
     />
@@ -140,11 +154,11 @@ export function Avatar({ avatarUrl, name, style, ...rest }: AvatarProps) {
 
 - The screen maps its data to props: `<Avatar avatarUrl={user.avatarUrl} name={user.name} />`.
 - Callbacks are narrow too: `onToggle(): void`, not `onChange(post: Post)`, when the caller already knows which post it is.
-- `Image` is from `expo-image`.
+- `Image` is from `expo-image`. It isn't announced by screen readers unless it's `accessible`. It reads `accessibilityLabel` itself, while React Native prefers `aria-label` on the native view, so Avatar sets both.
 
 ## Dependency inversion
 
-**Rule:** components don't import services: no API clients, `fetch`, stores, storage or navigation. They declare what they need as props, and the screen supplies it.
+**Rule:** components don't import concrete services: no API clients, `fetch`, stores, storage or navigation. They declare what they need as props, and the screen supplies it.
 
 **Why:** the component stays reusable and testable without mocks, and swapping the service (another API, an offline cache) never touches it.
 
@@ -153,7 +167,7 @@ export function Avatar({ avatarUrl, name, style, ...rest }: AvatarProps) {
 **Do:** `FavoriteButton` takes `isFavorite: boolean` and `onToggle(): void`; the screen reads the store and passes both.
 
 - **Handler props are the default:** `onPress`, `onSubmit`, `onToggle`.
-- **Context is for a service many components deep in a tree need.** Then the components depend on an interface, and the app root provides the implementation:
+- **Context is for a service many components deep in a tree need**, such as analytics or sharing. The component depends on an interface through a context hook, and the app root provides the implementation. Fetching data is still the screen's job (single responsibility), so this isn't a way to load posts inside a component.
 
 ```tsx
 import { createContext, use } from 'react';
@@ -171,7 +185,7 @@ export function usePostsApi(): PostsApi {
 }
 ```
 
-  Services and their contexts live outside `src/components/`, and are used by screens and hooks, not by these components.
+  The interface, context and hook live outside `src/components/` (for example `src/services/`), and so does the implementation. A component may import the hook; it never imports the implementation.
 
 ## Styling
 
@@ -202,8 +216,8 @@ it('passes Pressable props and style through to the outer element', async () => 
   expect(button).toHaveProp('accessibilityHint', 'Saves the post');
 });
 
-it('keeps its own role when a caller spreads a different one', async () => {
-  const props = { accessibilityRole: 'link' } as object;
+it.each(['role', 'accessibilityRole'])('keeps its own role when a caller spreads %s', async (alias) => {
+  const props = { [alias]: 'link' } as object;
   await render(<Button label="Save" {...props} />);
   expect(screen.getByRole('button', { name: 'Save' })).toBeOnTheScreen();
 });
@@ -212,6 +226,6 @@ it('keeps its own role when a caller spreads a different one', async () => {
 - **Cover three things:**
   - its behaviour, found by role and name the way a screen reader would
   - that `style` and other spread props reach the outer element
-  - that the props it owns can't be overridden
+  - that the props it owns can't be overridden, under each of their names
 - **`render` is async in this version of RNTL:** `await render(...)`. Use `userEvent` for presses and typing.
 - **No snapshots.** They break on every style change and don't say what's wrong.
