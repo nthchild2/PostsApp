@@ -16,8 +16,8 @@ For how things look (hierarchy, spacing, colour), use the `ui-design-principles`
 ## Before writing code
 
 1. **Decide what you're building** ([shared and local components](../../../src/components/GUIDELINES.md#shared-and-local-components)):
-   - **Shared component:** reusable by any screen; goes in `src/components/`.
-   - **Local component:** organises one screen or component; goes in a `components/` folder next to it.
+   - **Shared component:** could be used anywhere in the app; goes in `src/components/`, the top of the [promotion ladder](../../../src/components/GUIDELINES.md#the-promotion-ladder).
+   - **Local component:** goes in the `components/` folder of the nearest common parent of what uses it: a component, a screen, or the route folder above the screens that share it.
    - **Screen:** a route's orchestrator; goes in `src/screens/`, mirroring `src/app/` ([where screens live](../../../src/screens/GUIDELINES.md#where-screens-live)).
 2. Read the matching guide in full. Its examples are checked against this project's React, React Native and testing-library versions; follow them over what you remember.
 3. **Components:** decide the one job ([single responsibility](../../../src/components/GUIDELINES.md#single-responsibility)). Anything that fetches, reads a store or navigates stays in the screen. For a shared component, pick the outermost element and list the props the component decides itself; those get omitted from the base.
@@ -35,7 +35,7 @@ Check each line that applies, and fix what fails.
 - [ ] No imports of API clients, `fetch`, stores (other than the theme), storage or `expo-router` navigation; a service needed deep in the tree comes through a context hook typed by an interface ([dependency inversion](../../../src/components/GUIDELINES.md#dependency-inversion)).
 - [ ] State only with a reason (a toggle, an input's text before submit).
 - [ ] Styles come from `makeStyles` and tokens; no raw colours or sizes ([styling](../../../src/components/GUIDELINES.md#styling)).
-- [ ] A local component sits in the nearest common parent's `components/` within one screen, no more than about three levels deep; a piece a second screen needs was promoted instead.
+- [ ] A local component sits in the nearest common parent's `components/` of what uses it: a screen's folder, or the route folder above the screens that share it (`src/screens/main/components/`). No more than about three levels deep.
 - [ ] A local component with behaviour of its own has a test next to it; a small one is covered by its parent's test.
 
 **Shared components** (`src/components/`)
@@ -45,7 +45,7 @@ Check each line that applies, and fix what fails.
 - [ ] The caller's `style` merges after the component's, and a function `style` (Pressable) is called with the state.
 - [ ] Optional content comes in through `children` or slot props, not boolean flags.
 - [ ] Props are primitives or narrow callbacks; no domain objects (`user`, `post`) ([interface segregation](../../../src/components/GUIDELINES.md#interface-segregation)).
-- [ ] A promoted local component was rewritten, not moved: generic name, no domain props.
+- [ ] It's here because any part of the app could use it, not because several screens use it today. A local component made shared was rewritten, not moved: generic name, no domain props.
 - [ ] A test next to the component (`await render`, found by role and name) that covers behaviour and pass-through of `style` and spread props ([testing](../../../src/components/GUIDELINES.md#testing)).
 
 **Screens** (`src/screens/`, `src/app/`)

@@ -6,7 +6,7 @@ Screens, navigation and interaction decisions, with the reasoning behind each. T
 
 > Status markers: **Decided** = agreed. **Open** = still to decide.
 
-**Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states, built from components. Shared ones (used by more than one screen): Post Card with its skeleton, Search Field, Empty State, Button, IconButton and Icon. Comment Row is local to Post details, and the drawer uses Expo Router's own item. Spacing, radii and type follow the Brutal-Glass (Boletify) scale; colour comes later.
+**Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states, built from components. Reusable ones in `src/components/`: Icon, IconButton, Button and Search Field. Post Card with its skeleton and Empty State are shared by Feed and Favorites from their route folder (`src/screens/main/components/`). Comment Row is local to Post details, and the drawer uses Expo Router's own item. Spacing, radii and type follow the Brutal-Glass (Boletify) scale; colour comes later.
 
 ---
 
@@ -67,7 +67,7 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
 ## 5. Favorites (Decided, with open details)
 
 - Reached from the drawer.
-- Uses the same shared Post Card and Search Field as the feed, and the same search function from the service layer, scoped to favorited posts. Screens don't share local pieces, so each screen renders its own list. Searching within favorites is what covers "filter them" in the requirements.
+- Reuses the feed's list and search, from the folder the two screens share (`src/screens/main/components/`), scoped to favorited posts. Searching within favorites is what covers "filter them" in the requirements.
 - Favorites are stored on the device and survive app restarts. JSONPlaceholder can't save anything, so they can't live on the server.
 
 **Empty state (Decided):** a heart icon, "No favorites yet", one line on how to add one, and a **Browse posts** button back to the feed.
