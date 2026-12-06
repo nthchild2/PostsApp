@@ -9,6 +9,12 @@
 - Decisions: `docs/ARCHITECTURE.md`. Rules: `src/components/GUIDELINES.md` and `src/screens/GUIDELINES.md`.
 - Use the `component-design` skill for any component, screen or route, and `ui-design-principles` for how it looks.
 
+## Pull requests
+
+- Rules: `docs/WORKFLOW.md` §5. Fill in `.github/pull_request_template.md`; delete sections that don't apply.
+- Feature PRs are squashed, so the title (imperative, 72 characters or fewer) and the description become the commit on `develop`.
+- List the agent's decisions under *Decisions*, and end the description with the `Co-Authored-By` trailer so the squash commit keeps it.
+
 ## Docs
 
 - `docs/` (except `docs/superpowers/`), both `GUIDELINES.md` files and the README are published to GitHub Pages by `.github/workflows/docs.yml`, built with MkDocs from `website/`. The site reads the files themselves, so there's nothing to sync.
