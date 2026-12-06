@@ -5,22 +5,24 @@ description: Keeps the Confluence mirror of this repo's docs in sync. Use this s
 
 # Confluence sync
 
-The repo is the source of truth. The **PostsApp** space on Confluence mirrors its docs, one page per file, and must never drift from it. A doc change isn't done until its page matches.
+The repo is the source of truth. A Confluence space will mirror its docs, one page per file, and must never drift from it. Once the space exists, a doc change isn't done until its page matches.
 
-- **Site:** `obelisk-software.atlassian.net` (cloudId `170399a6-df50-4135-bd98-da78b7df2818`)
-- **Space:** PostsApp, key `POSTS`, id `25853954`. It is unrelated to the Dany / YaQuedó docs in the `SD` space; never write there.
-- **Home page:** `25854130` ([PostsApp](https://obelisk-software.atlassian.net/wiki/spaces/POSTS/overview)). Its tables list every page, with a one-line summary and the repo file.
+**Not set up yet.** The first mirror, on the Obelisk site, was removed: PostsApp's docs go in a space on another Atlassian account. Until it exists, skip the sync and say so. When it's created, fill in below the site and its cloudId, the space key and id, the home page id, and one row per page; then the steps apply as written.
+
+- **Site:** _to be set_
+- **Space:** _to be set_. Never write PostsApp docs to the Obelisk site (`obelisk-software.atlassian.net`), which holds unrelated work.
+- **Home page:** _to be set_. Its tables list every page, with a one-line summary and the repo file.
 
 ## Page map
 
 | Repo file | Page | Page id |
 |---|---|---|
-| `docs/ARCHITECTURE.md` | Architecture | `25919490` |
-| `docs/UX.md` | User Experience | `25952257` |
-| `docs/THEMING.md` | Theming | `25985025` |
-| `docs/WORKFLOW.md` | Development Workflow | `26017794` |
-| `src/components/GUIDELINES.md` | Component guidelines | `26050561` |
-| `src/screens/GUIDELINES.md` | Screen guidelines | `26083329` |
+| `docs/ARCHITECTURE.md` | Architecture | |
+| `docs/UX.md` | User Experience | |
+| `docs/THEMING.md` | Theming | |
+| `docs/WORKFLOW.md` | Development Workflow | |
+| `src/components/GUIDELINES.md` | Component guidelines | |
+| `src/screens/GUIDELINES.md` | Screen guidelines | |
 
 `docs/superpowers/` (specs and plans) isn't mirrored.
 
@@ -31,6 +33,6 @@ The repo is the source of truth. The **PostsApp** space on Confluence mirrors it
 3. Replace the page body with the output's `body`, using the Atlassian connector: read the page's draft (`getConfluenceContent`, `draft: true`, `detail: full`) for its snapshot token, then `updateConfluenceContent` with `body.format: html`. Keep the title unless the doc's `#` title changed. Put the commit's reason in `versionMessage`.
 4. Read the page back and spot-check a table and a code block.
 
-**New file:** create the page under the home page (`createConfluenceContent`, `parent: { spaceId, parentContentId: "25854130" }`, `contentType: page`), add it to the map above and to the home page's tables. **Deleted or renamed file:** update or remove the page and both lists; ask before deleting a page.
+**New file:** create the page under the home page (`createConfluenceContent`, `parent: { spaceId, parentContentId: <home page id> }`, `contentType: page`), add it to the map above and to the home page's tables. **Deleted or renamed file:** update or remove the page and both lists; ask before deleting a page.
 
 Do the sync in the same task as the doc change, and say in the summary which pages were updated. If the connector isn't available, say so and list the pages that still need syncing; don't call the task done.
