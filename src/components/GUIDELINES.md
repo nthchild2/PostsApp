@@ -165,6 +165,7 @@ export function Button({ label, style, ...rest }: ButtonProps) {
 - **Style merges, it doesn't replace:** the component's styles come first and the caller's `style` last, so a caller can adjust a margin without losing the theme.
 - **`Pressable` (and anything with a `style` function) gets both forms:** call the caller's `style` with the state when it's a function, and use it directly otherwise. Writing `[styles.root, style]` breaks callers who pass `({ pressed }) => ...`.
 - **Destructure only what you use.** Leave the rest in `rest`; don't pick props out one by one to pass them on.
+- **When the component needs the element or a handler too, merge, don't replace.** If it needs its own `ref` (to focus or clear an input), take the caller's `ref` out of `rest` and give the element one callback ref that sets both. If it needs a handler the caller may also pass (`onFocus`, `onChangeText`), put its wrapper after the spread and call the caller's inside it. SearchField does both.
 
 ### Extend with composition, not flags
 

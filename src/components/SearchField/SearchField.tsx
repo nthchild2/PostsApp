@@ -9,7 +9,10 @@ type OwnProps = {
   containerProps?: ComponentPropsWithRef<typeof View>;
   /** Props for the search icon on the left. */
   iconProps?: Partial<IconProps>;
-  /** Props for the clear (×) button. Its `onPress` replaces the default, which empties the field. */
+  /**
+   * Props for the clear (×) button. Its `onPress` replaces the default, which empties the field and
+   * calls `onChangeText('')` (not `onChange`). It's disabled while the field is read-only.
+   */
   clearButtonProps?: Partial<IconButtonProps>;
 };
 
@@ -20,6 +23,9 @@ export type SearchFieldProps = OwnProps & ComponentPropsWithRef<typeof TextInput
  * A search box: Brutal-Glass's input with a search icon and a clear (×) button
  * that shows once there's text. Works controlled (`value` + `onChangeText`) or
  * not. Filtering is the caller's job. Any prop a caller passes overrides a default.
+ *
+ * To clear the field from code (through `ref` or a custom × handler), control it with `value`:
+ * the input's own `clear()` fires no change event, so an uncontrolled field keeps showing the ×.
  */
 export function SearchField({ containerProps, iconProps, clearButtonProps, ref, ...rest }: SearchFieldProps) {
   const styles = useStyles();
@@ -35,11 +41,19 @@ export function SearchField({ containerProps, iconProps, clearButtonProps, ref, 
   const defaultRole = rest.role === undefined && rest.accessibilityRole === undefined;
   const defaultLabel = rest['aria-label'] === undefined && rest.accessibilityLabel === undefined;
 
-  // The caller's ref and ours both get the input.
+  // The caller's ref and ours both get the input. React 19 calls the returned cleanup on unmount
+  // instead of calling the ref with null, so the cleanup resets both.
   function setInput(node: ComponentRef<typeof TextInput> | null) {
     inputRef.current = node;
-    if (typeof ref === 'function') return ref(node);
-    if (ref) ref.current = node;
+    const cleanup = typeof ref === 'function' ? ref(node) : undefined;
+    if (ref && typeof ref !== 'function') ref.current = node;
+    return () => {
+      inputRef.current = null;
+      if (typeof ref === 'function') {
+        if (cleanup) cleanup();
+        else ref(null);
+      } else if (ref) ref.current = null;
+    };
   }
 
   function handleChangeText(next: string) {
@@ -74,6 +88,7 @@ export function SearchField({ containerProps, iconProps, clearButtonProps, ref, 
         autoCorrect={false}
         autoCapitalize="none"
         clearButtonMode="never"
+        underlineColorAndroid="transparent"
         {...(defaultRole ? { role: 'searchbox', accessibilityRole: 'search' } : {})}
         {...(defaultLabel ? { 'aria-label': label, accessibilityLabel: label } : {})}
         {...rest}
@@ -84,7 +99,15 @@ export function SearchField({ containerProps, iconProps, clearButtonProps, ref, 
         style={[styles.input, rest.style]}
       />
       {text.length > 0 ? (
-        <IconButton icon="clear" label="Clear search" size="sm" color="fgMuted" onPress={handleClear} {...clearButtonProps} />
+        <IconButton
+          icon="clear"
+          label="Clear search"
+          size="sm"
+          color="fgMuted"
+          onPress={handleClear}
+          disabled={rest.editable === false || rest.readOnly === true}
+          {...clearButtonProps}
+        />
       ) : null}
     </View>
   );
