@@ -39,9 +39,9 @@ Chosen by the user on 2026-12-06: `Icon` on Lucide.
   - `filled`: fills the glyph with its colour (the favourited heart). Default `false`.
   - Everything else the Lucide/SVG element accepts, spread onto it, per the props pattern. `Icon` owns and omits `size`, `color`, `fill`, `strokeWidth`, and every accessibility alias it sets.
 - **Stroke:** 2 at both sizes (Lucide's default, inside Brutal-Glass's 1.5–2 range).
-- **Accessibility:** always hidden from screen readers, set after the spread under every alias so a caller can't undo it. There's no `label` prop; a meaningful icon on its own is an IconButton's job.
+- **Accessibility:** hidden from screen readers by default, under every alias. A caller can override it, like any other default. There's no `label` prop; a meaningful icon on its own is an IconButton's job.
 - **Files:** `src/components/Icon/` with the component, the name map and its test.
-- **Tests (RNTL):** it renders the mapped glyph for a name; `size` and `color` resolve to the theme's values; `filled` fills it; spread props (`testID`, `style`) reach the element; it stays hidden from screen readers even when a caller passes the accessibility props.
+- **Tests (RNTL):** it renders the mapped glyph for a name; `size` and `color` resolve to the theme's values; `filled` fills it; spread props (`testID`, `style`) reach the element; it's hidden from screen readers by default.
 
 ## Left to the builder
 

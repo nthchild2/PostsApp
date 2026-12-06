@@ -63,10 +63,11 @@ src/screens/main/Feed/
 ## Open-closed and Liskov
 
 **Rule (shared components; optional for local ones):** a component is closed for modification and open for extension.
-- Its props are its own props plus **everything its outermost element accepts**, minus the props it decides itself.
+- Its props are its own props plus **everything its outermost element accepts**, minus the ones it redefines.
 - It spreads the rest onto that element, so it can be used wherever that element could: Liskov substitution.
+- **Defaults, not locks.** What the component sets (a role, a size, a colour) is its default. A caller who passes something else gets it. These are best practices, not laws: misusing an override is the caller's responsibility, and a component never closes off a possibility to stop a mistake nobody makes by accident.
 
-**Why:** when every customisation (a margin, a `testID`, an accessibility hint, a `ref`) needs a new prop, the component gets edited for every new caller. If it passes through everything its element supports, it never needs to be.
+**Why:** when every customisation (a margin, a `testID`, an accessibility hint, a `ref`) needs a new prop, the component gets edited for every new caller. If it passes through everything its element supports, and lets callers override its defaults, it never needs to be.
 
 ### The props pattern
 
@@ -76,30 +77,24 @@ type OwnProps = {
   label: string;
 };
 
-/** Everything Pressable accepts, minus what Button decides itself. */
-export type ButtonProps = OwnProps &
-  Omit<ComponentPropsWithRef<typeof Pressable>, 'children' | 'accessibilityRole' | 'role'>;
+/** Everything Pressable accepts, minus what Button redefines. */
+export type ButtonProps = OwnProps & Omit<ComponentPropsWithRef<typeof Pressable>, 'children'>;
 ```
 
 - **Use `ComponentPropsWithRef<typeof Element>`** so the props include `ref`. In React 19 `ref` is a normal prop, so spreading `rest` forwards it; there's no `forwardRef`.
-- **`Omit` every prop the component sets itself, under every name it has.** React Native has aliases for its accessibility props, and the `role` and `aria-*` ones win over the `accessibility*` ones:
-  - `role` / `accessibilityRole`
-  - `aria-label` / `accessibilityLabel` (and `alt` on images)
-  - `aria-disabled` / `aria-checked` / … / `accessibilityState`
-  
-  If Button owns its role, omit both `role` and `accessibilityRole`, or a caller can pass a role that is silently ignored, or worse, wins.
+- **`Omit` only what the component redefines:** a prop it replaces with its own (Button's `label` replaces `children`), or one it keeps the name of but gives a different type (Icon's `size` takes `'sm' | 'md'`, not a number). Don't omit a prop just because the component sets a default for it.
 - **Callers type refs as `ComponentRef<typeof Pressable>`**, not `View` or `Pressable`. React Native 0.88 elements are function components, so their names aren't instance types.
 
-### Spread first, then decide
+### Defaults first, then the caller
 
 ```tsx
 export function Button({ label, style, ...rest }: ButtonProps) {
   const styles = useStyles();
   return (
     <Pressable
-      {...rest}
       role="button"
       accessibilityRole="button"
+      {...rest}
       style={(state) => [
         styles.root,
         state.pressed && styles.pressed,
@@ -112,8 +107,8 @@ export function Button({ label, style, ...rest }: ButtonProps) {
 }
 ```
 
-- **Order:** spread `{...rest}` first, then set the props the component owns. A prop written after the spread wins, so the component's own decisions can't be overridden by mistake.
-- **Set every alias you own, after the spread.** Types alone don't protect them: TypeScript never checks hyphenated JSX attributes (`aria-*`, `data-*`), and a caller spreading a wider props object gets past `Omit`. Button sets both `role` and `accessibilityRole`, because a spread `role="link"` would otherwise beat its `accessibilityRole`.
+- **Order:** set the component's defaults, then spread `{...rest}`. A prop written after the spread wins, so a caller's value beats the default.
+- **Set every alias of a default.** React Native has aliases for its accessibility props, and the `role` and `aria-*` ones win over the `accessibility*` ones (`role` / `accessibilityRole`, `aria-label` / `accessibilityLabel`). Button sets both `role` and `accessibilityRole` so the default holds on every platform; a caller who passes either still wins.
 - **Style merges, it doesn't replace:** the component's styles come first and the caller's `style` last, so a caller can adjust a margin without losing the theme.
 - **`Pressable` (and anything with a `style` function) gets both forms:** call the caller's `style` with the state when it's a function, and use it directly otherwise. Writing `[styles.root, style]` breaks callers who pass `({ pressed }) => ...`.
 - **Destructure only what you use.** Leave the rest in `rest`; don't pick props out one by one to pass them on.
@@ -174,23 +169,19 @@ type OwnProps = {
   name: string;
 };
 
-export type AvatarProps = OwnProps &
-  Omit<
-    ComponentPropsWithRef<typeof Image>,
-    'source' | 'accessible' | 'accessibilityLabel' | 'aria-label' | 'alt' | 'accessibilityRole' | 'role'
-  >;
+export type AvatarProps = OwnProps & Omit<ComponentPropsWithRef<typeof Image>, 'source'>;
 
 export function Avatar({ avatarUrl, name, style, ...rest }: AvatarProps) {
   const styles = useStyles();
   return (
     <Image
-      {...rest}
       source={{ uri: avatarUrl }}
       accessible
       role="img"
       accessibilityRole="image"
       aria-label={name}
       accessibilityLabel={name}
+      {...rest}
       style={[styles.root, style]}
     />
   );
@@ -260,17 +251,10 @@ it('passes Pressable props and style through to the outer element', async () => 
   expect(button).toHaveStyle({ marginTop: 8 });
   expect(button).toHaveProp('accessibilityHint', 'Saves the post');
 });
-
-it.each(['role', 'accessibilityRole'])('keeps its own role when a caller spreads %s', async (alias) => {
-  const props = { [alias]: 'link' } as object;
-  await render(<Button label="Save" {...props} />);
-  expect(screen.getByRole('button', { name: 'Save' })).toBeOnTheScreen();
-});
 ```
 
-- **Cover three things:**
+- **Cover two things:**
   - its behaviour, found by role and name the way a screen reader would
   - that `style` and other spread props reach the outer element (when it uses the props pattern)
-  - that the props it owns can't be overridden, under each of their names (when it uses the props pattern)
 - **`render` is async in this version of RNTL:** `await render(...)`. Use `userEvent` for presses and typing.
 - **No snapshots.** They break on every style change and don't say what's wrong.

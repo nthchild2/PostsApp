@@ -67,30 +67,7 @@ it('is hidden from screen readers', async () => {
   expect(icon().props).toMatchObject(hidden);
 });
 
-it('stays hidden and themed when a caller spreads owned props', async () => {
-  const owned = {
-    accessible: true,
-    'aria-hidden': false,
-    accessibilityElementsHidden: false,
-    importantForAccessibility: 'yes',
-    'aria-label': 'Menu',
-    accessibilityLabel: 'Menu',
-    size: 40,
-    color: '#ff0000',
-  } as object;
-  await render(<Icon name="menu" testID="icon" {...owned} />);
-  expect(isHiddenFromAccessibility(icon())).toBe(true);
-  expect(icon().props).toMatchObject({ ...hidden, size: 24, color: '#000000' });
-});
-
-it('keeps its theme size, colour and stroke against their SVG aliases', async () => {
-  const aliases = { width: 40, height: 40, stroke: '#ff0000', absoluteStrokeWidth: true, nonScalingStroke: true };
-  await render(<Icon name="menu" testID="icon" {...(aliases as object)} />);
-  expect(icon().props).toMatchObject({
-    width: 24,
-    height: 24,
-    stroke: '#000000',
-    absoluteStrokeWidth: false,
-    nonScalingStroke: false,
-  });
+it('lets a caller override its defaults', async () => {
+  await render(<Icon name="menu" testID="icon" width={40} stroke="#ff0000" accessible aria-hidden={false} />);
+  expect(icon().props).toMatchObject({ width: 40, stroke: '#ff0000', accessible: true, 'aria-hidden': false });
 });

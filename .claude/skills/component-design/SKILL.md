@@ -40,13 +40,13 @@ Check each line that applies, and fix what fails.
 
 **Shared components** (`src/components/`)
 
-- [ ] Props are `OwnProps & Omit<ComponentPropsWithRef<typeof Element>, ...>`, and every prop the component sets itself is in the `Omit` under all its names (`role`/`accessibilityRole`, `aria-label`/`accessibilityLabel`) ([open-closed and Liskov](../../../src/components/GUIDELINES.md#open-closed-and-liskov)).
-- [ ] `{...rest}` is spread onto the outermost element **before** the props the component owns, and every alias of an owned prop is set after it.
+- [ ] Props are `OwnProps & Omit<ComponentPropsWithRef<typeof Element>, ...>`, omitting only the props the component redefines ([open-closed and Liskov](../../../src/components/GUIDELINES.md#open-closed-and-liskov)).
+- [ ] Defaults, not locks: the component's defaults are set first (every alias, `role`/`accessibilityRole`), then `{...rest}`, so a caller can override any of them.
 - [ ] The caller's `style` merges after the component's, and a function `style` (Pressable) is called with the state.
 - [ ] Optional content comes in through `children` or slot props, not boolean flags.
 - [ ] Props are primitives or narrow callbacks; no domain objects (`user`, `post`) ([interface segregation](../../../src/components/GUIDELINES.md#interface-segregation)).
 - [ ] A promoted local component was rewritten, not moved: generic name, no domain props.
-- [ ] A test next to the component (`await render`, found by role and name) that covers behaviour, pass-through of `style` and spread props, and that owned props can't be overridden ([testing](../../../src/components/GUIDELINES.md#testing)).
+- [ ] A test next to the component (`await render`, found by role and name) that covers behaviour and pass-through of `style` and spread props ([testing](../../../src/components/GUIDELINES.md#testing)).
 
 **Screens** (`src/screens/`, `src/app/`)
 
