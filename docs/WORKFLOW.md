@@ -122,6 +122,7 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 
 - **Rebase merging is turned off.** It rewrites each commit, so the commits on `develop` no longer match the ones that were reviewed, and it adds nothing that squashing doesn't already give.
 - **Squash commits take the PR's title and description.** That's why the title and description rules above matter.
+- **GitHub can't make feature PRs squash.** A ruleset allows the same merge methods for every PR into its branch, and `develop` has to allow merge commits for release and hotfix branches. So a feature PR can still be merged with a merge commit by mistake, as #11 was. Whoever merges picks **Squash and merge** from the merge button's dropdown; the button remembers the last method used, so it only needs choosing once. A feature merged with a merge commit loses nothing (its commits and their trailers stay in the history), but `develop` gets its work-in-progress commits.
 - **Branches are deleted after merging.** Old branches pile up and hide the work that's still open. A deleted branch can be restored from its PR page.
 
 ### What GitHub enforces
@@ -143,7 +144,7 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
   - **The cost:** each merge makes every other open PR update and rerun the check, about a minute each. With one developer and PRs landing one at a time, that's close to nothing.
   - **If the team grows:** GitHub's merge queue does the same job without the manual updates, but it needs the repo to belong to an organization.
 
-**Written but not enforced:** PR size, the title format, using the template, labelling comments and noting AI involvement. The reviewer checks these.
+**Written but not enforced:** PR size, the title format, using the template, labelling comments, noting AI involvement and squashing feature PRs. The reviewer checks these, and whoever merges picks the merge method.
 
 ---
 
