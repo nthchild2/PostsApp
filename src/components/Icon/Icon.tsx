@@ -17,10 +17,14 @@ type OwnProps = {
 /** Props Icon sets itself, so callers can't pass them. */
 type Owned =
   | 'size'
+  | 'width'
+  | 'height'
   | 'color'
+  | 'stroke'
   | 'fill'
   | 'strokeWidth'
   | 'absoluteStrokeWidth'
+  | 'nonScalingStroke'
   | 'accessible'
   | 'aria-hidden'
   | 'accessibilityElementsHidden'
@@ -39,13 +43,20 @@ export function Icon({ name, size = 'md', color = 'fg', filled = false, ...rest 
   const Glyph = glyphs[name];
   // A raw colour that got past the types isn't a theme key; fall back to the foreground.
   const colour = theme.color[color] ?? theme.color.fg;
+  const px = theme.space[size === 'sm' ? '4' : '6'];
+  // Lucide lets width/height/stroke override size/color, so set those too.
   return (
     <Glyph
       {...rest}
-      size={theme.space[size === 'sm' ? '4' : '6']}
+      size={px}
+      width={px}
+      height={px}
       color={colour}
+      stroke={colour}
       fill={filled ? colour : 'none'}
       strokeWidth={2}
+      absoluteStrokeWidth={false}
+      nonScalingStroke={false}
       accessible={false}
       aria-hidden
       accessibilityElementsHidden
