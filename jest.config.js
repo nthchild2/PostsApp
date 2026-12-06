@@ -1,5 +1,7 @@
 module.exports = {
   preset: 'jest-expo',
+  // Testing is deferred (src/components/GUIDELINES.md#testing); keep `npm test` green until tests return.
+  passWithNoTests: true,
   setupFiles: ['<rootDir>/jest.setup.js'],
   testPathIgnorePatterns: ['/node_modules/', '\\.typecheck\\.ts$', '\\.helper\\.ts$'],
   moduleNameMapper: {

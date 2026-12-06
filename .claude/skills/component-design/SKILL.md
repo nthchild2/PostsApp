@@ -36,7 +36,6 @@ Check each line that applies, and fix what fails.
 - [ ] State only with a reason (a toggle, an input's text before submit).
 - [ ] Styles come from `makeStyles` and tokens; no raw colours or sizes ([styling](../../../src/components/GUIDELINES.md#styling)).
 - [ ] A local component sits in the nearest common parent's `components/` of what uses it: a screen's folder, or the route folder above the screens that share it (`src/screens/main/components/`). No more than about three levels deep.
-- [ ] A local component with behaviour of its own has a test next to it; a small one is covered by its parent's test.
 
 **Shared components** (`src/components/`)
 
@@ -46,7 +45,6 @@ Check each line that applies, and fix what fails.
 - [ ] Optional content comes in through `children` or slot props, not boolean flags.
 - [ ] Props are primitives or narrow callbacks; no domain objects (`user`, `post`) ([interface segregation](../../../src/components/GUIDELINES.md#interface-segregation)).
 - [ ] It's here because any part of the app could use it, not because several screens use it today. A local component made shared was rewritten, not moved: generic name, no domain props.
-- [ ] A test next to the component (`await render`, found by role and name) that covers behaviour and pass-through of `style` and spread props ([testing](../../../src/components/GUIDELINES.md#testing)).
 
 **Screens** (`src/screens/`, `src/app/`)
 
@@ -54,8 +52,7 @@ Check each line that applies, and fix what fails.
 - [ ] Handlers are named `handleX` and passed to `onX` props; services are called by their verb-noun names, never through HTTP calls in the screen ([naming handlers](../../../src/screens/GUIDELINES.md#naming-handlers)).
 - [ ] Loading, error with retry, empty and offline states are rendered (`docs/UX.md` §7).
 - [ ] Logic stays in the screen until it's complex or cluttered, then moves to a view-model hook in `hooks/` ([when to extract a view-model hook](../../../src/screens/GUIDELINES.md#when-to-extract-a-view-model-hook)).
-- [ ] A screen test with a fake service in a provider (provisional until the services layer is designed); screens that read params are rendered with `renderRouter` ([testing screens](../../../src/screens/GUIDELINES.md#testing-screens)).
 
 **Everything**
 
-- [ ] `npx tsc --noEmit`, `npx expo lint` and `npm test` pass.
+- [ ] `npx tsc --noEmit` and `npx expo lint` pass. No tests for now ([testing](../../../src/components/GUIDELINES.md#testing)).
