@@ -27,6 +27,8 @@ In 2026, writing every line by hand is no longer the best use of an engineer's t
 3. **Honest history.** Commits made with the agent carry a `Co-Authored-By` trailer, so the git history shows exactly how the work was done.
 4. **Quality gates apply to everyone.** AI-written code gets the same treatment as human-written code: types, linting, tests and review.
 
+**See it for yourself:** the [Claude Code session this app is being built in](https://claude.ai/code/cshk_013gNYxyiKjh7LwDtcfwhBxK7QRjb9RtnZVsxQbCQWwSHs) shows every decision, question and review as it happened.
+
 ### Why work this way
 
 - **The judgment is what's being evaluated.** Choosing the right architecture, rejecting the wrong abstraction and knowing when something is "done" are the skills that matter. Typing speed isn't one of them.
