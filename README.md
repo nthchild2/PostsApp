@@ -42,3 +42,8 @@ Full specification: **[docs/WORKFLOW.md](docs/WORKFLOW.md)**
 - **Review:** I review every PR and merge it myself. GitHub doesn't allow approving your own PR, so I merge with an admin override that works only through a PR.
 - **Builds on release tags only:** pushing a `v<version>` tag triggers EAS builds. Nothing builds on a plain branch push.
 - **Install by link, no Expo Go:** a TestFlight public link on iOS and an EAS internal distribution link on Android. The spec also outlines how the Android side would move to Google Play for a store release.
+
+## Design
+
+- **[docs/UX.md](docs/UX.md):** screens, navigation and interaction decisions, with links to the wireframes.
+- **[docs/THEMING.md](docs/THEMING.md):** interchangeable themes. Tokens are written in the W3C design-tokens format and compiled into typed themes; light and dark are modes within a theme.
