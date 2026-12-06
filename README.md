@@ -47,3 +47,4 @@ Full specification: **[docs/WORKFLOW.md](docs/WORKFLOW.md)**
 
 - **[docs/UX.md](docs/UX.md):** screens, navigation and interaction decisions, with links to the wireframes.
 - **[docs/THEMING.md](docs/THEMING.md):** interchangeable themes. Tokens are written in the W3C design-tokens format and compiled into typed themes; light and dark are modes within a theme.
+- **[scripts/tokens/README.md](scripts/tokens/README.md):** the token build: what each `tokens:*` command does, when to run it and why.

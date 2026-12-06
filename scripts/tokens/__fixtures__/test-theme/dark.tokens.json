@@ -1,0 +1,24 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": { "$value": "{palette.black}" },
+    "surface": { "$value": "{palette.black}" },
+    "surfaceSunken": { "$value": "{palette.grey}" },
+    "fg": { "$value": "{palette.white}" },
+    "fgMuted": { "$value": "{palette.grey}" },
+    "fgSubtle": { "$value": "{palette.grey}" },
+    "border": { "$value": "{palette.grey}" },
+    "borderStrong": { "$value": "{palette.white}" },
+    "primary": { "$value": "#0000FF" },
+    "onPrimary": { "$value": "{palette.white}" },
+    "accent": { "$value": "#FF00FF" },
+    "onAccent": { "$value": "{palette.black}" },
+    "dangerText": { "$value": "#990000" },
+    "scrim": { "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.6 } },
+    "skeleton": { "$value": "{palette.grey}" }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "card": { "$value": { "color": "{palette.white}", "offsetX": { "value": 3, "unit": "px" }, "offsetY": { "value": 3, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 0, "unit": "px" } } }
+  }
+}

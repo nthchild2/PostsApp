@@ -1,0 +1,1 @@
+{ "id": "missing-file", "name": "Missing file", "defaultMode": "light", "modes": { "light": ["missing.tokens.json"] } }

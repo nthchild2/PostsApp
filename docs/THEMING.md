@@ -108,6 +108,7 @@ tokens/*.tokens.json  ──build──▶  src/theme/generated/<theme>.ts  ─�
 - **Tool (Decided): [Style Dictionary](https://github.com/style-dictionary/style-dictionary) v5**, which uses DTCG 2025.10 as its base format, with a small custom format for the TypeScript output. Chosen over a script of our own (no code of ours to maintain or explain) and over writing themes directly in TypeScript (which drops the standard format).
 - **Type safety:** the generated objects are checked with `satisfies Theme`. **A theme that misses a semantic token fails the typecheck**, so an incomplete theme can't ship.
 - **Build time, not runtime:** no JSON parsing or reference resolution on the device. Themes are plain objects, so switching costs a re-render.
+- **How to run the scripts:** [scripts/tokens/README.md](../scripts/tokens/README.md) explains each command, when to run it, and what its errors mean.
 - Generated files are committed, so the app builds without running the token step. `npm run tokens:check` rebuilds and fails if the output changed; CI runs it once CI exists.
 
 ### Code layout (Decided)
