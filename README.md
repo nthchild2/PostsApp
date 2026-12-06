@@ -4,6 +4,8 @@ A React Native (Expo) app that lists posts from [JSONPlaceholder](https://jsonpl
 
 > This README is a work in progress. Architecture, setup and design sections will be added as the project takes shape.
 
+**Docs:** the decisions and guidelines live in [`docs/`](docs/) and next to the code, and are mirrored to the [PostsApp space on Confluence](https://obelisk-software.atlassian.net/wiki/spaces/POSTS/overview). The repo is the source of truth; the two are kept in sync.
+
 ## How this app is built: AI-assisted engineering
 
 The assignment asks to see *my* craft and thinking, not an agent's. I take that seriously, and I want to be upfront about how I work.

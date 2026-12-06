@@ -8,3 +8,7 @@
 - Layers: client → service → screen → components. Services receive the client; screens and components never call HTTP.
 - Decisions: `docs/ARCHITECTURE.md`. Rules: `src/components/GUIDELINES.md` and `src/screens/GUIDELINES.md`.
 - Use the `component-design` skill for any component, screen or route, and `ui-design-principles` for how it looks.
+
+## Docs
+
+- `docs/` (except `docs/superpowers/`) and both `GUIDELINES.md` files are mirrored to the PostsApp space on Confluence. A doc change is done only when its page matches: use the `confluence-sync` skill in the same task.
