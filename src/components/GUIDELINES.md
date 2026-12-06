@@ -99,10 +99,11 @@ export type ButtonProps = OwnProps & Omit<ComponentPropsWithRef<typeof Pressable
 ```tsx
 export function Button({ label, style, ...rest }: ButtonProps) {
   const styles = useStyles();
+  // The default role applies only when the caller passed neither spelling (see below).
+  const defaultRole = rest.role === undefined && rest.accessibilityRole === undefined;
   return (
     <Pressable
-      role="button"
-      accessibilityRole="button"
+      {...(defaultRole ? { role: 'button', accessibilityRole: 'button' } : {})}
       {...rest}
       style={(state) => [
         styles.root,
@@ -117,7 +118,7 @@ export function Button({ label, style, ...rest }: ButtonProps) {
 ```
 
 - **Order:** set the component's defaults, then spread `{...rest}`. A prop written after the spread wins, so a caller's value beats the default.
-- **Set every alias of a default.** React Native has aliases for its accessibility props, and the `role` and `aria-*` ones win over the `accessibility*` ones (`role` / `accessibilityRole`, `aria-label` / `accessibilityLabel`). Button sets both `role` and `accessibilityRole` so the default holds on every platform; a caller who passes either still wins.
+- **Set every alias of a default, and only when the caller set neither.** React Native has aliases for its accessibility props, and the `role` and `aria-*` ones win over the `accessibility*` ones (`role` / `accessibilityRole`, `aria-label` / `accessibilityLabel`). Button sets both so the default holds on every platform. Setting them unconditionally would make Button's `role` beat a caller's `accessibilityRole`, so the defaults apply only when the caller passed neither spelling.
 - **Style merges, it doesn't replace:** the component's styles come first and the caller's `style` last, so a caller can adjust a margin without losing the theme.
 - **`Pressable` (and anything with a `style` function) gets both forms:** call the caller's `style` with the state when it's a function, and use it directly otherwise. Writing `[styles.root, style]` breaks callers who pass `({ pressed }) => ...`.
 - **Destructure only what you use.** Leave the rest in `rest`; don't pick props out one by one to pass them on.
@@ -186,10 +187,12 @@ export function Avatar({ avatarUrl, name, style, ...rest }: AvatarProps) {
     <Image
       source={{ uri: avatarUrl }}
       accessible
-      role="img"
-      accessibilityRole="image"
-      aria-label={name}
-      accessibilityLabel={name}
+      {...(rest.role === undefined && rest.accessibilityRole === undefined
+        ? { role: 'img', accessibilityRole: 'image' }
+        : {})}
+      {...(rest['aria-label'] === undefined && rest.accessibilityLabel === undefined && rest.alt === undefined
+        ? { 'aria-label': name, accessibilityLabel: name }
+        : {})}
       {...rest}
       style={[styles.root, style]}
     />

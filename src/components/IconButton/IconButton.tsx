@@ -28,12 +28,15 @@ export type IconButtonProps = OwnProps & Omit<ComponentPropsWithRef<typeof Press
 export function IconButton({ icon, label, size = 'md', color, filled, style, ...rest }: IconButtonProps) {
   const theme = useTheme();
   const iconSize = theme.space[size === 'sm' ? '4' : '6'];
+  // React Native ranks aria-label over accessibilityLabel and role over accessibilityRole, so a
+  // default under one spelling would beat the caller's other one. Defaults apply only when the
+  // caller passed neither.
+  const defaultRole = rest.role === undefined && rest.accessibilityRole === undefined;
+  const defaultLabel = rest['aria-label'] === undefined && rest.accessibilityLabel === undefined;
   return (
     <Pressable
-      role="button"
-      accessibilityRole="button"
-      aria-label={label}
-      accessibilityLabel={label}
+      {...(defaultRole ? { role: 'button', accessibilityRole: 'button' } : {})}
+      {...(defaultLabel ? { 'aria-label': label, accessibilityLabel: label } : {})}
       hitSlop={(TARGET - iconSize) / 2}
       {...rest}
       style={(state) => [state.pressed && styles.pressed, typeof style === 'function' ? style(state) : style]}

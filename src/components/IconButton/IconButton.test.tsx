@@ -31,3 +31,10 @@ it('lets the caller override its defaults', async () => {
   expect(button()).toHaveProp('hitSlop', 20);
   expect(button()).toHaveStyle({ marginTop: 8 });
 });
+
+it('lets a caller rename and re-role it under either spelling', async () => {
+  await render(
+    <IconButton icon="favorite" label="Favorite" accessibilityLabel="Remove from favorites" accessibilityRole="link" />,
+  );
+  expect(screen.getByRole('link', { name: 'Remove from favorites' })).toBeOnTheScreen();
+});
