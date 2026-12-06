@@ -6,7 +6,7 @@ Screens, navigation and interaction decisions, with the reasoning behind each. T
 
 > Status markers: **Decided** = agreed. **Open** = still to decide.
 
-**Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states, built from shared components (Post Card, Post Card Skeleton, Search Field, Comment Row, Drawer Item, Empty State, Button). Spacing, radii and type follow the Brutal-Glass (Boletify) scale; colour comes later.
+**Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states, built from components. Reusable ones in `src/components/`: Icon, IconButton, Button and Search Field. Post Card with its skeleton and Empty State are shared by Feed and Favorites from their route folder (`src/screens/main/components/`). Comment Row is local to Post details, and the drawer uses Expo Router's own item. Spacing, radii and type follow the Brutal-Glass (Boletify) scale; colour comes later.
 
 ---
 
@@ -40,7 +40,7 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
 - Favorites is a place you visit occasionally, not a mode of the feed. It deserves its own screen.
 - The drawer gives the app a home for future sections without redesigning navigation. Building for growth, not just the requirements, is a goal of this project.
 
-**Implementation note:** Expo Router provides a drawer layout. Its gesture and animation libraries are already installed.
+**Implementation note:** Expo Router provides a drawer layout, with its own drawer item styled from the theme. Its gesture and animation libraries are already installed.
 
 ---
 
@@ -67,7 +67,7 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
 ## 5. Favorites (Decided, with open details)
 
 - Reached from the drawer.
-- Reuses the feed's list and search, scoped to favorited posts. Searching within favorites is what covers "filter them" in the requirements.
+- Reuses the feed's list and search, from the folder the two screens share (`src/screens/main/components/`), scoped to favorited posts. Searching within favorites is what covers "filter them" in the requirements.
 - Favorites are stored on the device and survive app restarts. JSONPlaceholder can't save anything, so they can't live on the server.
 
 **Empty state (Decided):** a heart icon, "No favorites yet", one line on how to add one, and a **Browse posts** button back to the feed.
@@ -97,3 +97,6 @@ Wireframed (screens 5–8):
 - **Empty:** one Empty State component (icon, title, one sentence, at most one action), reused for no favorites and for a search with no results ("Clear search").
 - **Error:** the same component with the cause in plain words and **Try again**.
 - Every tappable control has a 44pt target; icons stay 24pt and the extra area is invisible.
+
+**Open:**
+- How offline shows: a notice of its own, or the Empty State.

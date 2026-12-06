@@ -12,8 +12,8 @@ The examples below were typechecked against this project (React 19, React Native
 
 There are two kinds of component, built for different reasons:
 
-- **Shared** components live in `src/components/`. They're built for **reuse**: any screen, or another app, can use and customise them without editing them. Everything in this file applies.
-- **Local** components live in a `components/` folder next to the screen or component that uses them (`src/screens/main/Feed/components/PostList.tsx`). They're built to **keep that code organised**: a screen or component split into named pieces, not a library.
+- **Shared** components live in `src/components/`, the top of the [promotion ladder](#the-promotion-ladder). They're built for **reuse**: any part of the app can use and customise them without editing them (Icon, Button). Everything in this file applies.
+- **Local** components live in a `components/` folder next to what uses them: a screen or component (`src/screens/main/Feed/components/PostList.tsx`), or the route folder above the screens that use them (`src/screens/main/components/`). They're built to **keep that code organised**, not as a library, so they can know about posts and users.
 
 | Rule | Shared | Local |
 |---|---|---|
@@ -39,17 +39,26 @@ src/screens/main/Feed/
         Controls.tsx
 ```
 
-- A piece used by two sibling components **within one screen** moves up to their nearest common parent's `components/`.
-- A piece needed by **a second screen** is promoted to `src/components/` (below), even when both screens sit under the same navigator. Screens never share local components.
-- Keep it to about three levels. Deeper than that usually means a piece is doing too much, or is really shared.
+- Keep it to about three levels. Deeper than that usually means a piece is doing too much, or belongs higher up the ladder.
 
-**Promotion is a rewrite, not a move.** When a second screen needs a local component, lift it to `src/components/` and make it shared:
+### The promotion ladder
+
+A component starts next to what uses it and climbs one rung when a new place needs it, only as far as the nearest common parent of everything that uses it:
+
+1. **A component's** `components/`: a piece of that component.
+2. **A screen's** `components/`: used by two pieces of one screen.
+3. **A route folder's** `components/`: used by the screens under it. Feed and Favorites (`src/screens/main/Feed`, `src/screens/main/Favorites`) share `src/screens/main/components/`.
+4. **`src/components/`**: it could be used anywhere in the app.
+
+Rungs 1–3 are local. The top rung is decided by where a component *could* be used, not by how many screens use it today: a card two screens share stays in their route folder; an icon belongs in `src/components/` from the start.
+
+**Reaching the top rung is a rewrite, not a move.** When a local component becomes something any part of the app could use, lift it to `src/components/` and make it shared:
 
 - rename it away from the domain (`PostList` → `List`)
 - replace domain props with primitives, `children` or slot props
 - apply every shared rule in the table: extend and spread the outer element's props, and add the full test
 
-**Hooks split the same way.** Local hooks live in the screen's or component's `hooks/` folder. A hook needed by two screens moves to `src/hooks/` and loses its knowledge of this app.
+**Hooks climb the same ladder.** A hook lives in the `hooks/` folder next to what uses it, moves up to the nearest common parent when another place needs it, and reaches `src/hooks/` once any part of the app could use it.
 
 ## Single responsibility
 
