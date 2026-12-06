@@ -1,0 +1,409 @@
+{
+  "palette": {
+    "ink": {
+      "1000": {
+        "$type": "color",
+        "$value": "#000000",
+        "$description": "Brick-shadow fill and the 1.5px load-bearing brutal border. Same in both themes."
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#08080c",
+        "$description": "Page ground in dark mode; text on signal, rosa, leaf, sun and cenote fills."
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#0f0f15",
+        "$description": "Deep panel (dark surface)."
+      },
+      "850": {
+        "$type": "color",
+        "$value": "#161620",
+        "$description": "Raised surface on dark."
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#1f1f2b",
+        "$description": "Input ground and dividers on dark."
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#2e2e3e",
+        "$description": "Strong border on dark."
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#55556a",
+        "$description": "Muted text on light grounds."
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#787891",
+        "$description": "Placeholder / disabled."
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#9b9bb3",
+        "$description": "Secondary text on dark."
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#c2c2d0",
+        "$description": "Hi-secondary text on dark (ticket venue, lineup, code)."
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#e4e4eb",
+        "$description": "Tertiary surface on light."
+      }
+    },
+    "bone": {
+      "50": {
+        "$type": "color",
+        "$value": "#f6f2ea",
+        "$description": "Cream paper — the light. Text on ink and on oxblood fills; warm light page."
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#efe9dc",
+        "$description": "Deeper cream."
+      }
+    },
+    "signal": {
+      "400": {
+        "$type": "color",
+        "$value": "#d7ff3a",
+        "$description": "Electric lime, lifted (hover on dark)."
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#c6ff2e",
+        "$description": "Electric lime — where you ACT. The primary CTA only, one per screen; focus ring and glow. Never a fill on cream (contrast fails); ink-950 text on it."
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#9fe600",
+        "$description": "Lime, pressed."
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#2b3300",
+        "$description": "Text on signal."
+      }
+    },
+    "rosa": {
+      "400": {
+        "$type": "color",
+        "$value": "#ff6aa9",
+        "$description": "Rosa Mexicano, lifted (accent hover on dark)."
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#ff2e88",
+        "$description": "Rosa Mexicano — where you FEEL: price, save, urgency. Brand accent; ink-950 text on it."
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#d6005f",
+        "$description": "Rosa deepened to AA on cream: the accent on light, and the wordmark's 'ify' on cream."
+      }
+    },
+    "oxblood": {
+      "400": {
+        "$type": "color",
+        "$value": "#a32438",
+        "$description": "Oxblood, lifted (danger hover)."
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#7a1020",
+        "$description": "Oxblood — where you are STOPPED: sold-out, danger. bone-50 text on it."
+      }
+    },
+    "leaf": {
+      "400": {
+        "$type": "color",
+        "$value": "#55eba6",
+        "$description": "Leaf, lifted."
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#20d987",
+        "$description": "Success — check-in valid, paid. A fill with ink-950 text; as text it fails on light grounds (1.7:1)."
+      }
+    },
+    "sun": {
+      "400": {
+        "$type": "color",
+        "$value": "#ffb85c",
+        "$description": "Sun, lifted."
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#ff9e00",
+        "$description": "Warning — OXXO pending. A fill with ink-950 text; as text it fails on light grounds (1.9:1)."
+      }
+    },
+    "cenote": {
+      "500": {
+        "$type": "color",
+        "$value": "#00b3c7",
+        "$description": "Info — neutral banners, tooltips. A fill with ink-950 text; as text it fails on light grounds (2.3:1)."
+      }
+    }
+  },
+  "type": {
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter_400Regular",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1.333333,
+        "letterSpacing": {
+          "value": 0.24,
+          "unit": "px"
+        }
+      },
+      "$description": "Brutal-Glass caption. Fine print, field hints."
+    },
+    "bodySmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter_400Regular",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1.571429,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Brutal-Glass body-sm. Secondary copy, venue lines."
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter_400Regular",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1.5,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Brutal-Glass body-md. Default body and UI text."
+    },
+    "title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter_600SemiBold",
+        "fontSize": {
+          "value": 18,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.333333,
+        "letterSpacing": {
+          "value": -0.09,
+          "unit": "px"
+        }
+      },
+      "$description": "Brutal-Glass heading-sm. Subheads."
+    },
+    "headline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter_700Bold",
+        "fontSize": {
+          "value": 24,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "lineHeight": 1.25,
+        "letterSpacing": {
+          "value": -0.24,
+          "unit": "px"
+        }
+      },
+      "$description": "Brutal-Glass heading-md. Headings."
+    }
+  },
+  "font": {
+    "body": {
+      "$type": "fontFamily",
+      "$value": "Inter_400Regular"
+    },
+    "mono": {
+      "$type": "fontFamily",
+      "$value": "JetBrainsMono_500Medium",
+      "$description": "Counts and IDs."
+    }
+  },
+  "space": {
+    "0": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "1": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "10": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
+    "gutter": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Page gutter, mobile."
+    }
+  },
+  "radius": {
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Brutal-Glass radius-md. Utility — inputs, buttons."
+    },
+    "card": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "Brutal-Glass radius-lg. Utility — standard cards, modals, event cards."
+    },
+    "badge": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Brutal-Glass radius-xs. Brutal — overline tags, badges, the hero kicker."
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      },
+      "$description": "Brutal-Glass radius-full. Avatars, status pills, dots."
+    }
+  },
+  "motion": {
+    "feedback": {
+      "$type": "transition",
+      "$value": {
+        "duration": {
+          "value": 120,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          0.58,
+          1
+        ]
+      },
+      "$description": "Press and toggle feedback. From the Brutal-Glass README: 120ms ease-out."
+    },
+    "object": {
+      "$type": "transition",
+      "$value": {
+        "duration": {
+          "value": 220,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          0.58,
+          1
+        ]
+      },
+      "$description": "Sheets and the drawer. From the Brutal-Glass README: 220ms ease-out."
+    }
+  }
+}

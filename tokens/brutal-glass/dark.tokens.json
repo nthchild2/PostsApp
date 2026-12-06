@@ -1,0 +1,104 @@
+{
+  "color": {
+    "bg": {
+      "$type": "color",
+      "$value": "{palette.ink.950}",
+      "$description": "Brutal-Glass color-bg. Page ground: slate on light (organiser Panel), ink-950 on dark (buyer)."
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "{palette.ink.900}",
+      "$description": "Brutal-Glass color-surface. Opaque panels and cards."
+    },
+    "surfaceSunken": {
+      "$type": "color",
+      "$value": "{palette.ink.850}",
+      "$description": "Brutal-Glass color-surface-sunken. Input troughs."
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{palette.bone.50}",
+      "$description": "Brutal-Glass color-fg. Primary text on color-bg, color-surface and color-surface-sunken."
+    },
+    "fgMuted": {
+      "$type": "color",
+      "$value": "{palette.ink.300}",
+      "$description": "Brutal-Glass color-fg-muted. Muted text, overline labels, on color-bg and color-surface."
+    },
+    "fgSubtle": {
+      "$type": "color",
+      "$value": "#8a8aa3",
+      "$description": "Brutal-Glass color-fg-subtle. Placeholder / disabled text and hints, on color-bg, color-surface and color-surface-sunken. At least 4.8:1 on every ground in both themes (raised from #6E6E8A / #787891, which fell to 4.0:1 in input troughs)."
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{palette.ink.800}",
+      "$description": "Brutal-Glass color-border. Default 1px hairline: data rows, panels."
+    },
+    "borderStrong": {
+      "$type": "color",
+      "$value": "#626279",
+      "$description": "Brutal-Glass color-border-strong. Emphasised border that marks an interactive boundary (inputs, outline buttons). At least 3:1 on color-bg, color-surface and color-surface-sunken in both themes (raised from #B8B8CB / #2E2E3E, which were 1.4–2:1)."
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "{palette.signal.500}",
+      "$description": "Brutal-Glass color-primary. Primary CTA fill: ink on light (with lime text — the cream signature), signal-lime on dark."
+    },
+    "onPrimary": {
+      "$type": "color",
+      "$value": "{palette.ink.950}",
+      "$description": "Brutal-Glass color-primary-fg. Text on color-primary (16.9:1 in both themes)."
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "{palette.rosa.500}",
+      "$description": "Brutal-Glass color-accent. Accent fill — Rosa Mexicano (deepened to AA on light)."
+    },
+    "onAccent": {
+      "$type": "color",
+      "$value": "{palette.ink.950}",
+      "$description": "Brutal-Glass color-accent-fg. Text on color-accent (4.8:1 light, 5.7:1 dark)."
+    },
+    "dangerText": {
+      "$type": "color",
+      "$value": "#ff6b7a",
+      "$description": "Brutal-Glass color-danger-text. Error text and error borders (input error state, inline validation). Oxblood on light (9.9:1); a lifted red on dark (6.5:1 on color-surface-sunken), because oxblood text on ink is 1.8:1."
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": "#00000099",
+      "$description": "Added for this app: ink-1000 at 60% opacity, behind sheets and the drawer."
+    },
+    "skeleton": {
+      "$type": "color",
+      "$value": "{color.surfaceSunken}",
+      "$description": "Added for this app: loading placeholders use the sunken surface."
+    }
+  },
+  "elevation": {
+    "card": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{palette.ink.1000}",
+        "offsetX": {
+          "value": 3,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 3,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Brutal-Glass shadow-brick-sm. Brick — small: chips, small cards. Hard, zero blur, always black; absorbed on press."
+    }
+  }
+}

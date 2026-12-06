@@ -87,8 +87,8 @@ tokens/
 // brutal-glass/dark.tokens.json (excerpt)
 {
   "color": {
-    "bg":      { "$type": "color", "$value": "{ink.950}" },
-    "primary": { "$type": "color", "$value": "{signal.500}",
+    "bg":      { "$type": "color", "$value": "{palette.ink.950}" },
+    "primary": { "$type": "color", "$value": "{palette.signal.500}",
                  "$description": "Where you act: the one primary action per screen." }
   }
 }
