@@ -29,7 +29,7 @@ How code moves from an idea to a build in a reviewer's hands. Each section recor
 
 ## 2. Branch protection (In place)
 
-A GitHub ruleset, **"Protect main and develop"**, applies to both long-lived branches:
+Two GitHub rulesets, **"Protect develop"** and **"Protect main"**, apply the same rules to each long-lived branch. They differ only in how a pull request may merge:
 
 | Rule | Effect |
 |---|---|
@@ -37,6 +37,8 @@ A GitHub ruleset, **"Protect main and develop"**, applies to both long-lived bra
 | 1 approval required | A PR needs an approving review to merge (see §3 for how this works with one developer). |
 | Stale approvals dismissed | New commits after an approval reset it, so the reviewed code is the code that merges. |
 | Conversations resolved | All review threads must be resolved before merging. |
+| Required check: **Lint, typecheck and tokens** | The [Checks workflow](../.github/workflows/checks.yml) must pass before a PR can merge (see §5). |
+| Allowed merge methods | `develop`: squash, or a merge commit. `main`: a merge commit only (see §5). |
 | No force pushes | History on `main` and `develop` can't be rewritten. |
 | No deletion | Neither branch can be deleted. |
 
@@ -44,7 +46,9 @@ A GitHub ruleset, **"Protect main and develop"**, applies to both long-lived bra
 - It prevents accidents: no stray pushes, no rewritten history.
 - It makes every change go through a PR, where the reasoning is written down and reviewable.
 
-More rules (status checks for lint, typecheck and tests) will be added as the pipeline grows.
+**Why two rulesets:** a ruleset sets one list of allowed merge methods for every branch it targets, and `develop` and `main` need different lists.
+
+Unit tests will join the required check once we've decided what to test, how and why. Testing is deferred for now.
 
 ---
 
@@ -73,10 +77,77 @@ Code is written by an AI coding agent and reviewed by me (see the [README](../RE
 
 - Commit messages explain **why**, not just what.
 - Commits written with the AI agent carry a `Co-Authored-By` trailer, so the history shows how the work was done.
+- A feature PR lands on `develop` as one squash commit, whose message is the PR's description (§5). Branch commits can be as small as the work needs.
 
 ---
 
-## 5. Builds and distribution (Configured; account setup pending)
+## 5. Pull requests (In place)
+
+How a change gets from a branch into `develop`. The rules are for whoever writes the change (today the AI agent, later a team) and whoever reviews it. They are written here, and GitHub enforces the ones it can.
+
+### Authors
+
+- **One change per PR, small enough to review in one sitting.** A reviewer who has to hold three changes in their head at once misses things in all three.
+- **Branch from `develop`**, named as in §1: `feature/<name>`.
+- **Title: plain, imperative, 72 characters or fewer**, such as "Add IconButton". Feature PRs are squashed, so the title becomes the commit title on `develop`. 72 characters is where git tools start cutting titles off.
+- **Fill in the [template](../.github/pull_request_template.md).** The description becomes the squash commit's message, so it's written for someone reading the history a year from now, not just for today's reviewer.
+- **Review your own diff first, and wait for the checks to pass** before asking for review. A reviewer's time goes on judgment, not on catching a lint error.
+- **Say when the agent wrote it.** List the agent's decisions under *Decisions*, so the reviewer can judge the choices and not only the code. End the description with the `Co-Authored-By` trailer: the squash commit takes its message from the description, so that's how the trailer reaches `develop` (see §4).
+
+### The template
+
+GitHub fills in every new PR's description from [`.github/pull_request_template.md`](../.github/pull_request_template.md). A section that doesn't apply gets deleted.
+
+| Section | Why it's there |
+|---|---|
+| What and why | The reason for the change, in a line or two, with a link to its spec. |
+| Changes | Where to look, so the reviewer can find their way around the diff. |
+| Decisions | Each choice made along the way, and what it costs if it's wrong. This is where the reviewer's judgment counts most. |
+| How to check it | Steps to try it, with screenshots or a recording for UI. Reading a diff doesn't show how something looks or feels. |
+| Known gaps and follow-ups | What's left out on purpose, so a gap reads as a decision and not a mistake. |
+| Checklist | The few things that are easy to forget: checks, docs, guidelines, secrets, AI involvement. |
+
+### Reviewers
+
+- **Label each comment as blocking or non-blocking**, by starting it with `Blocking:` or `Non-blocking:`. The author then knows what has to change before the merge and what's only a suggestion.
+- **Whoever opened a thread resolves it.** The author replies or pushes a fix, and the reviewer resolves the thread once satisfied. Every thread must be resolved before merging (§2), so a resolved thread means the reviewer agreed.
+- How approval and merging work with one developer: §3.
+
+### Merging
+
+| From → into | Method | Why |
+|---|---|---|
+| `feature/*` → `develop` | **Squash** | One commit per change. Work-in-progress commits disappear, and `develop`'s history reads as a list of PRs, each easy to revert on its own. |
+| `release/*` and `hotfix/*` → `main` and `develop` | **Merge commit** | Keeps one shared history between `main` and `develop`. Squashing a release would give `main` new commits that `develop` never had, and the next merge between them would conflict. |
+
+- **Rebase merging is turned off.** It rewrites each commit, so the commits on `develop` no longer match the ones that were reviewed, and it adds nothing that squashing doesn't already give.
+- **Squash commits take the PR's title and description.** That's why the title and description rules above matter.
+- **Branches are deleted after merging.** Old branches pile up and hide the work that's still open. A deleted branch can be restored from its PR page.
+
+### What GitHub enforces
+
+| Setting | Where | Value |
+|---|---|---|
+| PR rules, approvals and threads | Rulesets "Protect develop" and "Protect main" | As in §2. |
+| Required check | Both rulesets | **Lint, typecheck and tokens**, reported by GitHub Actions. The PR must be up to date with its target branch. |
+| Merge methods | Both rulesets | `develop`: squash and merge commit. `main`: merge commit. |
+| Squash commit title and message | Repository settings | The PR's title and description. |
+| Rebase merging | Repository settings | Off. |
+| Delete branch after merge | Repository settings | On. |
+
+**How the check works:** the [Checks workflow](../.github/workflows/checks.yml) runs on every PR into `develop` or `main`. It installs dependencies with `npm ci`, then runs `npm run lint`, `npm run typecheck` and `npm run tokens:check`, which fails if the generated themes are out of date.
+
+- **It runs on every PR, whatever the PR touches.** A required check that never runs leaves the PR waiting forever. That's also why the [docs workflow](../.github/workflows/docs.yml) is not required: it only runs when docs change.
+- **Its job name is the check's name.** Renaming the job means updating both rulesets.
+- **A PR must be up to date with its target branch to merge.** Two PRs can each pass on their own and still break `develop` together. For example, one renames a function and the other, branched earlier, adds a call to the old name. Neither conflicts with the other, so without this rule both would merge and `develop` would fail typecheck. With it, once the first merges, the second shows an "Update branch" button; updating brings in the first PR's changes and reruns the check on both together.
+  - **The cost:** each merge makes every other open PR update and rerun the check, about a minute each. With one developer and PRs landing one at a time, that's close to nothing.
+  - **If the team grows:** GitHub's merge queue does the same job without the manual updates, but it needs the repo to belong to an organization.
+
+**Written but not enforced:** PR size, the title format, using the template, labelling comments and noting AI involvement. The reviewer checks these.
+
+---
+
+## 6. Builds and distribution (Configured; account setup pending)
 
 **Build service:** [EAS Build](https://docs.expo.dev/build/introduction/) under the `nthchild1` Expo account, project [`@nthchild1/posts-app`](https://expo.dev/accounts/nthchild1/projects/posts-app). The app stays fully managed: `ios/` and `android/` are generated at build time and never committed.
 
@@ -97,7 +168,7 @@ Code is written by an AI coding agent and reviewed by me (see the [README](../RE
 | Platform | How testers install | Why |
 |---|---|---|
 | iOS | **TestFlight public link** | The only iOS option where anyone can install from one link. Ad hoc builds need each device registered ahead of time. |
-| Android | **EAS internal distribution link** (APK) | Anyone can install from the link; no store or account needed. Play Console testing tracks were considered and rejected for reviewers: each one needs tester sign-up, a Google Group, a hidden setting or a store review (see §6). |
+| Android | **EAS internal distribution link** (APK) | Anyone can install from the link; no store or account needed. Play Console testing tracks were considered and rejected for reviewers: each one needs tester sign-up, a Google Group, a hidden setting or a store review (see §7). |
 
 **Versioning:**
 - The marketing version stays `1.0.0` while iterating. EAS auto-increments the build number.
@@ -122,7 +193,7 @@ Code is written by an AI coding agent and reviewed by me (see the [README](../RE
 
 ---
 
-## 6. Follow-up: releasing to Google Play (Not planned for this project)
+## 7. Follow-up: releasing to Google Play (Not planned for this project)
 
 The APK link is the right choice for reviewers. If this app were headed to the Play Store, the Android side would mirror the iOS pipeline.
 
@@ -143,8 +214,7 @@ The APK link is the right choice for reviewers. If this app were headed to the P
 
 ---
 
-## 7. Future additions
+## 8. Future additions
 
-- Required status checks on PRs: lint, typecheck, unit tests.
-- A PR workflow (on EAS or GitHub Actions) that runs those checks.
+- Unit tests in the required check, once testing is defined.
 - Tag protection so only release tags from `main` can trigger builds.

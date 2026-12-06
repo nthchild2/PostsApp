@@ -1,0 +1,33 @@
+# The quality gate every pull request into develop or main must pass before it
+# can merge (required by the branch rulesets; see docs/WORKFLOW.md §5).
+# Runs on every PR, whatever it touches, so a required check is never left waiting.
+name: Checks
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    # This name is the status check the rulesets require. Renaming it means
+    # updating both rulesets, or every PR will wait on a check that never reports.
+    name: Lint, typecheck and tokens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run tokens:check
