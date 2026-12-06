@@ -4,6 +4,8 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.1.0",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@types/jest": "30.0.0",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
@@ -17,6 +19,8 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -25,9 +29,11 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
     "react-native-web": "~0.21.4",
-    "react-native-worklets": "0.13.0"
+    "react-native-worklets": "0.13.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.1.1",
     "@types/node": "^22.20.7",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
@@ -45,7 +51,8 @@
     "test:scripts": "node --test \"scripts/tokens/__tests__/*.test.mts\"",
     "tokens:build": "node scripts/tokens/build.mts",
     "tokens:check": "node scripts/tokens/build.mts --check",
-    "tokens:fixture": "node scripts/tokens/build.mts --fixture"
+    "tokens:fixture": "node scripts/tokens/build.mts --fixture",
+    "test": "jest"
   },
   "private": true
 }
