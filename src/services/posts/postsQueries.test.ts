@@ -24,7 +24,9 @@ async function loadFeedFirstPage() {
   fakeClient.reset();
 }
 
-beforeEach(() => {
+// After each test, not before: a query left in the app's cache keeps a five-minute garbage-collection
+// timer that stops Jest from exiting.
+afterEach(() => {
   queryClient.clear();
   fakeClient.reset();
 });
@@ -81,6 +83,16 @@ describe('postsQueries.byIds', () => {
     const favorites = await queryClient.fetchQuery(postsQueries.byIds([3, 1]));
 
     expect(favorites).toEqual([posts[0], posts[2]]);
+    expect(fakeClient.calls).toEqual([]);
+  });
+
+  it('serves favorites from an earlier favorites list without a request', async () => {
+    await queryClient.fetchQuery(postsQueries.byIds([3, 15]));
+    fakeClient.reset();
+
+    const favorites = await queryClient.fetchQuery(postsQueries.byIds([15]));
+
+    expect(favorites).toEqual([posts[14]]);
     expect(fakeClient.calls).toEqual([]);
   });
 
