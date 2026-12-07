@@ -11,6 +11,7 @@ What changed in each release, written for the people testing the app. TestFlight
 ## Unreleased
 
 - PostsApp can now get fixes over the air: after a release, close and reopen the app to load the latest version, with no reinstall.
+- A new launch screen: the PostsApp card on lime while the app opens. It needs the new build, so reinstall from TestFlight or the APK link to see it.
 
 ## 1.0.0
 
