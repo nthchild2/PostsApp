@@ -1,6 +1,7 @@
 // The theming API for components and screens. Import from '@/theme', never from generated files.
 export { fonts } from './fonts';
 export {
+  AVATAR_SIZE,
   DRAWER_ROW_HEIGHT,
   DRAWER_SWIPE_EDGE,
   DRAWER_WIDTH,

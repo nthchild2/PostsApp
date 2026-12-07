@@ -1,7 +1,8 @@
 import { createStyles } from '@/theme';
 
 export const useStyles = createStyles((t) => ({
-  screen: { flex: 1, backgroundColor: t.color.bg },
+  // No background: the MeshBackground behind everything is the screen's ground.
+  screen: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -16,4 +17,7 @@ export const useStyles = createStyles((t) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space['3'] },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space['4'] },
   iconCell: { alignItems: 'center', gap: t.space['1'], minWidth: t.space['12'] },
+  // A window onto the mesh, so the gallery shows the glass the way a screen uses it.
+  meshSample: { overflow: 'hidden', borderRadius: t.radius.card, padding: t.space.gutter },
+  glassSample: { gap: t.space['2'] },
 }));

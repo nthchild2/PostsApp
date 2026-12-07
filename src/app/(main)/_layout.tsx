@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import { Drawer } from 'expo-router/drawer';
+import { MeshBackground } from '@/components/MeshBackground';
 import { DrawerContent } from '@/screens/main/components/DrawerContent';
 import { useFavoritesStore } from '@/stores/favorites';
 import { DRAWER_SWIPE_EDGE, DRAWER_WIDTH, useTheme, useThemePreferences } from '@/theme';
@@ -22,31 +23,44 @@ export default function MainLayout() {
       screenOptions={{
         headerShown: false,
         swipeEdgeWidth: DRAWER_SWIPE_EDGE,
-        drawerStyle: { width: DRAWER_WIDTH, backgroundColor: theme.color.bg },
+        // A glass sheet: the mesh under the panel's tint, a glass edge and rounded outer corners.
+        drawerStyle: {
+          width: DRAWER_WIDTH,
+          overflow: 'hidden',
+          backgroundColor: theme.color.bg,
+          borderRightWidth: 1,
+          borderColor: theme.color.glassEdge,
+          borderTopRightRadius: theme.radius.glass,
+          borderBottomRightRadius: theme.radius.glass,
+          ...theme.elevation.glass,
+        },
         overlayColor: theme.color.scrim,
         sceneStyle: { backgroundColor: theme.color.bg },
       }}
       drawerContent={({ state, navigation }) => {
         const activeRoute = state.routes[state.index]?.name;
         return (
-          <DrawerContent
-            favoritesCount={favoritesCount}
-            isFavoritesActive={activeRoute === 'favorites'}
-            onPressFavorites={() => {
-              navigation.navigate('favorites');
-              navigation.closeDrawer();
-            }}
-            isGalleryActive={activeRoute === 'showcase'}
-            onPressGallery={() => {
-              navigation.navigate('showcase');
-              navigation.closeDrawer();
-            }}
-            // The resolved mode, so the switch is right while the app still follows the phone.
-            // The first change stores an explicit choice, and the app stops following the phone (UX §2).
-            isDarkMode={theme.mode === 'dark'}
-            onChangeDarkMode={(isDark) => setModePreference(isDark ? 'dark' : 'light')}
-            footer={APP_VERSION ? `${APP_NAME} · v${APP_VERSION}` : APP_NAME}
-          />
+          <>
+            <MeshBackground />
+            <DrawerContent
+              favoritesCount={favoritesCount}
+              isFavoritesActive={activeRoute === 'favorites'}
+              onPressFavorites={() => {
+                navigation.navigate('favorites');
+                navigation.closeDrawer();
+              }}
+              isGalleryActive={activeRoute === 'showcase'}
+              onPressGallery={() => {
+                navigation.navigate('showcase');
+                navigation.closeDrawer();
+              }}
+              // The resolved mode, so the switch is right while the app still follows the phone.
+              // The first change stores an explicit choice, and the app stops following the phone (UX §2).
+              isDarkMode={theme.mode === 'dark'}
+              onChangeDarkMode={(isDark) => setModePreference(isDark ? 'dark' : 'light')}
+              footer={APP_VERSION ? `${APP_NAME} · v${APP_VERSION}` : APP_NAME}
+            />
+          </>
         );
       }}
     >

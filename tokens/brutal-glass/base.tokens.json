@@ -379,6 +379,14 @@
         "unit": "px"
       },
       "$description": "Brutal-Glass radius-full. Avatars, status pills, dots."
+    },
+    "glass": {
+      "$type": "dimension",
+      "$value": {
+        "value": 22,
+        "unit": "px"
+      },
+      "$description": "Brutal-Glass radius-xl. Glass: panels, tickets, sheets."
     }
   },
   "motion": {

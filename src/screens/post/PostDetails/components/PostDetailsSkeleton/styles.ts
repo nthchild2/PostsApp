@@ -1,11 +1,14 @@
-import { createStyles } from '@/theme';
+import { AVATAR_SIZE, createStyles } from '@/theme';
 
 export const useStyles = createStyles((t) => ({
   root: { gap: t.space['6'] },
   lines: { gap: t.space['1'] },
-  comments: { gap: t.space['6'] },
+  // Matches the real rows: 16 above and 16 below each hairline.
+  comments: { gap: t.space['8'] },
+  row: { flexDirection: 'row', gap: t.space['3'] },
+  rowText: { flex: 1 },
+  avatar: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: t.radius.pill, backgroundColor: t.color.skeleton },
   gap: { height: t.space['2'] },
-  divider: { height: 1, backgroundColor: t.color.border },
   // Each line is as tall as its text; the bar inside it is a little shorter, like the text's x-height.
   line: { justifyContent: 'center' },
   headline: { height: t.type.headline.lineHeight },
