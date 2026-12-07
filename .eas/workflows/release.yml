@@ -61,7 +61,7 @@ jobs:
       channel: production
       message: Release ${{ github.ref_name }}
 
-  # --- Android: the APK shared through an EAS internal distribution link -------------------------
+  # --- Android: the APK, attached to a GitHub Release by publish_apk ------------------------------
 
   get_android_build:
     name: Find an Android build with this fingerprint

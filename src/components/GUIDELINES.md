@@ -2,18 +2,18 @@
 
 > Also on the [docs site](https://nthchild2.github.io/PostsApp/src/components/GUIDELINES/). <!-- repo-only -->
 
-How to design React components. The rules below are written for **shared** components in `src/components/`; [shared and local components](#shared-and-local-components) says which of them also apply to the local components that live next to a screen. These rules are about structure: what a component takes, what it decides and what it leaves to the caller. They're based on SOLID, and above all on **open for extension, closed for modification**: a caller should be able to customise a component without anyone editing it.
+How to design React components. The rules below are written for **shared** components in `src/components/`; [shared and local components](#shared-and-local-components) says which of them also apply to the local components that live next to a screen. These rules are about structure: what a component takes, what it decides and what it leaves to the caller. They're based on SOLID, and above all on **open for extension, closed for modification**: a caller should be able to customize a component without anyone editing it.
 
-How components *look* is covered by the `ui-design-principles` skill, and theming by `docs/THEMING.md`. The `component-design` skill says when to apply these rules and has a review checklist.
+How components *look* is covered by [`docs/UX.md`](../../docs/UX.md), and theming by [`docs/THEMING.md`](../../docs/THEMING.md).
 
-The examples below were typechecked against this project (React 19, React Native 0.88) and their behaviour tested before they were written here.
+The examples target this project's React 19 and React Native 0.88. Examples that name a component the app doesn't have (`Card`, `Avatar`) are illustrative.
 
 ## Shared and local components
 
 There are two kinds of component, built for different reasons:
 
-- **Shared** components live in `src/components/`, the top of the [promotion ladder](#the-promotion-ladder). They're built for **reuse**: any part of the app can use and customise them without editing them (Icon, Button). Everything in this file applies.
-- **Local** components live in a `components/` folder next to what uses them: a screen or component (`src/screens/main/Feed/components/PostList.tsx`), or the route folder above the screens that use them (`src/screens/main/components/`). They're built to **keep that code organised**, not as a library, so they can know about posts and users.
+- **Shared** components live in `src/components/`, the top of the [promotion ladder](#the-promotion-ladder). They're built for **reuse**: any part of the app can use and customize them without editing them (Icon, Button). Everything in this file applies.
+- **Local** components live in a `components/` folder next to what uses them: a screen or component (`src/screens/main/Feed/components/ListFooter/`), or the route folder above the screens that use them (`src/screens/main/components/`). They're built to **keep that code organized**, not as a library, so they can know about posts and users.
 
 | Rule | Shared | Local |
 |---|---|---|
@@ -22,7 +22,7 @@ There are two kinds of component, built for different reasons:
 | [Interface segregation](#interface-segregation): primitives only | Yes | No: domain props (`post`, `user`) are fine |
 | [Dependency inversion](#dependency-inversion) | Yes | Yes |
 | [Styling](#styling) | Yes | Yes |
-| [Testing](#testing) | Deferred | Deferred |
+| [Testing](#testing): spec tests | Yes | Yes |
 
 **Both kinds are dumb by default.** They get data and handlers from their parent, and keep their own state only when there's a reason: an open/closed toggle, an input's text before it's submitted. Fetching, store reads and navigation stay in the parent: usually the screen ([screen guidelines](../screens/GUIDELINES.md#what-a-screen-does)), or a navigator's layout for the navigator's own UI, such as the drawer menu.
 
@@ -32,18 +32,20 @@ There are two kinds of component, built for different reasons:
 
 The component calls `onPressFavorites()` without knowing what happens next.
 
-**Nesting.** A local component's own pieces go in its own `components/` folder:
+**Nesting.** A screen's local components go in its `components/` folder, and a local component's own pieces go in a `components/` folder inside that component's folder:
 
 ```
-src/screens/main/Feed/
-  FeedScreen.tsx
+src/screens/post/PostDetails/
+  PostDetailsScreen.tsx
   components/
-    PostList.tsx
-    WeekCarousel/
+    CommentRow/
       index.ts
-      WeekCarousel.tsx
-      components/
-        Controls.tsx
+      CommentRow.tsx
+      styles.ts
+      components/       CommentRow's own pieces (illustrative: CommentRow has none)
+        CommentInitial/
+    PinnedPostBar/
+    PostDetailsSkeleton/
 ```
 
 - Keep it to about three levels. Deeper than that usually means a piece is doing too much, or belongs higher up the ladder.
@@ -57,11 +59,11 @@ A component starts next to what uses it and climbs one rung when a new place nee
 3. **A route folder's** `components/`: used by the screens under it. Feed and Favorites (`src/screens/main/Feed`, `src/screens/main/Favorites`) share `src/screens/main/components/`.
 4. **`src/components/`**: it could be used anywhere in the app.
 
-Rungs 1–3 are local. The top rung is decided by where a component *could* be used, not by how many screens use it today: a card two screens share stays in their route folder; an icon belongs in `src/components/` from the start.
+Rungs 1–3 are local. The top rung is decided by where a component *could* be used, not by how many screens happen to use it: a card two screens share stays in their route folder; an icon belongs in `src/components/` from the start.
 
 **Reaching the top rung is a rewrite, not a move.** When a local component becomes something any part of the app could use, lift it to `src/components/` and make it shared:
 
-- rename it away from the domain (`PostList` → `List`)
+- rename it away from the domain (`PostCard` → `Card`)
 - replace domain props with primitives, `children` or slot props
 - apply every shared rule in the table: extend and spread the outer element's props
 
@@ -73,9 +75,9 @@ Every shared component, and any local one with pieces of its own, gets a folder 
 
 ```
 src/components/Icon/
-  index.ts      export { Icon, type IconProps } from './Icon'; export type { IconName } from './glyphs';
+  index.ts      export { Icon, type IconProps } from './Icon'; export { iconNames, type IconName } from './glyphs';
   Icon.tsx
-  glyphs.ts     internal: not in the index
+  glyphs.ts     the glyph map stays internal; only iconNames and IconName are exported
 src/components/Button/
   index.ts
   Button.tsx
@@ -109,9 +111,9 @@ src/components/Button/
 - **The primary element is the one callers mostly want to configure, not necessarily the outermost one.** For Button it's the `Pressable`, which is also the outermost. For a search field it's the `TextInput`, even though a `View` frame wraps it: callers want `value`, `onChangeText` and `placeholder`, not the frame's props.
 - **Props can go to more than one element.** Other sub-components get their own props object, named after the piece: `containerProps` for a frame, `clearButtonProps` for a button inside. Each is spread onto its piece after that piece's defaults, so a caller can override anything in any piece.
 - This is guidance for keeping components extensible, not a fixed shape. Pick whatever split lets callers reach every piece they could reasonably need.
-- **Defaults, not locks.** What the component sets (a role, a size, a colour) is its default. A caller who passes something else gets it. These are best practices, not laws: misusing an override is the caller's responsibility, and a component never closes off a possibility to stop a mistake nobody makes by accident.
+- **Defaults, not locks.** What the component sets (a role, a size, a color) is its default. A caller who passes something else gets it. These are best practices, not laws: misusing an override is the caller's responsibility, and a component never closes off a possibility to stop a mistake nobody makes by accident.
 
-**Why:** when every customisation (a margin, a `testID`, an accessibility hint, a `ref`) needs a new prop, the component gets edited for every new caller. If it passes through everything its element supports, and lets callers override its defaults, it never needs to be.
+**Why:** when every customization (a margin, a `testID`, an accessibility hint, a `ref`) needs a new prop, the component gets edited for every new caller. If it passes through everything its element supports, and lets callers override its defaults, it never needs to be.
 
 ### The props pattern
 
@@ -146,6 +148,7 @@ export type SearchFieldProps = OwnProps & ComponentPropsWithRef<typeof TextInput
 ```
 
 - `ref`, `style` and the rest go to the `TextInput`. The frame's style comes in through `containerProps.style`.
+- The app's `PostCard` works the same way: the card's `Pressable` takes the rest, and its heart button takes `favoriteButtonProps`.
 
 ### Defaults first, then the caller
 
@@ -182,7 +185,7 @@ export function Button({ label, style, ...rest }: ButtonProps) {
 **Don't:**
 
 ```tsx
-<PostCard post={post} showAuthor showFavorite isFavorite={fav} onToggleFavorite={toggle} />
+<Card title={title} body={body} showAuthor showFavorite isFavorite={fav} onToggleFavorite={toggle} />
 ```
 
 Each new variant adds a flag, and the component has to be edited every time.
@@ -190,9 +193,14 @@ Each new variant adds a flag, and the component has to be edited every time.
 **Do:**
 
 ```tsx
-export type PostCardProps = OwnProps & ComponentPropsWithRef<typeof View>;
+type OwnProps = {
+  title: string;
+  body: string;
+};
 
-export function PostCard({ title, body, children, style, ...rest }: PostCardProps) {
+export type CardProps = OwnProps & ComponentPropsWithRef<typeof View>;
+
+export function Card({ title, body, children, style, ...rest }: CardProps) {
   const styles = useStyles();
   return (
     <View {...rest} style={[styles.root, style]}>
@@ -207,14 +215,20 @@ export function PostCard({ title, body, children, style, ...rest }: PostCardProp
 ```
 
 ```tsx
-<PostCard title={post.title} body={post.body}>
-  <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} />
-</PostCard>
+<Card title={post.title} body={post.body}>
+  <IconButton
+    icon="favorite"
+    label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+    filled={isFavorite}
+    onPress={handleToggleFavorite}
+  />
+</Card>
 ```
 
 - Extra content goes in `children`. If a component needs content in more than one place, use a named slot prop typed `ReactNode` (`footer`, `trailing`).
 - A `variant` prop is fine for a closed set of looks the design defines (primary/secondary button). It isn't fine for adding or removing content.
-- Here `children` isn't omitted, because PostCard renders the caller's children. Omit it only when the component fills its own children (like Button).
+- Content that every instance shows isn't a variant. The app's `PostCard` is local, so it takes a `post`; the heart is on every card, so the card takes `isFavorite` and `onToggleFavorite` instead of a slot.
+- Here `children` isn't omitted, because Card renders the caller's children. Omit it only when the component fills its own children (like Button).
 
 ## Interface segregation
 
@@ -264,9 +278,9 @@ export function Avatar({ avatarUrl, name, style, ...rest }: AvatarProps) {
 
 **Why:** the component stays reusable and testable without mocks, and swapping the service (another API, an offline cache) never touches it.
 
-**Don't:** a `FavoriteButton` that imports `useFavoritesStore` and toggles the post itself.
+**Don't:** a `PostCard` that imports `useFavoritesStore` and toggles the post itself.
 
-**Do:** `FavoriteButton` takes `isFavorite: boolean` and `onToggle(): void`; the screen reads the store and passes both.
+**Do:** `PostCard` takes `isFavorite: boolean` and `onToggleFavorite(): void`; the screen reads the store and passes both.
 
 - **Handler props are the default:** `onPress`, `onSubmit`, `onToggle`. A handler's body, written in the parent, may write to a store or navigate; the component only calls it.
 - **Don't pass the tool itself:** a component gets `onPressFavorites`, not `navigation` or `router`; `isFavorite`, not the store.
@@ -293,27 +307,34 @@ export function usePostsApi(): PostsApi {
 ## Styling
 
 - **Styles live in their own file, `styles.ts`, in the component's folder.** It exports a `useStyles` hook made with `createStyles` from `@/theme`, and the component imports it from `'./styles'`. Screens follow the same rule.
-- **Values come from tokens:** `theme.color.*`, `theme.space[...]`, `theme.radius.*`, `theme.type.*`. There are no raw colours or sizes (`docs/THEMING.md` §6).
+- **Values come from tokens:** `theme.color.*`, `theme.space[...]`, `theme.radius.*`, `theme.type.*`. There are no raw colors or sizes ([THEMING §6](../../docs/THEMING.md#6-consuming-tokens-in-the-app)).
 - **Styles can take params** when they depend on a prop or state: declare the param in the factory, and the hook requires it.
 
   ```ts
-  // src/screens/main/components/DrawerContent/styles.ts
+  // DrawerItem/styles.ts (illustrative)
   import { createStyles } from '@/theme';
 
   export const useStyles = createStyles((t, { isActive }: { isActive: boolean }) => ({
     item: { backgroundColor: isActive ? t.color.surfaceSunken : t.color.bg },
   }));
 
-  // DrawerContent.tsx
+  // DrawerItem.tsx
   const styles = useStyles({ isActive });
   ```
 
   A param is a value or an object of values (string, number, boolean). Styles are cached per theme and per params, so keep params to a small set of values, such as flags and variant names. A value that changes continuously, such as a width while dragging, goes in an inline style instead.
-- **The mode isn't a param.** `t.mode` and the theme's colours already follow light and dark mode.
-- **A design value with no token lives in `src/theme/constants.ts`**, imported from `@/theme`: the tap target (`TAP_TARGET`), press offsets (`PRESS_OFFSET.sm`, `.md`), the drawer's sizes, the readable width, the skeleton pulse. Never define one in a component or its `styles.ts`, even if only one component uses it today: the next one that needs it should find it. If the value belongs to the design system, propose a token instead.
-- **Behaviour values stay with their code:** a search delay, a page size, how many skeleton rows to show. They aren't design values, and only that code uses them.
+- **The mode isn't a param.** `t.mode` and the theme's colors already follow light and dark mode.
+- **A design value with no token lives in `src/theme/constants.ts`**, imported from `@/theme`: the tap target (`TAP_TARGET`), press offsets (`PRESS_OFFSET.sm`, `.md`), the drawer's sizes, the readable width, the skeleton pulse. Never define one in a component or its `styles.ts`, even if only one component uses it: the next one that needs it should find it. If the value belongs to the design system, propose a token instead.
+- **Behavior values stay with their code:** a search delay, a page size, how many skeleton rows to show. They aren't design values, and only that code uses them.
 - The caller's `style` merges after the component's (see above).
 
 ## Testing
 
-**Deferred.** What to test, how and why will be decided later. Don't add tests for now.
+Write component tests, shared and local, as specs of their contract: what a spec covers is in [`docs/TESTING.md`](../../docs/TESTING.md#components-as-specs).
+
+Conventions:
+
+- **Next to the component:** `Button.test.tsx` beside `Button.tsx`.
+- **Query what a user perceives:** text, role and accessibility label, with React Native Testing Library. A test ID only when nothing else identifies the element.
+- **No assertions on styles, token values or tree shape, and no snapshots.** Refactoring a component's internals or styles doesn't break its spec.
+- **Purely visual components get no spec:** GlassPanel, MeshBackground and the skeletons promise nothing a test can check. A local component that only a screen's flow exercises (DrawerContent) is left to that screen's test.

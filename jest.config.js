@@ -1,6 +1,6 @@
 module.exports = {
   preset: 'jest-expo',
-  // Testing is deferred (src/components/GUIDELINES.md#testing); keep `npm test` green until tests return.
+  // Until the suite in docs/TESTING.md lands, an empty run passes. Remove this with the first tests.
   passWithNoTests: true,
   setupFiles: ['<rootDir>/jest.setup.js'],
   testPathIgnorePatterns: ['/node_modules/', '\\.typecheck\\.ts$', '\\.helper\\.ts$'],

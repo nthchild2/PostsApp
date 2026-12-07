@@ -2,13 +2,11 @@
 
 > Also on the [docs site](https://nthchild2.github.io/PostsApp/docs/WORKFLOW/). <!-- repo-only -->
 
-How code moves from an idea to a build in a reviewer's hands. Each section records the decision and the reasoning behind it.
-
-> Status markers: **In place** = configured and working. **Planned** = decided, not yet set up.
+How code moves from an idea to a build in a reviewer's hands, and the reasoning behind each step.
 
 ---
 
-## 1. Branching model: Gitflow (In place)
+## 1. Branching model: Gitflow
 
 | Branch | Purpose | Created from | Merges into |
 |---|---|---|---|
@@ -27,7 +25,7 @@ How code moves from an idea to a build in a reviewer's hands. Each section recor
 
 ---
 
-## 2. Branch protection (In place)
+## 2. Branch protection
 
 Two GitHub rulesets, **"Protect develop"** and **"Protect main"**, apply the same rules to each long-lived branch. They differ only in how a pull request may merge:
 
@@ -37,8 +35,8 @@ Two GitHub rulesets, **"Protect develop"** and **"Protect main"**, apply the sam
 | 1 approval required | A PR needs an approving review to merge (see §3 for how this works with one developer). |
 | Stale approvals dismissed | New commits after an approval reset it, so the reviewed code is the code that merges. |
 | Conversations resolved | All review threads must be resolved before merging. |
-| Required check: **Checks** (formatting, lint, typecheck, tokens, tests) | The [Checks workflow](../.github/workflows/checks.yml) must pass before a PR can merge (see §5). |
-| Allowed merge methods | `develop`: squash, or a merge commit. `main`: a merge commit only (see §5). |
+| Required check: **Checks** (formatting, lint, typecheck, tokens, tests) | The [Checks workflow](../.github/workflows/checks.yml) must pass before a PR can merge ([The required check](#the-required-check)). |
+| Allowed merge methods | `develop`: squash, or a merge commit. `main`: a merge commit only ([Merging](#merging)). |
 | No force pushes | History on `main` and `develop` can't be rewritten. |
 | No deletion | Neither branch can be deleted. |
 
@@ -50,48 +48,46 @@ Two GitHub rulesets, **"Protect develop"** and **"Protect main"**, apply the sam
 
 ---
 
-## 3. Approvals and the AI agent (In place)
+## 3. Approvals and the AI agent
 
-Code is written by an AI coding agent and reviewed by me (see the [README](../README.md#how-this-app-is-built-ai-assisted-engineering)). The agent pushes branches and opens PRs **using my GitHub account**.
+Code is written by an AI coding agent and reviewed by the repository owner (see the [README](../README.md#how-this-app-is-built-ai-assisted-engineering)). The agent pushes branches and opens PRs **using the owner's GitHub account**.
 
-**The constraint:** GitHub doesn't allow an author to approve their own pull request. Since the PRs come from my account, I can't record a formal approval on them.
+**The constraint:** GitHub doesn't allow an author to approve their own pull request. Since the PRs come from the owner's account, the owner can't record a formal approval on them.
 
-**Options considered:**
-1. A separate GitHub account for the agent, so I can formally approve its PRs.
-2. Keep one account, and let the repository admin (me) merge PRs with an override of the approval requirement.
+**Considered:** a separate GitHub account for the agent, so the owner can formally approve its PRs. **Rejected:** it adds a second account and token to manage for little practical gain.
 
-**Decision: option 2.**
+**Chosen:** one account, and the repository admin (the owner) merges PRs with an override of the approval requirement.
 - The ruleset lets the admin role bypass the approval requirement **only when merging a pull request** (bypass mode: "pull request").
-- Direct pushes stay blocked for everyone, including me.
-- My review happens on the PR itself, through review comments, requested changes and resolved threads, before I merge with the override.
+- Direct pushes stay blocked for everyone, the admin included.
+- Review happens on the PR itself, through review comments, requested changes and resolved threads, before the merge with the override.
 
-**Why:** It keeps the setup simple for a one-person project while preserving what matters: every change goes through a PR, and nothing merges without me. Option 1 adds a second account and token to manage for little practical gain.
+**Why:** it keeps the setup simple for a one-person project while preserving what matters: every change goes through a PR, and nothing merges without the owner.
 
-**Trade-off accepted:** my approval isn't recorded as a formal GitHub review. The merge itself, by me, is the sign-off.
+**Trade-off accepted:** the approval isn't recorded as a formal GitHub review. The owner's merge is the sign-off.
 
 ---
 
-## 4. Commits (In place)
+## 4. Commits
 
 - Commit messages explain **why**, not just what.
 - Commits written with the AI agent carry a `Co-Authored-By` trailer, so the history shows how the work was done.
-- A feature PR lands on `develop` as one squash commit, whose message is the PR's description (§5). Branch commits can be as small as the work needs.
+- A feature PR lands on `develop` as one squash commit, whose message is the PR's description ([§5](#5-pull-requests)). Branch commits can be as small as the work needs.
 
 ---
 
-## 5. Pull requests (In place)
+## 5. Pull requests
 
-How a change gets from a branch into `develop`. The rules are for whoever writes the change (today the AI agent, later a team) and whoever reviews it. They are written here, and GitHub enforces the ones it can.
+How a change gets from a branch into `develop`. The rules are for authors, human or agent, and for reviewers. They are written here, and GitHub enforces the ones it can.
 
 ### Authors
 
 - **One change per PR, small enough to review in one sitting.** A reviewer who has to hold three changes in their head at once misses things in all three.
 - **Branch from `develop`**, named as in §1: `feature/<name>`.
 - **Title: plain, imperative, 72 characters or fewer**, such as "Add IconButton". Feature PRs are squashed, so the title becomes the commit title on `develop`. 72 characters is where git tools start cutting titles off.
-- **Fill in the [template](../.github/pull_request_template.md).** The description becomes the squash commit's message, so it's written for someone reading the history a year from now, not just for today's reviewer.
+- **Fill in the [template](../.github/pull_request_template.md).** The description becomes the squash commit's message, so it's written for someone reading the history a year from now, not just for the current reviewer.
 - **Review your own diff first, and wait for the checks to pass** before asking for review. A reviewer's time goes on judgment, not on catching a lint error.
-- **Let the hooks run.** `npm install` sets up the Git hooks below; they catch most check failures before a push.
-- **Say when the agent wrote it.** List the agent's decisions under *Decisions*, so the reviewer can judge the choices and not only the code. End the description with the `Co-Authored-By` trailer: the squash commit takes its message from the description, so that's how the trailer reaches `develop` (see §4).
+- **Let the hooks run.** `npm install` sets up the [Git hooks](#git-hooks); they catch most check failures before a push.
+- **Say when the agent wrote it.** List the agent's decisions under *Decisions*, so the reviewer can judge the choices and not only the code. End the description with the `Co-Authored-By` trailer: the squash commit takes its message from the description, so that's how the trailer reaches `develop` (§4).
 
 ### The template
 
@@ -121,7 +117,7 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 
 - **Rebase merging is turned off.** It rewrites each commit, so the commits on `develop` no longer match the ones that were reviewed, and it adds nothing that squashing doesn't already give.
 - **Squash commits take the PR's title and description.** That's why the title and description rules above matter.
-- **GitHub can't make feature PRs squash.** A ruleset allows the same merge methods for every PR into its branch, and `develop` has to allow merge commits for release and hotfix branches. So a feature PR can still be merged with a merge commit by mistake, as #11 was. Whoever merges picks **Squash and merge** from the merge button's dropdown; the button remembers the last method used, so it only needs choosing once. A feature merged with a merge commit loses nothing (its commits and their trailers stay in the history), but `develop` gets its work-in-progress commits.
+- **GitHub can't make feature PRs squash.** A ruleset allows the same merge methods for every PR into its branch, and `develop` has to allow merge commits for release and hotfix branches, so a feature PR can still be merged with a merge commit by mistake. Whoever merges picks **Squash and merge** from the merge button's dropdown; the button remembers the last method used, so it only needs choosing once. A feature merged with a merge commit loses nothing (its commits and their trailers stay in the history), but `develop` gets its work-in-progress commits.
 - **Branches are deleted after merging.** Old branches pile up and hide the work that's still open. A deleted branch can be restored from its PR page.
 
 ### What GitHub enforces
@@ -135,30 +131,36 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 | Rebase merging | Repository settings | Off. |
 | Delete branch after merge | Repository settings | On. |
 
-**How the check works:** the [Checks workflow](../.github/workflows/checks.yml) runs on every PR into `develop` or `main`. It installs dependencies with `npm ci`, then runs, in order:
+**Written but not enforced:** PR size, the title format, using the template, labeling comments, noting AI involvement and squashing feature PRs. The reviewer checks these, and whoever merges picks the merge method.
+
+### The required check
+
+The [Checks workflow](../.github/workflows/checks.yml) runs on every PR into `develop` or `main`. It installs dependencies with `npm ci`, then runs, in order:
 
 1. `npm run format:check`: every file is formatted by Prettier.
 2. `npm run lint`: ESLint with Expo's config.
 3. `npm run typecheck`: TypeScript, strict.
 4. `npm run tokens:check`: fails if the generated themes are out of date with the token files.
-5. `npx jest --ci`: the unit tests.
+5. `npx jest --ci`: the test suite ([TESTING.md](TESTING.md)).
 
 - **It runs on every PR, whatever the PR touches.** A required check that never runs leaves the PR waiting forever. That's also why the [docs workflow](../.github/workflows/docs.yml) is not required: it only runs when docs change.
 - **Its job name, "Checks", is the check's name.** The rulesets require the check by name, so renaming the job means updating both rulesets at once, or every PR waits for a check that never reports. A generic name means adding a step never needs a rename.
 - **A PR must be up to date with its target branch to merge.** Two PRs can each pass on their own and still break `develop` together. For example, one renames a function and the other, branched earlier, adds a call to the old name. Neither conflicts with the other, so without this rule both would merge and `develop` would fail typecheck. With it, once the first merges, the second shows an "Update branch" button; updating brings in the first PR's changes and reruns the check on both together.
   - **The cost:** each merge makes every other open PR update and rerun the check, about a minute each. With one developer and PRs landing one at a time, that's close to nothing.
-  - **If the team grows:** GitHub's merge queue does the same job without the manual updates, but it needs the repo to belong to an organization.
-
-**Written but not enforced:** PR size, the title format, using the template, labelling comments, noting AI involvement and squashing feature PRs. The reviewer checks these, and whoever merges picks the merge method.
+  - **Considered:** GitHub's merge queue, which does the same job without the manual updates. **Not used:** it needs the repo to belong to an organization.
 
 ### Formatting and linting
 
 - **[Prettier](https://prettier.io/) formats; [ESLint](https://eslint.org/) finds bugs.** ESLint runs Expo's config (`eslint-config-expo`, what `expo lint` runs), which covers React, the rules of hooks, imports and Expo specifics, plus the project's import rules. `eslint-config-prettier` turns off every ESLint rule about style, so the two never disagree.
-- **Prettier's settings match the code written before it:** single quotes, lines up to 120 characters ([`.prettierrc.json`](../.prettierrc.json)). Everything else is Prettier's default, so there's nothing to argue about.
+- **Prettier uses single quotes and 120-character lines** ([`.prettierrc.json`](../.prettierrc.json)); everything else is Prettier's default.
 - **Left out of formatting** ([`.prettierignore`](../.prettierignore)): Markdown, which keeps its hand-written compact tables; the token files, which keep the layout of their conversion from the Brutal-Glass design system; the generated themes, which `tokens:check` guards; and generated or third-party files.
 - **Format a branch:** `npm run format`. Check it without changing anything: `npm run format:check`.
 
-**Why both a formatter and a check:** whatever editor or settings a developer uses, the code that reaches `develop` and `main` is formatted the same way, so diffs show changes, not whitespace. Biome was considered: one fast tool for both jobs, but weaker coverage of React Native and the rules of hooks than Expo's ESLint config, and a step away from Expo's own tooling.
+**Why both a formatter and a check:** whatever editor or settings a developer uses, the code that reaches `develop` and `main` is formatted the same way, so diffs show changes, not whitespace.
+
+**Considered:** Biome, one fast tool for both jobs. **Rejected:** weaker coverage of React Native and the rules of hooks than Expo's ESLint config, and a step away from Expo's own tooling.
+
+**Why CI doesn't format for you:** a workflow that commits formatting fixes back to a PR branch needs a token that can write to the repo, rewrites the author's branch under them and can trigger itself again. A failing check that says "run `npm run format`" is simpler.
 
 ### Git hooks
 
@@ -171,11 +173,9 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 
 **Why the hooks aren't enough on their own:** they can be skipped (`git commit --no-verify`), and they don't run for edits made on GitHub. The required check is the guarantee; the hooks catch problems earlier.
 
-**Why CI doesn't format for you:** a workflow that commits formatting fixes back to a PR branch needs a token that can write to the repo, rewrites the author's branch under them and can trigger itself again. A failing check that says "run `npm run format`" is simpler.
-
 ---
 
-## 6. Builds, updates and distribution (In place)
+## 6. Builds, updates and distribution
 
 **Build service:** [EAS Build](https://docs.expo.dev/build/introduction/) under the `nthchild1` Expo account, project [`@nthchild1/posts-app`](https://expo.dev/accounts/nthchild1/projects/posts-app). The app stays fully managed: `ios/` and `android/` are generated at build time and never committed.
 
@@ -189,7 +189,7 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 
 1. Branch `release/<version>` from `develop`. Bump `version` in `app.json`, and in [`CHANGELOG.md`](../CHANGELOG.md) rename **Unreleased** to the version (`## 1.0.1`) with a new, empty **Unreleased** above it. Apply final fixes.
 2. Merge it into `main` via PR, then tag the merge commit `v<version>`.
-3. The tag starts `release.yml`. For each platform it ships either a **new build** or an **over-the-air update** (below).
+3. The tag starts `release.yml`. For each platform it ships either a **new build** or an **over-the-air update** ([below](#build-or-over-the-air-update-the-fingerprint)).
 4. A new iOS build is uploaded to App Store Connect, which starts `testflight.yml`: the build joins "External Group" with that version's changelog as its "What to Test" notes, and goes to Beta App Review.
 5. A new Android APK is attached to a GitHub Release for the tag, with the same changelog section as its notes. The README's download link always serves the newest one.
 6. Merge the release branch back into `develop` via PR.
@@ -200,7 +200,7 @@ Not every release needs a new build. A build is the native app: the compiled iOS
 
 The risk is sending JavaScript to a build that can't run it, for example code that calls a native module the installed build doesn't have. That crashes the app. **Runtime versions** prevent it: every build is stamped with one, and an update only goes to builds with the same runtime version.
 
-**Our runtime version is the fingerprint** (`"runtimeVersion": { "policy": "fingerprint" }` in `app.json`): a hash that Expo computes from everything that affects the native app, including native dependencies, config plugins and the native parts of `app.json`. It changes exactly when the native app changes, so nobody has to remember to bump it. The `version` field isn't part of it: bumping `1.0.0` to `1.0.1` alone doesn't change the fingerprint.
+**The runtime version is the fingerprint** (`"runtimeVersion": { "policy": "fingerprint" }` in `app.json`): a hash that Expo computes from everything that affects the native app, including native dependencies, config plugins and the native parts of `app.json`. It changes exactly when the native app changes, so nobody has to remember to bump it. The `version` field isn't part of it: bumping `1.0.0` to `1.0.1` alone doesn't change the fingerprint.
 
 `release.yml` uses it to choose, separately for each platform:
 
@@ -218,15 +218,15 @@ The risk is sending JavaScript to a build that can't run it, for example code th
 **Rolling back a bad update:** republish the previous update group (`npx eas-cli@latest update:republish --group <id>`, IDs from `update:list`), or send installed apps back to the JavaScript inside their build (`npx eas-cli@latest update:roll-back-to-embedded --channel production`). Either way, apps pick it up the same way as an update. A fix then goes out as a normal release.
 
 **Limits:**
-- Builds made before EAS Update was added (`1.0.0`, build 1) can't receive updates. The first release after it always makes new builds.
 - An update can't change native code, permissions, the app icon or the splash screen. Changing those changes the fingerprint, so the release builds instead.
+- **The `1.0.0` build** (build 1) includes neither EAS Update nor the export-compliance setting. It can't receive updates, and its compliance answer is set by hand in App Store Connect. No later build shares its fingerprint, so the next release ships new builds, and those receive updates.
 
 ### "What to Test" notes
 
 TestFlight shows testers a "What to Test" note for each build. They come from [`CHANGELOG.md`](../CHANGELOG.md):
 - Each PR that changes something testers can see adds a line under **Unreleased**, written for testers.
-- The release branch renames **Unreleased** to the version (step 1 of the release flow).
-- When a build's upload completes, `testflight.yml` first runs a small job that reads `CHANGELOG.md` from `main` and takes the section whose heading matches the build's version, which App Store Connect sends with the event. The `testflight` job passes it as the notes.
+- The release branch renames **Unreleased** to the version (step 1 of the [release flow](#release-flow)).
+- When a build's upload completes, `testflight.yml` first runs a small job that reads `CHANGELOG.md` from `main` and takes the section whose heading matches the build's version, which App Store Connect sends with the event. The `distribute` job (of type `testflight`) passes it as the notes.
 - If there's no section for the version, the note says so instead of being empty, so a missed step shows up in TestFlight.
 
 **Why `CHANGELOG.md`:** notes generated from PR titles would need no extra step, but PR titles are written for developers ("Add createStyles with params"), not testers. Writing the changelog is a deliberate part of each release, and it doubles as the project's history of user-visible changes.
@@ -238,24 +238,24 @@ TestFlight shows testers a "What to Test" note for each build. They come from [`
 | Platform | How testers install | Why |
 |---|---|---|
 | iOS | **TestFlight public link** | The only iOS option where anyone can install from one link. Ad hoc builds need each device registered ahead of time. |
-| Android | **APK on the newest GitHub Release**: [`releases/latest/download/PostsApp.apk`](https://github.com/nthchild2/PostsApp/releases/latest/download/PostsApp.apk) | Anyone can install from the link; no store or account needed. Play Console testing tracks were considered and rejected for reviewers: each one needs tester sign-up, a Google Group, a hidden setting or a store review (see §7). |
+| Android | **APK on the newest GitHub Release**: [`releases/latest/download/PostsApp.apk`](https://github.com/nthchild2/PostsApp/releases/latest/download/PostsApp.apk) | Anyone can install from the link; no store or account needed. Play Console testing tracks were considered and rejected for reviewers: each one needs tester sign-up, a Google Group, a hidden setting or a store review. |
 
-**Why links that never change:** the TestFlight public link belongs to the group, not to a build, so it always offers the newest build. An EAS build's own download link points at that one build and goes stale with the next, so the README would need editing on every Android build. Instead, `release.yml` attaches each new APK to a GitHub Release for its tag, and GitHub's `releases/latest/download/<file>` URL always serves the file from the newest release. A release that ships only as an over-the-air update creates no GitHub Release, so the link stays on the last APK, which is still the one to install.
+**Why links that never change:** the TestFlight public link belongs to the group, not to a build, so it always offers the newest build. An EAS build's own download link points at that one build and goes stale with the next, so the README would need editing on every Android build. Instead, `release.yml` attaches each new APK to a GitHub Release for its tag, and GitHub's `releases/latest/download/<file>` URL always serves the file from the newest release. Each native release replaces the APK behind the link. A release that ships only as an over-the-air update creates no GitHub Release, so the link stays on the last APK, which is still the one to install.
 
 ### Versioning
 
-- The marketing version (`version` in `app.json`) goes up with each release. EAS auto-increments the build number for each new build.
-- Apple fully reviews only the first TestFlight build of a version. Later builds of the same version are usually approved much faster.
-- So the first build went to TestFlight as soon as the app had a basic working screen, to get the full review out of the way early.
+- The marketing version (`version` in `app.json`) goes up with each release.
+- EAS stores the build numbers (`"appVersionSource": "remote"` in `eas.json`). The iOS `production` profile auto-increments the build number for each new build; the Android `preview` profile doesn't.
+- Apple fully reviews only the first TestFlight build of a version. Later builds of the same version are usually approved much faster, so the first build of a new version ships early to get the full review out of the way.
 
 ### Configuration
 
 - **Identifiers:** iOS bundle ID and Android package name are both `com.nthchild.postsapp`.
 - **[`app.json`](../app.json):** `runtimeVersion` uses the fingerprint policy; `updates.url` points at the project's EAS Update server.
-- **Export compliance:** `app.json` sets `ios.config.usesNonExemptEncryption: false` (the app only uses HTTPS), so App Store Connect doesn't hold each build at "Missing Compliance". Build 1 of 1.0.0 predates it, so its compliance question is answered by hand in App Store Connect.
+- **Export compliance:** `app.json` sets `ios.config.usesNonExemptEncryption: false` (the app only uses HTTPS), so App Store Connect doesn't hold each build at "Missing Compliance" (except the `1.0.0` build: [Limits](#build-or-over-the-air-update-the-fingerprint)).
 - **[`eas.json`](../eas.json):**
-  - `production` profile: the iOS store build, with build numbers managed remotely by EAS and auto-incremented. Channel `production`.
-  - `preview` profile: the Android APK for internal distribution. Channel `production`.
+  - `production` build profile: the iOS store build, with `autoIncrement` on. Channel `production`.
+  - `preview` build profile: the Android APK for internal distribution. Channel `production`.
   - `production` submit profile: the App Store Connect app (`ascAppId`) that uploads go to.
 - **[`.eas/workflows/release.yml`](../.eas/workflows/release.yml)**, started by `v*` tags:
   1. Computes the fingerprint.
@@ -264,47 +264,16 @@ TestFlight shows testers a "What to Test" note for each build. They come from [`
   4. Not found: builds. On iOS, a `submit` job uploads the build to App Store Connect. On Android, `publish_apk` runs [`scripts/publish-apk-release.mjs`](../scripts/publish-apk-release.mjs): it downloads the APK from EAS and attaches it as `PostsApp.apk` to the tag's GitHub Release, creating the release (marked latest, with the version's changelog section as its notes) if needed. Rerunning it replaces the APK.
 - **[`.eas/workflows/testflight.yml`](../.eas/workflows/testflight.yml)**, started by App Store Connect when an upload completes: reads the version's notes from `CHANGELOG.md`, adds the build to the external **"External Group"** with them, and sends it to Beta App Review.
 
-**Why two workflows:** on Expo's free plan, the `testflight` job can't take an EAS build (`build_id`), only a build already in App Store Connect (`asc_build_id`). So `release.yml` uploads with a plain `submit` job, and App Store Connect's upload event starts `testflight.yml` with the new build's ID. A paid plan would let one `testflight` job do both.
+**Why two workflows:** on Expo's free plan, a job of type `testflight` can't take an EAS build (`build_id`), only a build already in App Store Connect (`asc_build_id`). So `release.yml` uploads with a plain `submit` job, and App Store Connect's upload event starts `testflight.yml` with the new build's ID. A paid plan would let one `testflight` job do both.
 
-### One-time setup (needs my Apple, Expo and GitHub accounts)
+### Prerequisites
 
-- Done 2026-12-07: `eas credentials --platform ios`, run once interactively. It created the distribution certificate, the App Store provisioning profile and the App Store Connect API key that the workflows use to talk to Apple without a person present.
-- Done 2026-12-07: the App Store Connect app record; its `ascAppId` is in the `production` submit profile.
-- Done 2026-12-07: the GitHub repo is connected to the Expo project, so tag pushes start the workflow.
-- Done 2026-12-07: TestFlight's Test Information (beta description, feedback email, contact details), which external testing and Beta App Review require.
-- Done 2026-12-07: the App Store Connect app is connected to the Expo project (expo.dev → posts-app → Project settings → General → Connections), so uploads start `testflight.yml`.
-- **To do:** a fine-grained GitHub token for this repo only, with "Contents: read and write", saved in Expo as the secret `GITHUB_RELEASE_TOKEN` in the `production` environment (expo.dev → posts-app → Environment variables). `publish_apk` uses it to create releases and upload APKs. Until it exists, `publish_apk` fails after the Android build; the build itself is unaffected.
-- Done 2026-12-07: the external TestFlight group **"External Group"**, with build 1 of `1.0.0` in it and its public link turned on: [testflight.apple.com/join/RUn31SMz](https://testflight.apple.com/join/RUn31SMz).
+The release pipeline relies on this one-time setup in the Apple, Expo and GitHub accounts:
 
-### What `v1.0.0` taught us
-
-- Apple only offers external groups once the app has a build, so the `v1.0.0` workflow uploaded without a group.
-- On Expo's free plan, a `testflight` job can't submit an EAS build (`build_id`); it needs a paid plan or an `asc_build_id`. So the `v1.0.0` build was sent with `npx eas-cli@latest submit -p ios --id <build id> --profile production`, using the API key above. From `v1.0.1` on, the two workflows replace that manual step.
-- **Android link:** the APK from the `preview` build of `v1.0.0`, linked from the README's Install section. The next native release makes a new APK with a new link, which replaces it there.
-
----
-
-## 7. Follow-up: releasing to Google Play (Not planned for this project)
-
-The APK link is the right choice for reviewers. If this app were headed to the Play Store, the Android side would mirror the iOS pipeline.
-
-**Setup (one time):**
-1. **Create the app in Play Console** with the same Android package name used by EAS.
-2. **Complete the store requirements:** store listing, content rating, privacy policy URL, data safety form and target audience.
-3. **Create a Google Cloud service account** with access to the Play Console developer account. Upload its JSON key to EAS as a credential so EAS Submit can publish. The key never goes into the repo.
-4. **Upload the first build manually.** The Google Play API can't create an app's first release, so the first app bundle (AAB) goes up through the Play Console UI.
-5. **Production access for newer personal accounts:** Google requires a closed test with at least 12 testers for 14 days before production access is granted.
-
-**Pipeline changes:**
-- Add a `production` build profile that produces an **app bundle (AAB)** instead of an APK. Play only accepts bundles.
-- Add an Android submit profile to `eas.json` targeting the **internal** track first. Builds are promoted to closed, open and production tracks from Play Console after testing.
-- Extend the release-tag workflow: after the Android build, an EAS Submit job uploads the bundle to the internal track, just as the iOS job submits to TestFlight.
-- Keep the EAS-managed build number auto-increment. Play rejects a bundle whose version code isn't higher than the last one.
-
-**Release path:** release tag → EAS builds iOS and Android → iOS to TestFlight, Android to the Play internal track → promote both to production after testing.
-
----
-
-## 8. Future additions
-
-- Tag protection so only release tags from `main` can trigger builds.
+- **iOS credentials**, created with `npx eas-cli@latest credentials --platform ios`: the distribution certificate, the App Store provisioning profile and the App Store Connect API key that the workflows use to talk to Apple without a person present.
+- **The App Store Connect app record.** Its `ascAppId` is in the `production` submit profile.
+- **The GitHub repo connected to the Expo project**, so tag pushes start `release.yml`.
+- **The App Store Connect app connected to the Expo project** (expo.dev → posts-app → Project settings → General → Connections), so completed uploads start `testflight.yml`.
+- **TestFlight's Test Information** (beta description, feedback email, contact details), which external testing and Beta App Review require.
+- **The external TestFlight group "External Group"**, with its public link turned on: [testflight.apple.com/join/RUn31SMz](https://testflight.apple.com/join/RUn31SMz). Apple offers external groups only after an app has a build, so the group is created after the first upload.
+- **The `GITHUB_RELEASE_TOKEN` secret:** a fine-grained GitHub token for this repo only, with "Contents: read and write", stored in the Expo project's `production` environment (expo.dev → posts-app → Environment variables). `publish_apk` uses it to create releases and upload APKs. Without it, `publish_apk` fails after the Android build; the build itself is unaffected.
