@@ -91,13 +91,18 @@ jobs:
     # secret doesn't change the fingerprint.
     environment: production
     env:
-      BUILD_ID: ${{ needs.build_android.outputs.build_id }}
       TAG: ${{ github.ref_name }}
       REPO: nthchild2/PostsApp
     steps:
       - uses: eas/checkout
+      # A built-in step: job machines don't have the EAS CLI to fetch the build themselves.
+      - uses: eas/download_build
+        id: download_apk
+        with:
+          build_id: ${{ needs.build_android.outputs.build_id }}
+          extensions: [apk]
       - name: Create the release and upload the APK
-        run: node scripts/publish-apk-release.mjs
+        run: APK_PATH="${{ steps.download_apk.outputs.artifact_path }}" node scripts/publish-apk-release.mjs
 
   update_android:
     name: Publish Android update
