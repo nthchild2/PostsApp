@@ -6,6 +6,14 @@ Screens, navigation and interaction decisions, with the reasoning behind each. T
 
 **Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity, grayscale screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states. Spacing, radii and type follow the Brutal-Glass scale; color comes from the theme ([THEMING.md](THEMING.md)).
 
+| 1 · Feed | 2 · Drawer open | 3 · Post details | 4 · Favorites |
+|---|---|---|---|
+| <img src="images/wireframes/1-feed.png" width="180" alt="Wireframe 1: Feed"> | <img src="images/wireframes/2-drawer.png" width="180" alt="Wireframe 2: drawer open"> | <img src="images/wireframes/3-post-details.png" width="180" alt="Wireframe 3: Post details"> | <img src="images/wireframes/4-favorites.png" width="180" alt="Wireframe 4: Favorites"> |
+
+| 5 · Favorites (empty) | 6 · Feed (loading) | 7 · Search (no results) | 8 · Feed (error) |
+|---|---|---|---|
+| <img src="images/wireframes/5-favorites-empty.png" width="180" alt="Wireframe 5: Favorites, empty"> | <img src="images/wireframes/6-feed-loading.png" width="180" alt="Wireframe 6: Feed, loading"> | <img src="images/wireframes/7-search-no-results.png" width="180" alt="Wireframe 7: search with no results"> | <img src="images/wireframes/8-feed-error.png" width="180" alt="Wireframe 8: Feed, error"> |
+
 ---
 
 ## 1. Screens
