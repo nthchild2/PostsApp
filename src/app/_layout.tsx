@@ -28,6 +28,8 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <Stack screenOptions={screen}>
         <Stack.Screen name="(main)" options={{ headerShown: false }} />
+        {/* Pushed over the drawer from Feed and Favorites (ARCHITECTURE §2). It draws its own header. */}
+        <Stack.Screen name="post/[id]" options={{ headerShown: false }} />
       </Stack>
     </QueryClientProvider>
   );
