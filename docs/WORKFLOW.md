@@ -138,7 +138,7 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 The [Checks workflow](../.github/workflows/checks.yml) runs on every PR into `develop` or `main`. It installs dependencies with `npm ci`, then runs, in order:
 
 1. `npm run format:check`: every file is formatted by Prettier.
-2. `npm run lint`: ESLint with Expo's config.
+2. `npm run lint`: ESLint with Expo's config, on `src/` and `test/`.
 3. `npm run typecheck`: TypeScript, strict.
 4. `npm run tokens:check`: fails if the generated themes are out of date with the token files.
 5. `npx jest --ci`: the test suite ([TESTING.md](TESTING.md)).

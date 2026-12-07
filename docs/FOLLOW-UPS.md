@@ -6,7 +6,7 @@ Improvements and next steps the project's design leaves room for, grouped by are
 
 ## Testing
 
-- **Finish the test suite.** The logic layers are tested. Two pull requests complete the design in [TESTING.md](TESTING.md): the view-model hooks with one test per screen, then the component specs.
+- **Component specs.** Every layer but the components is tested. One pull request completes the design in [TESTING.md](TESTING.md#components-as-specs): a spec test for each shared and local component in scope.
 - **End-to-end tests on a device.** Maestro flows against the real API would cover what the unit suite can't, such as the client's `id=1&id=3` query-string format that Favorites depends on ([TESTING.md, Limits](TESTING.md#limits)).
 
 ## Releases and distribution

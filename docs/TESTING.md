@@ -2,7 +2,7 @@
 
 > Also on the [docs site](https://nthchild2.github.io/PostsApp/docs/TESTING/). <!-- repo-only -->
 
-What is tested at each layer and why, what isn't, how component tests are written, and how the tests run. The logic layers are covered: the client's error mapping, the posts service, the query definitions, the cache's retry and reconnect rules, and the favorites store. The view-model hooks, screens and component specs are listed in [FOLLOW-UPS.md](FOLLOW-UPS.md#testing).
+What is tested at each layer and why, what isn't, how component tests are written, and how the tests run. Every layer but the components is covered: the client's error mapping, the posts service, the query definitions, the cache's retry and reconnect rules, the favorites store, the view-model hooks and the main path through each screen. The component specs are listed in [FOLLOW-UPS.md](FOLLOW-UPS.md#testing).
 
 The architecture is built for it: services receive their client, query definitions are plain objects, and screen logic lives in view-model hooks ([ARCHITECTURE.md](ARCHITECTURE.md)).
 
@@ -34,8 +34,8 @@ The architecture is built for it: services receive their client, query definitio
 | **Queries** (`postsQueries`, `countByPost`) | The Feed stops paging at a short page; each search is its own list; `byIds` sends no request when the cache already holds every post, and the same IDs in any order share one entry; `detail` shows the Feed's copy while it loads; `countByPost` leaves out posts with no comments. | The app's `queryClient`, cleared between tests, and the fake client. |
 | **Cache rules** (`queryClient`) | A missing post isn't retried; an offline failure isn't retried while the device is offline, and is retried while it reports a connection; other failures retry twice; coming back online refetches a failed query. | `onlineManager.setOnline` and Jest's fake timers for the backoff. |
 | **Favorites store** | Toggle adds and removes, keeping the order favorited; the IDs are saved and restored across a restart. | The store with the AsyncStorage mock in `jest.setup.js`. |
-| **View-model hooks** (`useFeedScreen`, `useFavoritesScreen`, `usePostDetailsScreen`) | What each screen can show and do: loading, data, empty, each error state, searching, loading more, refreshing, favoriting. Every state the screen renders gets a case. | `renderHook` with the app's providers and the fake client. |
-| **Screens** (Feed, Favorites, Post details) | One test each: the main path a user takes works when everything is wired together (for example, the Feed loads posts and favoriting one shows it as favorited). | Rendered with Expo Router's testing helpers and the fake client. |
+| **View-model hooks** (`useFeedScreen`, `useFavoritesScreen`, `usePostDetailsScreen`) | What each screen can show and do: loading, data, empty, each error state, searching, loading more, refreshing, favoriting. Every state the screen renders gets a case. Each hook runs as a route in Expo Router's test router, with the app's `queryClient` and the fake client, so navigation is real and checked by pathname. |
+| **Screens** (Feed, Favorites, Post details) | One test each: the main path a user takes works when everything is wired together (for example, the Feed loads posts and favoriting one shows it as favorited). The app's real routes and layouts (`src/app`), rendered with Expo Router's `renderRouter` and the fake client. |
 | **Components** | Their contract, written as a spec (below). | React Native Testing Library. |
 
 ## Components as specs
@@ -69,10 +69,13 @@ Out of scope: GlassPanel and MeshBackground (decorative, nothing to promise), th
 - The fake data is a small hand-written set of posts and comments, sized so the Feed has two full pages and a short one. It is typed with the app's `Post` and `Comment` types, so a type change breaks the fake at compile time.
 - Test names are sentences about behavior ("stops paging at a short page"), so a failure reads as what broke.
 - Screen and component tests find elements the way a user perceives them: text, role and accessibility label. Test IDs only when nothing else identifies the element.
+- A post card's heart is hidden from screen readers, since the card's own accessibility action does the same job. A sighted user still taps it, so screen tests find it with `includeHiddenElements`.
+- Expo Router's `renderRouter` turns on Jest's fake timers, and TanStack Query delivers its updates on a timer. Tests wait with `waitFor` or advance the clock (`jest.advanceTimersByTimeAsync`), never with a real `setTimeout`.
+- Offline cases go through `goOffline()` in `test/network.ts`, which makes the device itself report offline: the app reads the network state again whenever it mounts.
 
 ## How tests run
 
-- **`npm test`** runs Jest with the `jest-expo` preset. It runs `tokens:check` first (`pretest`).
+- **`npm test`** runs Jest with the `jest-expo` preset and Reanimated's Jest resolver, which loads the Jest-ready builds of Reanimated and Worklets so the drawer renders. It runs `tokens:check` first (`pretest`).
 - **Pre-push hook:** `npm run typecheck && npm test` ([WORKFLOW §5](WORKFLOW.md#git-hooks)).
 - **CI:** the required **Checks** job runs `npx jest --ci` on every PR into `develop` or `main`, after formatting, lint, typecheck and the tokens check (`.github/workflows/checks.yml`).
 
