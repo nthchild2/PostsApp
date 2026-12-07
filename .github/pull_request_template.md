@@ -36,7 +36,7 @@ Delete any section that doesn't apply, and these comments.
 
 ## Checklist
 
-- [ ] Lint and typecheck pass (the Checks workflow runs them too)
+- [ ] Formatting, lint, typecheck and tests pass (the hooks and the Checks workflow run them too)
 - [ ] Docs updated where behaviour or decisions changed
 - [ ] Follows the component and screen guidelines
 - [ ] No secrets, keys or tokens

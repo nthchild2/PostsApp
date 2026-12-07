@@ -37,7 +37,7 @@ Two GitHub rulesets, **"Protect develop"** and **"Protect main"**, apply the sam
 | 1 approval required | A PR needs an approving review to merge (see §3 for how this works with one developer). |
 | Stale approvals dismissed | New commits after an approval reset it, so the reviewed code is the code that merges. |
 | Conversations resolved | All review threads must be resolved before merging. |
-| Required check: **Lint, typecheck and tokens** | The [Checks workflow](../.github/workflows/checks.yml) must pass before a PR can merge (see §5). |
+| Required check: **Checks** (formatting, lint, typecheck, tokens, tests) | The [Checks workflow](../.github/workflows/checks.yml) must pass before a PR can merge (see §5). |
 | Allowed merge methods | `develop`: squash, or a merge commit. `main`: a merge commit only (see §5). |
 | No force pushes | History on `main` and `develop` can't be rewritten. |
 | No deletion | Neither branch can be deleted. |
@@ -47,8 +47,6 @@ Two GitHub rulesets, **"Protect develop"** and **"Protect main"**, apply the sam
 - It makes every change go through a PR, where the reasoning is written down and reviewable.
 
 **Why two rulesets:** a ruleset sets one list of allowed merge methods for every branch it targets, and `develop` and `main` need different lists.
-
-Unit tests will join the required check once we've decided what to test, how and why. Testing is deferred for now.
 
 ---
 
@@ -92,6 +90,7 @@ How a change gets from a branch into `develop`. The rules are for whoever writes
 - **Title: plain, imperative, 72 characters or fewer**, such as "Add IconButton". Feature PRs are squashed, so the title becomes the commit title on `develop`. 72 characters is where git tools start cutting titles off.
 - **Fill in the [template](../.github/pull_request_template.md).** The description becomes the squash commit's message, so it's written for someone reading the history a year from now, not just for today's reviewer.
 - **Review your own diff first, and wait for the checks to pass** before asking for review. A reviewer's time goes on judgment, not on catching a lint error.
+- **Let the hooks run.** `npm install` sets up the Git hooks below; they catch most check failures before a push.
 - **Say when the agent wrote it.** List the agent's decisions under *Decisions*, so the reviewer can judge the choices and not only the code. End the description with the `Co-Authored-By` trailer: the squash commit takes its message from the description, so that's how the trailer reaches `develop` (see §4).
 
 ### The template
@@ -130,21 +129,49 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 | Setting | Where | Value |
 |---|---|---|
 | PR rules, approvals and threads | Rulesets "Protect develop" and "Protect main" | As in §2. |
-| Required check | Both rulesets | **Lint, typecheck and tokens**, reported by GitHub Actions. The PR must be up to date with its target branch. |
+| Required check | Both rulesets | **Checks**, reported by GitHub Actions. The PR must be up to date with its target branch. |
 | Merge methods | Both rulesets | `develop`: squash and merge commit. `main`: merge commit. |
 | Squash commit title and message | Repository settings | The PR's title and description. |
 | Rebase merging | Repository settings | Off. |
 | Delete branch after merge | Repository settings | On. |
 
-**How the check works:** the [Checks workflow](../.github/workflows/checks.yml) runs on every PR into `develop` or `main`. It installs dependencies with `npm ci`, then runs `npm run lint`, `npm run typecheck` and `npm run tokens:check`, which fails if the generated themes are out of date.
+**How the check works:** the [Checks workflow](../.github/workflows/checks.yml) runs on every PR into `develop` or `main`. It installs dependencies with `npm ci`, then runs, in order:
+
+1. `npm run format:check`: every file is formatted by Prettier.
+2. `npm run lint`: ESLint with Expo's config.
+3. `npm run typecheck`: TypeScript, strict.
+4. `npm run tokens:check`: fails if the generated themes are out of date with the token files.
+5. `npx jest --ci`: the unit tests.
 
 - **It runs on every PR, whatever the PR touches.** A required check that never runs leaves the PR waiting forever. That's also why the [docs workflow](../.github/workflows/docs.yml) is not required: it only runs when docs change.
-- **Its job name is the check's name.** Renaming the job means updating both rulesets.
+- **Its job name, "Checks", is the check's name.** The rulesets require the check by name, so renaming the job means updating both rulesets at once, or every PR waits for a check that never reports. A generic name means adding a step never needs a rename.
 - **A PR must be up to date with its target branch to merge.** Two PRs can each pass on their own and still break `develop` together. For example, one renames a function and the other, branched earlier, adds a call to the old name. Neither conflicts with the other, so without this rule both would merge and `develop` would fail typecheck. With it, once the first merges, the second shows an "Update branch" button; updating brings in the first PR's changes and reruns the check on both together.
   - **The cost:** each merge makes every other open PR update and rerun the check, about a minute each. With one developer and PRs landing one at a time, that's close to nothing.
   - **If the team grows:** GitHub's merge queue does the same job without the manual updates, but it needs the repo to belong to an organization.
 
 **Written but not enforced:** PR size, the title format, using the template, labelling comments, noting AI involvement and squashing feature PRs. The reviewer checks these, and whoever merges picks the merge method.
+
+### Formatting and linting
+
+- **[Prettier](https://prettier.io/) formats; [ESLint](https://eslint.org/) finds bugs.** ESLint runs Expo's config (`eslint-config-expo`, what `expo lint` runs), which covers React, the rules of hooks, imports and Expo specifics, plus the project's import rules. `eslint-config-prettier` turns off every ESLint rule about style, so the two never disagree.
+- **Prettier's settings match the code written before it:** single quotes, lines up to 120 characters ([`.prettierrc.json`](../.prettierrc.json)). Everything else is Prettier's default, so there's nothing to argue about.
+- **Left out of formatting** ([`.prettierignore`](../.prettierignore)): Markdown, which keeps its hand-written compact tables; the token files, which keep the layout of their conversion from the Brutal-Glass design system; the generated themes, which `tokens:check` guards; and generated or third-party files.
+- **Format a branch:** `npm run format`. Check it without changing anything: `npm run format:check`.
+
+**Why both a formatter and a check:** whatever editor or settings a developer uses, the code that reaches `develop` and `main` is formatted the same way, so diffs show changes, not whitespace. Biome was considered: one fast tool for both jobs, but weaker coverage of React Native and the rules of hooks than Expo's ESLint config, and a step away from Expo's own tooling.
+
+### Git hooks
+
+[Husky](https://typicode.github.io/husky/) installs Git hooks when `npm install` runs (the `prepare` script):
+
+| Hook | Runs | Why |
+|---|---|---|
+| Before each commit ([`.husky/pre-commit`](../.husky/pre-commit)) | [lint-staged](https://github.com/lint-staged/lint-staged): Prettier, then `eslint --fix`, on the staged files only | Fast enough to never notice, and it formats only what's being committed. lint-staged sets aside unstaged changes while it works, so a partly staged file isn't committed with the rest. |
+| Before each push ([`.husky/pre-push`](../.husky/pre-push)) | `npm run typecheck && npm test` | Slower checks that need the whole project, run once per push rather than per commit. |
+
+**Why the hooks aren't enough on their own:** they can be skipped (`git commit --no-verify`), and they don't run for edits made on GitHub. The required check is the guarantee; the hooks catch problems earlier.
+
+**Why CI doesn't format for you:** a workflow that commits formatting fixes back to a PR branch needs a token that can write to the repo, rewrites the author's branch under them and can trigger itself again. A failing check that says "run `npm run format`" is simpler.
 
 ---
 
@@ -275,5 +302,4 @@ The APK link is the right choice for reviewers. If this app were headed to the P
 
 ## 8. Future additions
 
-- Unit tests in the required check, once testing is defined.
 - Tag protection so only release tags from `main` can trigger builds.

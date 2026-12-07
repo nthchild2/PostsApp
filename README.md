@@ -50,10 +50,14 @@ This builds the native app, installs it on a simulator or emulator and starts Me
 Checks (the same ones a pull request must pass):
 
 ```bash
+npm run format:check   # Prettier; `npm run format` fixes it
 npm run lint
 npm run typecheck
 npm run tokens:check   # fails if the compiled themes are out of date with the token files
+npm test
 ```
+
+`npm install` also sets up Git hooks: each commit formats and lints its staged files, and each push runs the typecheck and tests ([WORKFLOW §5](docs/WORKFLOW.md#git-hooks)).
 
 ## Architecture
 
@@ -118,7 +122,7 @@ The code is built to be tested when that decision is made:
 - Query definitions are plain objects, testable without rendering.
 - Screen logic moves into view-model hooks once it's complex enough to need testing.
 
-Once tests exist, they join the required check on every PR ([WORKFLOW §8](docs/WORKFLOW.md#8-future-additions)).
+`npm test` runs in the required check on every PR ([WORKFLOW §5](docs/WORKFLOW.md#what-github-enforces)).
 
 ## How this app is built: AI-assisted engineering
 
@@ -173,7 +177,7 @@ Full specification: **[docs/WORKFLOW.md](docs/WORKFLOW.md)**
 
 - **Gitflow:** `main` holds releases, `develop` is the default integration branch, and work happens on `feature/*`, `release/*` and `hotfix/*` branches.
 - **Protected branches:** `main` and `develop` accept changes only through pull requests. Force pushes and deletion are blocked.
-- **Pull requests:** small, one change each, described with a template that records the decisions made. A required check runs lint, typecheck and the tokens check. Features are squashed into `develop`; releases and hotfixes merge with merge commits.
+- **Pull requests:** small, one change each, described with a template that records the decisions made. A required check runs formatting, lint, typecheck, the tokens check and the unit tests, so everything merged is formatted the same way whatever editor wrote it. Git hooks run the same checks locally. Features are squashed into `develop`; releases and hotfixes merge with merge commits.
 - **Review:** I review every PR and merge it myself. GitHub doesn't allow approving your own PR, so I merge with an admin override that works only through a PR.
 - **Releases on tags only:** pushing a `v<version>` tag ships a new build or an over-the-air update ([Releases and updates](#releases-and-updates)). Nothing builds or ships on a plain branch push.
 - **Changelog:** each PR that changes something testers can see adds a line to [CHANGELOG.md](CHANGELOG.md) under Unreleased.
