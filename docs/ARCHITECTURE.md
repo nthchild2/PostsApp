@@ -23,6 +23,7 @@ src/
   components/   ┐
   services/     │
   client/       │ reusable, app-agnostic
+  stores/       │
   hooks/        │
   theme/        ┘
 ```
