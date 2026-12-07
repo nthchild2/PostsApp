@@ -48,8 +48,6 @@ Two GitHub rulesets, **"Protect develop"** and **"Protect main"**, apply the sam
 
 **Why two rulesets:** a ruleset sets one list of allowed merge methods for every branch it targets, and `develop` and `main` need different lists.
 
-The unit tests run in the required check on every PR.
-
 ---
 
 ## 3. Approvals and the AI agent (In place)
@@ -145,13 +143,19 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 4. `npm run tokens:check`: fails if the generated themes are out of date with the token files.
 5. `npx jest --ci`: the unit tests.
 
-**Why the check is called "Checks":** the rulesets require a check by its name, so renaming it means updating both rulesets at once, or every PR waits for a check that never reports. A generic name means adding a step never needs a rename.
+- **It runs on every PR, whatever the PR touches.** A required check that never runs leaves the PR waiting forever. That's also why the [docs workflow](../.github/workflows/docs.yml) is not required: it only runs when docs change.
+- **Its job name, "Checks", is the check's name.** The rulesets require the check by name, so renaming the job means updating both rulesets at once, or every PR waits for a check that never reports. A generic name means adding a step never needs a rename.
+- **A PR must be up to date with its target branch to merge.** Two PRs can each pass on their own and still break `develop` together. For example, one renames a function and the other, branched earlier, adds a call to the old name. Neither conflicts with the other, so without this rule both would merge and `develop` would fail typecheck. With it, once the first merges, the second shows an "Update branch" button; updating brings in the first PR's changes and reruns the check on both together.
+  - **The cost:** each merge makes every other open PR update and rerun the check, about a minute each. With one developer and PRs landing one at a time, that's close to nothing.
+  - **If the team grows:** GitHub's merge queue does the same job without the manual updates, but it needs the repo to belong to an organization.
+
+**Written but not enforced:** PR size, the title format, using the template, labelling comments, noting AI involvement and squashing feature PRs. The reviewer checks these, and whoever merges picks the merge method.
 
 ### Formatting and linting
 
 - **[Prettier](https://prettier.io/) formats; [ESLint](https://eslint.org/) finds bugs.** ESLint runs Expo's config (`eslint-config-expo`, what `expo lint` runs), which covers React, the rules of hooks, imports and Expo specifics, plus the project's import rules. `eslint-config-prettier` turns off every ESLint rule about style, so the two never disagree.
 - **Prettier's settings match the code written before it:** single quotes, lines up to 120 characters ([`.prettierrc.json`](../.prettierrc.json)). Everything else is Prettier's default, so there's nothing to argue about.
-- **Left out of formatting** ([`.prettierignore`](../.prettierignore)): Markdown, which keeps its hand-written compact tables; the token files, copied byte for byte from the brutal-glass design system; the generated themes, which `tokens:check` guards; and generated or third-party files.
+- **Left out of formatting** ([`.prettierignore`](../.prettierignore)): Markdown, which keeps its hand-written compact tables; the token files, which keep the layout of their conversion from the Brutal-Glass design system; the generated themes, which `tokens:check` guards; and generated or third-party files.
 - **Format a branch:** `npm run format`. Check it without changing anything: `npm run format:check`.
 
 **Why both a formatter and a check:** whatever editor or settings a developer uses, the code that reaches `develop` and `main` is formatted the same way, so diffs show changes, not whitespace. Biome was considered: one fast tool for both jobs, but weaker coverage of React Native and the rules of hooks than Expo's ESLint config, and a step away from Expo's own tooling.
@@ -168,14 +172,6 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 **Why the hooks aren't enough on their own:** they can be skipped (`git commit --no-verify`), and they don't run for edits made on GitHub. The required check is the guarantee; the hooks catch problems earlier.
 
 **Why CI doesn't format for you:** a workflow that commits formatting fixes back to a PR branch needs a token that can write to the repo, rewrites the author's branch under them and can trigger itself again. A failing check that says "run `npm run format`" is simpler.
-
-- **It runs on every PR, whatever the PR touches.** A required check that never runs leaves the PR waiting forever. That's also why the [docs workflow](../.github/workflows/docs.yml) is not required: it only runs when docs change.
-- **Its job name is the check's name.** Renaming the job means updating both rulesets.
-- **A PR must be up to date with its target branch to merge.** Two PRs can each pass on their own and still break `develop` together. For example, one renames a function and the other, branched earlier, adds a call to the old name. Neither conflicts with the other, so without this rule both would merge and `develop` would fail typecheck. With it, once the first merges, the second shows an "Update branch" button; updating brings in the first PR's changes and reruns the check on both together.
-  - **The cost:** each merge makes every other open PR update and rerun the check, about a minute each. With one developer and PRs landing one at a time, that's close to nothing.
-  - **If the team grows:** GitHub's merge queue does the same job without the manual updates, but it needs the repo to belong to an organization.
-
-**Written but not enforced:** PR size, the title format, using the template, labelling comments, noting AI involvement and squashing feature PRs. The reviewer checks these, and whoever merges picks the merge method.
 
 ---
 
