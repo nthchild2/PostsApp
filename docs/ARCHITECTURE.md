@@ -120,7 +120,9 @@ src/services/posts/      createPostsService(client), postsService, postsQueries,
 
 - **Client:** `get(path, params)` resolves with the response body. Every failure becomes an `AppError` whose `kind` is `offline`, `timeout`, `notFound`, `server` or `unknown`, so a screen knows which state to show.
 - **Service:** `createPostsService(client)` receives the client. `postsService` is the one instance the app uses, built with JSONPlaceholder's URL.
-- **Queries:** `postsQueries.list()`, `detail(id)`, `byIds(ids)` and `allComments()` are plain option objects holding each query key and fetch function. A screen writes `useInfiniteQuery(postsQueries.list())` and never writes a key itself, so screens showing the same data share one cache.
+- **Queries:** `postsQueries.list(query)`, `detail(id)`, `byIds(ids)` and `allComments()` are plain option objects holding each query key and fetch function. A screen writes `useInfiniteQuery(postsQueries.list(query))` and never writes a key itself, so screens showing the same data share one cache.
+- **Search** runs on the server: `list(query)` sends JSONPlaceholder's full-text `q`, paged like the plain feed, and each search is its own cached list (`''` is the plain feed).
+- **Reusing the cache:** `detail(id)` and `byIds(ids)` first look for the posts in every list, favorites list and opened post already cached. `byIds` sends no request when it finds them all, so unfavoriting never refetches and Favorites opens offline after the Feed has loaded.
 - **Comment counts:** all comments are fetched once and derived per screen with `select` (`countByPost`, or one post's comments). The whole app makes one comments request.
 - **Cache defaults:** data stays fresh for 5 minutes, failed requests are retried twice (never for `notFound`), and stale data refetches when the app returns to the foreground.
 

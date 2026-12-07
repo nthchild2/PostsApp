@@ -6,7 +6,7 @@ Screens, navigation and interaction decisions, with the reasoning behind each. T
 
 > Status markers: **Decided** = agreed. **Open** = still to decide.
 
-**Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states, built from components. Reusable ones in `src/components/`: Icon, IconButton, Button and Search Field. Post Card with its skeleton and Empty State are shared by Feed and Favorites from their route folder (`src/screens/main/components/`). Comment Row is local to Post details, and the drawer uses Expo Router's own item. Spacing, radii and type follow the Brutal-Glass (Boletify) scale; colour comes later.
+**Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states, built from components. Reusable ones in `src/components/`: Icon, IconButton, Button and Search Field. Post Card with its skeleton and Empty State are shared by Feed and Favorites from their route folder (`src/screens/main/components/`). Comment Row is local to Post details. The drawer's panel is a custom Drawer Content, also in that folder, because its Favorites row carries a count badge. Spacing, radii and type follow the Brutal-Glass (Boletify) scale; colour comes later.
 
 ---
 
@@ -44,16 +44,14 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
 
 ---
 
-## 3. Feed (Decided, with open details)
+## 3. Feed (Decided)
 
 - **Infinite scroll:** posts load in pages as the user scrolls. JSONPlaceholder supports pagination (`_page` / `_limit`). It only has 100 posts, so the feed ends quickly, but the pattern is what a real feed needs.
 - **Post card:** title (2 lines), a 3-line preview of the body and the comment count, plus a favorite toggle. The preview follows the wireframe; the full body is on Post details.
 - **Tap a card** to open Post details.
 - **Screen readers** get each card as one element ("Title, 5 comments, favorited, button") and favorite it through an action on the card ("Add to favorites"), the way Mail and Messages handle actions on list rows. The heart is hidden from them, so each card is one swipe stop.
 - **Pull to refresh.**
-
-**Open:**
-- Search scope: only the posts loaded so far, or all posts? JSONPlaceholder has no search endpoint, so search is client-side either way.
+- **Search:** searches every post on the server, not just the loaded ones. JSONPlaceholder's full-text `q` parameter pages like the plain feed. The request goes out once typing pauses (300ms); the current results stay on screen while the next ones load, and clearing the field returns to the feed at once. Filtering only loaded posts was rejected because results would change as you scroll.
 
 ---
 
@@ -64,16 +62,15 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
 
 ---
 
-## 5. Favorites (Decided, with open details)
+## 5. Favorites (Decided)
 
 - Reached from the drawer.
 - Reuses the feed's list and search, from the folder the two screens share (`src/screens/main/components/`), scoped to favorited posts. Searching within favorites is what covers "filter them" in the requirements.
 - Favorites are stored on the device and survive app restarts. JSONPlaceholder can't save anything, so they can't live on the server.
 
 **Empty state (Decided):** a heart icon, "No favorites yet", one line on how to add one, and a **Browse posts** button back to the feed.
-
-**Open:**
-- Unfavoriting from this screen: remove the post right away, or offer undo?
+- **Unfavoriting here:** the post leaves the list right away, with no undo. Favoriting it again is one tap from the Feed, and undo would need a snackbar the app doesn't have.
+- **Search here filters on the phone:** favorites are few and already loaded, so it's instant and works offline.
 
 ---
 
@@ -97,6 +94,4 @@ Wireframed (screens 5–8):
 - **Empty:** one Empty State component (icon, title, one sentence, at most one action), reused for no favorites and for a search with no results ("Clear search").
 - **Error:** the same component with the cause in plain words and **Try again**.
 - Every tappable control has a 44pt target; icons stay 24pt and the extra area is invisible.
-
-**Open:**
-- How offline shows: a notice of its own, or the Empty State.
+- **Offline:** the Empty State, with its own icon and wording ("You're offline") and **Try again**. Without a network listener the app only learns it's offline when a request fails, so offline is a kind of error.

@@ -10,9 +10,12 @@ export const POSTS_API_URL = 'https://jsonplaceholder.typicode.com';
  */
 export function createPostsService(client: Client) {
   return {
-    /** One page of posts, oldest first. `page` starts at 1. */
-    fetchPosts: ({ page, limit }: { page: number; limit: number }) =>
-      client.get<Post[]>('/posts', { _page: page, _limit: limit }),
+    /**
+     * One page of posts, oldest first. `page` starts at 1. A non-empty `query` keeps only posts
+     * with that text in any field (the API's full-text `q`), paged the same way.
+     */
+    fetchPosts: ({ page, limit, query = '' }: { page: number; limit: number; query?: string }) =>
+      client.get<Post[]>('/posts', { _page: page, _limit: limit, ...(query ? { q: query } : {}) }),
 
     fetchPost: (id: number) => client.get<Post>(`/posts/${id}`),
 
