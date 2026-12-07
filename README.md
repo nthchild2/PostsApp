@@ -183,7 +183,7 @@ Full specification: **[docs/WORKFLOW.md](docs/WORKFLOW.md)**
 - **Review:** I review every PR and merge it myself. GitHub doesn't allow approving your own PR, so I merge with an admin override that works only through a PR.
 - **Releases on tags only:** pushing a `v<version>` tag ships a new build or an over-the-air update ([Releases and updates](#releases-and-updates)). Nothing builds or ships on a plain branch push.
 - **Changelog:** each PR that changes something testers can see adds a line to [CHANGELOG.md](CHANGELOG.md) under Unreleased.
-- **Install by link, no Expo Go:** a TestFlight public link on iOS and an EAS internal distribution link on Android ([Install](#install)). The spec also outlines how the Android side would move to Google Play for a store release.
+- **Install by link, no Expo Go:** a TestFlight public link on iOS and an APK on the newest GitHub Release on Android, both links that never change ([Install](#install)). The spec also outlines how the Android side would move to Google Play for a store release.
 
 ## Required libraries I wouldn't have chosen
 
