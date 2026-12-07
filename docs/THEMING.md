@@ -19,7 +19,7 @@ How the app supports interchangeable themes ("skins"), how design tokens are wri
 - **Follow the phone's light/dark setting** where a theme supports it.
 - **Use a standard token format,** so tokens can come from Figma, a design system or another team without custom glue.
 
-**Current scope (Decided): Brutal-Glass only.** Brutal-Glass, Boletify's design system ([artifact](https://claude.ai/artifact/5RBwZhgFatNHpXvqyFk7La)), is one of the app's themes, not its default or reference theme. It's the only one being built for now. It has light and dark versions. The pipeline and the semantic contract are designed for many themes, so nothing in them depends on Brutal-Glass. The theme picker ("Brand theme" in the drawer) stays "coming later".
+**Current scope (Decided): Brutal-Glass only.** Brutal-Glass, Boletify's design system, is one of the app's themes, not its default or reference theme. It's the only one being built for now. It has light and dark versions. The pipeline and the semantic contract are designed for many themes, so nothing in them depends on Brutal-Glass. The theme picker ("Brand theme" in the drawer) stays "coming later".
 
 ---
 
