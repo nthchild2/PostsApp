@@ -33,6 +33,7 @@ A screen's folder holds only what that screen needs:
 ```
 src/screens/main/Feed/
   FeedScreen.tsx
+  styles.ts          the screen's useStyles (components/GUIDELINES.md#styling)
   components/        local components (src/components/GUIDELINES.md#shared-and-local-components)
   hooks/             local hooks, including the view-model hook if it has one
   utils/

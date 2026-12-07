@@ -4,10 +4,8 @@ import { Icon } from '@/components/Icon';
 import { IconButton, type IconButtonProps } from '@/components/IconButton';
 import { Text } from '@/components/Text';
 import type { Post } from '@/services/posts';
-import { makeStyles } from '@/theme';
+import { useStyles } from './styles';
 
-/** How far a press shifts the card: the offset of `elevation.card`, Brutal-Glass's shadow-brick-sm. */
-const PRESS_OFFSET = 3;
 /** The screen-reader action that stands in for the heart. */
 const TOGGLE_FAVORITE = 'toggleFavorite';
 
@@ -45,7 +43,8 @@ export function PostCard({
   const styles = useStyles();
   // The API's bodies have hard line breaks; joined, the preview fills its three lines like the wireframe.
   const preview = post.body.replace(/\s*\n\s*/g, ' ');
-  const count = commentCount === undefined ? undefined : `${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`;
+  const count =
+    commentCount === undefined ? undefined : `${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`;
   const label = [post.title, count, isFavorite ? 'favorited' : undefined].filter(Boolean).join(', ');
 
   // role and aria-label outrank the accessibility* spellings, so each default applies only when the caller passed neither.
@@ -66,7 +65,11 @@ export function PostCard({
       ]}
       {...rest}
       onAccessibilityAction={handleAccessibilityAction}
-      style={(state) => [styles.card, state.pressed && styles.pressed, typeof style === 'function' ? style(state) : style]}
+      style={(state) => [
+        styles.card,
+        state.pressed && styles.pressed,
+        typeof style === 'function' ? style(state) : style,
+      ]}
     >
       <View style={styles.titleRow}>
         <Text variant="title" numberOfLines={2} style={styles.title}>
@@ -103,22 +106,3 @@ export function PostCard({
     </Pressable>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  card: {
-    gap: t.space['2'],
-    padding: t.space['5'],
-    backgroundColor: t.color.surface,
-    borderWidth: 1,
-    borderColor: t.color.border,
-    borderRadius: t.radius.card,
-    boxShadow: t.elevation.card.boxShadow,
-  },
-  pressed: {
-    transform: [{ translateX: PRESS_OFFSET }, { translateY: PRESS_OFFSET }],
-    boxShadow: [],
-  },
-  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: t.space['3'] },
-  title: { flex: 1 },
-  countRow: { flexDirection: 'row', alignItems: 'center', gap: t.space['1'], marginTop: t.space['1'] },
-}));

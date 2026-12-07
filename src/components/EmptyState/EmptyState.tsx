@@ -3,10 +3,7 @@ import { View } from 'react-native';
 import { Button, type ButtonProps } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Text } from '@/components/Text';
-import { makeStyles } from '@/theme';
-
-/** The wireframe's width: short lines read better than a full-width paragraph. */
-const MAX_WIDTH = 310;
+import { useStyles } from './styles';
 
 type OwnProps = {
   icon: IconName;
@@ -44,15 +41,3 @@ export function EmptyState({ icon, title, message, action, actionProps, style, .
     </View>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  root: {
-    alignSelf: 'center',
-    alignItems: 'center',
-    gap: t.space['2'],
-    maxWidth: MAX_WIDTH,
-    padding: t.space.gutter,
-  },
-  center: { textAlign: 'center' },
-  action: { marginTop: t.space['3'] },
-}));

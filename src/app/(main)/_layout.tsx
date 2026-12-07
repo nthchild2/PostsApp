@@ -2,12 +2,8 @@ import Constants from 'expo-constants';
 import { Drawer } from 'expo-router/drawer';
 import { DrawerContent } from '@/screens/main/components/DrawerContent';
 import { useFavoritesStore } from '@/stores/favorites';
-import { useTheme, useThemePreferences } from '@/theme';
+import { DRAWER_SWIPE_EDGE, DRAWER_WIDTH, useTheme, useThemePreferences } from '@/theme';
 
-/** The wireframe's drawer width. */
-const DRAWER_WIDTH = 300;
-/** How far from the left edge a swipe opens the drawer. */
-const SWIPE_EDGE_WIDTH = 32;
 /** The app's display name. app.json's `name` is the slug-style "posts-app", so it's written here. */
 const APP_NAME = 'PostsApp';
 const APP_VERSION = Constants.expoConfig?.version;
@@ -25,7 +21,7 @@ export default function MainLayout() {
     <Drawer
       screenOptions={{
         headerShown: false,
-        swipeEdgeWidth: SWIPE_EDGE_WIDTH,
+        swipeEdgeWidth: DRAWER_SWIPE_EDGE,
         drawerStyle: { width: DRAWER_WIDTH, backgroundColor: theme.color.bg },
         overlayColor: theme.color.scrim,
         sceneStyle: { backgroundColor: theme.color.bg },

@@ -3,10 +3,8 @@ import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/Icon';
 import { Text } from '@/components/Text';
-import { makeStyles, useTheme } from '@/theme';
-
-/** The wireframe's row height, above the 44pt minimum tap target (UX.md). The theme has no token for it. */
-const ROW_HEIGHT = 48;
+import { useTheme } from '@/theme';
+import { useStyles } from './styles';
 
 type OwnProps = {
   /** How many posts are favorited. The badge hides at 0. */
@@ -149,30 +147,3 @@ function DrawerItem({ icon, label, accessibleLabel = label, isActive, onPress, c
     </Pressable>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  content: { flexGrow: 1, paddingHorizontal: t.space.gutter, gap: t.space['2'] },
-  divider: { height: 1, backgroundColor: t.color.border, marginVertical: t.space['1'] },
-  spacer: { flex: 1 },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space['3'],
-    minHeight: ROW_HEIGHT,
-    paddingHorizontal: t.space['3'],
-    borderRadius: t.radius.control,
-  },
-  itemActive: { backgroundColor: t.color.surfaceSunken },
-  label: { flex: 1 },
-  badge: {
-    minWidth: t.space['6'],
-    height: t.space['6'],
-    paddingHorizontal: t.space['1'],
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: t.radius.badge,
-    backgroundColor: t.color.fg,
-  },
-  badgeText: { color: t.color.bg },
-  footer: { paddingHorizontal: t.space['3'] },
-}));

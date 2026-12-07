@@ -1,12 +1,13 @@
 import type { ComponentPropsWithRef } from 'react';
 import { View, type DimensionValue } from 'react-native';
 import Animated, { useReducedMotion, type CSSAnimationProperties } from 'react-native-reanimated';
-import { makeStyles } from '@/theme';
+import { SKELETON_PULSE } from '@/theme';
+import { useStyles } from './styles';
 
 /** One pulse, there and back: the same breathing as PostCardSkeleton. */
 const PULSE: CSSAnimationProperties = {
   animationName: { from: { opacity: 1 }, to: { opacity: 0.5 } },
-  animationDuration: 900,
+  animationDuration: SKELETON_PULSE,
   animationIterationCount: 'infinite',
   animationDirection: 'alternate',
   animationTimingFunction: 'ease-in-out',
@@ -82,19 +83,3 @@ function Bar({ line, width }: { line: Line; width: DimensionValue }) {
     </View>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  root: { gap: t.space['6'] },
-  lines: { gap: t.space['1'] },
-  comments: { gap: t.space['6'] },
-  gap: { height: t.space['2'] },
-  divider: { height: 1, backgroundColor: t.color.border },
-  // Each line is as tall as its text; the bar inside it is a little shorter, like the text's x-height.
-  line: { justifyContent: 'center' },
-  headline: { height: t.type.headline.lineHeight },
-  body: { height: t.type.body.lineHeight },
-  label: { height: t.type.label.lineHeight },
-  caption: { height: t.type.caption.lineHeight },
-  bodySmall: { height: t.type.bodySmall.lineHeight },
-  bar: { height: '65%', borderRadius: t.radius.badge, backgroundColor: t.color.skeleton },
-}));

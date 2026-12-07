@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/Text';
 import type { Comment } from '@/services/posts';
-import { makeStyles } from '@/theme';
+import { useStyles } from './styles';
 
 type OwnProps = {
   comment: Comment;
@@ -31,8 +31,3 @@ export function CommentRow({ comment, style, ...rest }: CommentRowProps) {
     </View>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  row: { gap: t.space['1'] },
-  body: { marginTop: t.space['1'] },
-}));

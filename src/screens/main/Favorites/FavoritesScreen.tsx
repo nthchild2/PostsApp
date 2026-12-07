@@ -3,12 +3,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/IconButton';
 import { SearchField } from '@/components/SearchField';
 import { Text } from '@/components/Text';
-import { makeStyles, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 import { EmptyState } from '@/components/EmptyState';
 import { PostCard } from '../components/PostCard';
 import { PostCardSkeleton } from '../components/PostCardSkeleton';
 import { errorCopy } from '@/screens/utils/errorCopy';
 import { useFavoritesScreen } from './hooks/useFavoritesScreen';
+import { useStyles } from './styles';
 
 /**
  * The posts the user favorited, newest first, with a search that filters them on the phone
@@ -119,22 +120,3 @@ function Separator() {
   const styles = useStyles();
   return <View style={styles.separator} />;
 }
-
-const useStyles = makeStyles((t) => ({
-  screen: { flex: 1, backgroundColor: t.color.bg },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space['3'],
-    paddingLeft: t.space['3'],
-    paddingRight: t.space.gutter,
-  },
-  searchRow: {
-    paddingHorizontal: t.space.gutter,
-    paddingVertical: t.space['2'],
-  },
-  skeletons: { padding: t.space.gutter, gap: t.space['4'] },
-  list: { padding: t.space.gutter },
-  separator: { height: t.space['4'] },
-  centered: { flex: 1, justifyContent: 'center' },
-}));
