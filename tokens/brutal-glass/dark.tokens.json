@@ -1,0 +1,250 @@
+{
+  "color": {
+    "bg": {
+      "$type": "color",
+      "$value": "{palette.ink.950}",
+      "$description": "Brutal-Glass color-bg. Page ground: slate on light (organiser Panel), ink-950 on dark (buyer)."
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "{palette.ink.900}",
+      "$description": "Brutal-Glass color-surface. Opaque panels and cards."
+    },
+    "surfaceSunken": {
+      "$type": "color",
+      "$value": "{palette.ink.850}",
+      "$description": "Brutal-Glass color-surface-sunken. Input troughs."
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{palette.bone.50}",
+      "$description": "Brutal-Glass color-fg. Primary text on color-bg, color-surface and color-surface-sunken."
+    },
+    "fgMuted": {
+      "$type": "color",
+      "$value": "{palette.ink.300}",
+      "$description": "Brutal-Glass color-fg-muted. Muted text, overline labels, on color-bg and color-surface."
+    },
+    "fgSubtle": {
+      "$type": "color",
+      "$value": "#8a8aa3",
+      "$description": "Brutal-Glass color-fg-subtle. Placeholder / disabled text and hints, on color-bg, color-surface and color-surface-sunken. At least 4.8:1 on every ground in both themes (raised from #6E6E8A / #787891, which fell to 4.0:1 in input troughs)."
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{palette.ink.800}",
+      "$description": "Brutal-Glass color-border. Default 1px hairline: data rows, panels."
+    },
+    "borderStrong": {
+      "$type": "color",
+      "$value": "#626279",
+      "$description": "Brutal-Glass color-border-strong. Emphasised border that marks an interactive boundary (inputs, outline buttons). At least 3:1 on color-bg, color-surface and color-surface-sunken in both themes (raised from #B8B8CB / #2E2E3E, which were 1.4–2:1)."
+    },
+    "borderInk": {
+      "$type": "color",
+      "$value": "{palette.ink.1000}",
+      "$description": "Brutal-Glass color-border-ink. The 1.5px load-bearing border on brutal buttons. Black in both modes."
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "{palette.signal.500}",
+      "$description": "Brutal-Glass color-primary. Primary CTA fill: ink on light (with lime text — the cream signature), signal-lime on dark."
+    },
+    "onPrimary": {
+      "$type": "color",
+      "$value": "{palette.ink.950}",
+      "$description": "Brutal-Glass color-primary-fg. Text on color-primary (16.9:1 in both themes)."
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "{palette.rosa.500}",
+      "$description": "Brutal-Glass color-accent. Accent fill — Rosa Mexicano (deepened to AA on light)."
+    },
+    "onAccent": {
+      "$type": "color",
+      "$value": "{palette.ink.950}",
+      "$description": "Brutal-Glass color-accent-fg. Text on color-accent (4.8:1 light, 5.7:1 dark)."
+    },
+    "dangerText": {
+      "$type": "color",
+      "$value": "#ff6b7a",
+      "$description": "Brutal-Glass color-danger-text. Error text and error borders (input error state, inline validation). Oxblood on light (9.9:1); a lifted red on dark (6.5:1 on color-surface-sunken), because oxblood text on ink is 1.8:1."
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": "#00000099",
+      "$description": "Added for this app: ink-1000 at 60% opacity, behind sheets and the drawer."
+    },
+    "skeleton": {
+      "$type": "color",
+      "$value": "{color.surfaceSunken}",
+      "$description": "Added for this app: loading placeholders use the sunken surface."
+    },
+    "glassTint": {
+      "$type": "color",
+      "$value": "#ffffff0d",
+      "$description": "Brutal-Glass color-glass-tint (white 5%). Glass surface fill; Brutal-Glass pairs it with a backdrop blur, this app draws it over the mesh without one."
+    },
+    "glassEdge": {
+      "$type": "color",
+      "$value": "#ffffff1a",
+      "$description": "Brutal-Glass color-glass-edge (white 10%). Glass hairline border."
+    },
+    "glassHighlight": {
+      "$type": "color",
+      "$value": "#ffffff1a",
+      "$description": "Added for this app: the catch-light along a glass panel's top edge (white 10%), from the inset layer of Brutal-Glass shadow-glass-md, which React Native's boxShadow tokens can't carry."
+    },
+    "meshA": {
+      "$type": "color",
+      "$value": "#c6ff2e14",
+      "$description": "Brutal-Glass --bg-mesh-ambient, first light: signal lime at 8%, top left. Ambient colour behind glass, not an action signal; faint so it never competes with text."
+    },
+    "meshB": {
+      "$type": "color",
+      "$value": "#ff2e881a",
+      "$description": "Brutal-Glass --bg-mesh-ambient, second light: rosa mexicano at 10%, top right."
+    },
+    "meshC": {
+      "$type": "color",
+      "$value": "#7a10202e",
+      "$description": "Brutal-Glass --bg-mesh's third light (oxblood floor glow, bottom), at 18%, about half its full strength, like the other two."
+    }
+  },
+  "elevation": {
+    "card": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{palette.ink.1000}",
+        "offsetX": {
+          "value": 3,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 3,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Brutal-Glass shadow-brick-sm. Brick — small: chips, small cards. Hard, zero blur, always black; absorbed on press."
+    },
+    "control": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{palette.ink.1000}",
+        "offsetX": {
+          "value": 6,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 6,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Brutal-Glass shadow-brick-md. Brick, medium: buttons. Hard, zero blur, always black; absorbed on press."
+    },
+    "focus": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "{palette.signal.500}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 2,
+            "unit": "px"
+          }
+        },
+        {
+          "color": "#c6ff2e73",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 16,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Brutal-Glass shadow-glow-focus: a 2px signal-lime ring plus a soft 16px lime glow at 45%, around the focused field. Same in both modes."
+    },
+    "glass": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#00000059",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 8,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 24,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -4,
+            "unit": "px"
+          }
+        },
+        {
+          "color": "#00000040",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 8,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -2,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Brutal-Glass shadow-glass-md without its inset catch-light (see color.glassHighlight). Soft, for glass panels; never on the same element as a brick shadow."
+    }
+  }
+}
