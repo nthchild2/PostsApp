@@ -1,10 +1,22 @@
 import type { ComponentPropsWithRef } from 'react';
 import { View, type DimensionValue } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import Animated, { useReducedMotion, type CSSAnimationProperties } from 'react-native-reanimated';
 import { makeStyles } from '@/theme';
 
 /** One pulse, there and back. Slower than any theme motion: a skeleton breathes, it doesn't react. */
 const PULSE_DURATION = 900;
+
+/**
+ * Reanimated's CSS animation. It's outside makeStyles because React Native's style types don't
+ * know CSS animations; only Animated.View's style prop does. It uses no theme values.
+ */
+const PULSE: CSSAnimationProperties = {
+  animationName: { from: { opacity: 1 }, to: { opacity: 0.5 } },
+  animationDuration: PULSE_DURATION,
+  animationIterationCount: 'infinite',
+  animationDirection: 'alternate',
+  animationTimingFunction: 'ease-in-out',
+};
 
 /** Everything View accepts. */
 export type PostCardSkeletonProps = ComponentPropsWithRef<typeof View>;
@@ -25,7 +37,7 @@ export function PostCardSkeleton({ style, ...rest }: PostCardSkeletonProps) {
       {...rest}
       style={[styles.card, style]}
     >
-      <Animated.View style={[styles.bars, !reduceMotion && styles.pulse]}>
+      <Animated.View style={[styles.bars, !reduceMotion && PULSE]}>
         <Bar line="title" width="85%" />
         <Bar line="title" width="55%" />
         <View style={styles.gap} />
@@ -60,13 +72,6 @@ const useStyles = makeStyles((t) => ({
     boxShadow: t.elevation.card.boxShadow,
   },
   bars: { gap: t.space['1'] },
-  pulse: {
-    animationName: { from: { opacity: 1 }, to: { opacity: 0.5 } },
-    animationDuration: PULSE_DURATION,
-    animationIterationCount: 'infinite',
-    animationDirection: 'alternate',
-    animationTimingFunction: 'ease-in-out',
-  },
   gap: { height: t.space['1'] },
   // Each line is as tall as its text; the bar inside it is a little shorter, like the text's x-height.
   line: { justifyContent: 'center' },
