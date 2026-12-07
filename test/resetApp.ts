@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { onlineManager } from '@tanstack/react-query';
 import { cleanup } from 'expo-router/testing-library';
 import { queryClient } from '@/services/queryClient';
 import { useFavoritesStore } from '@/stores/favorites';
+import { goOnline } from './network';
 import { fakeClient } from './postsServiceMock';
 
 /**
@@ -14,7 +14,7 @@ export async function resetApp() {
   await cleanup();
   queryClient.clear();
   fakeClient.reset();
-  onlineManager.setOnline(true);
+  goOnline();
   useFavoritesStore.setState({ ids: [] });
   await AsyncStorage.clear();
 }
