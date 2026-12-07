@@ -165,7 +165,7 @@ export function useFeedScreen() {
 ```tsx
 // src/screens/main/Feed/FeedScreen.tsx
 import { FlatList, View } from 'react-native';
-import { EmptyState } from '../components/EmptyState';
+import { EmptyState } from '@/components/EmptyState';
 import { PostCard } from '../components/PostCard';
 import { PostCardSkeleton } from '../components/PostCardSkeleton';
 import { useFeedScreen } from './hooks/useFeedScreen';

@@ -3,10 +3,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/IconButton';
 import { SearchField } from '@/components/SearchField';
 import { makeStyles, useTheme } from '@/theme';
-import { EmptyState } from '../components/EmptyState';
+import { EmptyState } from '@/components/EmptyState';
 import { PostCard } from '../components/PostCard';
 import { PostCardSkeleton } from '../components/PostCardSkeleton';
-import { errorCopy } from '../utils/errorCopy';
+import { errorCopy } from '@/screens/utils/errorCopy';
 import { ListFooter } from './components/ListFooter';
 import { useFeedScreen } from './hooks/useFeedScreen';
 
@@ -63,6 +63,7 @@ export default function FeedScreen() {
             commentCount={feed.commentCounts ? (feed.commentCounts[post.id] ?? 0) : undefined}
             isFavorite={feed.favoriteIds.includes(post.id)}
             onToggleFavorite={() => feed.handleToggleFavorite(post.id)}
+            onPress={() => feed.handleOpenPost(post.id)}
           />
         )}
         ItemSeparatorComponent={Separator}

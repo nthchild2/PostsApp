@@ -8,7 +8,7 @@ import { SearchField } from '@/components/SearchField';
 import { Text } from '@/components/Text';
 import type { Post } from '@/services/posts';
 import { makeStyles, type Theme, useTheme } from '@/theme';
-import { EmptyState } from '../components/EmptyState';
+import { EmptyState } from '@/components/EmptyState';
 import { PostCard } from '../components/PostCard';
 import { PostCardSkeleton } from '../components/PostCardSkeleton';
 import { useShowcaseScreen } from './hooks/useShowcaseScreen';
