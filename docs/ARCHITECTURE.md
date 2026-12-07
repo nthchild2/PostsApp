@@ -114,7 +114,7 @@ Props are `onX`, screen handlers are `handleX`, and services are verb-noun in ca
 
 ```
 src/client/              createClient({ baseURL }): the only code that knows about Axios; AppError
-src/services/queryClient.ts   the app's cache: retries, staleness, refetch when the app returns
+src/services/queryClient.ts   the app's cache: retries, staleness, refetch when the app or the connection returns
 src/services/posts/      createPostsService(client), postsService, postsQueries, types
 ```
 
@@ -124,7 +124,7 @@ src/services/posts/      createPostsService(client), postsService, postsQueries,
 - **Search** runs on the server: `list(query)` sends JSONPlaceholder's full-text `q`, paged like the plain feed, and each search is its own cached list (`''` is the plain feed).
 - **Reusing the cache:** `detail(id)` and `byIds(ids)` first look for the posts in every list, favorites list and opened post already cached. `byIds` sends no request when it finds them all, so unfavoriting never refetches and Favorites opens offline after the Feed has loaded.
 - **Comment counts:** all comments are fetched once and derived per screen with `select` (`countByPost`, or one post's comments). The whole app makes one comments request.
-- **Cache defaults:** data stays fresh for 5 minutes, failed requests are retried twice (never for `notFound`), and stale data refetches when the app returns to the foreground.
+- **Cache defaults:** data stays fresh for 5 minutes. Failed requests are retried twice, except `notFound` (never) and `offline`. An `offline` failure isn't retried while the device reports no connection, so the offline state shows at once; while it reports one, it's retried up to 4 times, because Android reports "connected" a few seconds before requests get through. Stale or failed data refetches when the app returns to the foreground or the connection comes back (the device's network state comes from `expo-network`). Queries run even while offline (`networkMode: 'always'`), so they fail with an `offline` error the screen can show, rather than pausing behind skeletons. That setting turns off TanStack's refetch on reconnect by default, so `refetchOnReconnect` is set explicitly.
 
 **Why:** keys and fetch settings are written once, and there's no custom hook layer between screens and TanStack. A screen whose logic grows moves it into a view-model hook (§5), not into a shared data-hook layer.
 
