@@ -1,22 +1,13 @@
 import { QueryObserver, type InfiniteData } from '@tanstack/react-query';
 import { queryClient } from '@/services/queryClient';
-import type { FakeClient } from '@test/fakeClient';
 import { comments, posts } from '@test/fixtures';
+import { fakeClient } from '@test/postsServiceMock';
 import { countByPost, postsQueries } from './postsQueries';
 import type { Post } from './types';
 
 // postsQueries uses the app's postsService. This is the one module the suite mocks: it hands the
 // app's real service the fake client, so everything above the network runs for real.
-jest.mock('@/services/posts/postsService', () => {
-  const actual = jest.requireActual('@/services/posts/postsService');
-  // jest.mock factories can't use `import`.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { createFakeClient } = require('@test/fakeClient');
-  const client = createFakeClient();
-  return { ...actual, postsService: actual.createPostsService(client), fakeClient: client };
-});
-
-const { fakeClient } = jest.requireMock('@/services/posts/postsService') as { fakeClient: FakeClient };
+jest.mock('@/services/posts/postsService', () => require('@test/postsServiceMock').mockPostsService());
 
 /** Loads the Feed's first page (posts 1–10) into the cache, then forgets that request. */
 async function loadFeedFirstPage() {

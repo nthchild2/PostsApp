@@ -37,6 +37,8 @@ module.exports = defineConfig([
     files: ['**/*.test.ts', '**/*.test.tsx', 'test/**'],
     rules: {
       'no-restricted-imports': ['error', { patterns: componentImportPatterns }],
+      // jest.mock factories run before imports, so they load modules with require.
+      '@typescript-eslint/no-require-imports': 'off',
     },
   },
   // Last, so it turns off every style rule above that would argue with Prettier. Prettier formats; ESLint finds bugs.
