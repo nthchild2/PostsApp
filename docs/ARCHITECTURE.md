@@ -85,7 +85,7 @@ src/app/
 
 - **Client:** makes HTTP requests. It hides the library (axios, `fetch`, GraphQL), interceptors and headers, and turns every failure into one app error type.
 - **Service:** speaks to one API (`fetchPosts`, `fetchFavorites`, `favoritePost`). It **receives the client** rather than importing it, so a test can hand it a fake.
-- **Screen:** calls services and passes data and handlers down.
+- **Screen:** reads server data through the service's query definitions and passes data and handlers down.
 - **Components:** call the handlers they are given.
 
 Each layer names things by its own purpose, not by what happens underneath:
@@ -107,7 +107,37 @@ Props are `onX`, screen handlers are `handleX`, and services are verb-noun in ca
 |---|---|
 | Screens or components calling axios or `fetch` directly | Every screen depends on the HTTP library and the endpoints; changing either means editing screens, and tests need network mocks. |
 
-**Open:** the client and services in detail, and whether screens call services directly or through a caching layer for server state. These will be designed separately.
+### Server data (Decided)
+
+**Screens reach the API through query definitions kept next to the service, and call TanStack Query's hooks themselves.** Approved 2026-12-06.
+
+```
+src/client/              createClient({ baseURL }): the only code that knows about Axios; AppError
+src/services/queryClient.ts   the app's cache: retries, staleness, refetch when the app returns
+src/services/posts/      createPostsService(client), postsService, postsQueries, types
+```
+
+- **Client:** `get(path, params)` resolves with the response body. Every failure becomes an `AppError` whose `kind` is `offline`, `timeout`, `notFound`, `server` or `unknown`, so a screen knows which state to show.
+- **Service:** `createPostsService(client)` receives the client. `postsService` is the one instance the app uses, built with JSONPlaceholder's URL.
+- **Queries:** `postsQueries.list()`, `detail(id)`, `byIds(ids)` and `allComments()` are plain option objects holding each query key and fetch function. A screen writes `useInfiniteQuery(postsQueries.list())` and never writes a key itself, so screens showing the same data share one cache.
+- **Comment counts:** all comments are fetched once and derived per screen with `select` (`countByPost`, or one post's comments). The whole app makes one comments request.
+- **Cache defaults:** data stays fresh for 5 minutes, failed requests are retried twice (never for `notFound`), and stale data refetches when the app returns to the foreground.
+
+**Why:** keys and fetch settings are written once, and there's no custom hook layer between screens and TanStack. A screen whose logic grows moves it into a view-model hook (§5), not into a shared data-hook layer.
+
+**On the tools:** the assignment requires Axios for networking, TanStack Query for server state and Zustand for client state. We would not have chosen this set; the three overlap a lot (the README's [Required libraries](../README.md#required-libraries-i-wouldnt-have-chosen) section has the full reasoning):
+- TanStack's `QueryClient` is a cache, not an HTTP client. It takes any function that returns a promise, so `fetch` would do Axios's job here.
+- TanStack Query and Zustand both hold state the UI reads. Here TanStack holds what came from the server, and Zustand holds what the user chose (favorites, theme).
+
+The layers keep each tool in one place: Axios inside `src/client/`, TanStack in `src/services/` and the screens' hook calls, Zustand in its stores. Dropping one later touches only its layer.
+
+**Options considered:**
+
+| Option | Why not |
+|---|---|
+| Custom hooks (`usePosts`) in the service folder | Screens never see TanStack, but it adds a hook layer the app doesn't need. |
+| Each screen writes its own queries | A typo or a different page size in a key splits the cache and fetches twice. |
+| Services handed to screens through a provider at the app root | Fakes need no module mocking, but it's a whole provider for one service. `jest.mock` covers tests when they come. |
 
 ## 5. Screens orchestrate (Decided)
 
