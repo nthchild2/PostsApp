@@ -10,8 +10,11 @@ What changed in each release, written for the people testing the app. TestFlight
 
 ## Unreleased
 
+## 1.1.0
+
 - This version is a new build: install it from TestFlight or the APK link.
 - A new launch screen: the PostsApp card on lime while the app opens.
+- Coming back online reloads whatever failed while offline, with no need to tap **Try again**. Try turning on airplane mode, opening a post, then turning it off.
 - Fixes can now arrive without a reinstall. After a release, close and reopen the app to download the update, then close and reopen it once more to run it.
 
 ## 1.0.0
