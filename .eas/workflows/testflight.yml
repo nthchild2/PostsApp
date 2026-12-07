@@ -1,0 +1,21 @@
+# TestFlight distribution: runs when a build finishes uploading to App Store Connect, which
+# release.yml does on every release tag. Split from release.yml because on Expo's free plan the
+# `testflight` job only accepts a build already in App Store Connect (`asc_build_id`).
+# Needs the project's App Store Connect connection (Expo dashboard: Project settings > General >
+# Connections) and TestFlight's test information filled in. See docs/WORKFLOW.md §6.
+name: TestFlight
+
+on:
+  app_store_connect:
+    build_upload:
+      states:
+        - complete
+
+jobs:
+  distribute:
+    name: Add to External Group and send to Beta App Review
+    type: testflight
+    params:
+      asc_build_id: ${{ app_store_connect.build_upload.build.id }}
+      external_groups: ['External Group']
+      submit_beta_review: true
