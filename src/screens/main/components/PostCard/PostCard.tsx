@@ -81,6 +81,9 @@ export function PostCard({
             icon="favorite"
             label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             filled={isFavorite}
+            // Favorited, it's Brutal-Glass's Rosa Mexicano, the accent for "save" (deepened on light for
+            // contrast). Otherwise it's the plain outline in the text colour.
+            color={isFavorite ? 'accent' : 'fg'}
             onPress={onToggleFavorite}
             {...favoriteButtonProps}
           />

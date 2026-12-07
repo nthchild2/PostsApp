@@ -4,8 +4,10 @@ import {
   ChevronLeft,
   CircleAlert,
   Heart,
+  LayoutGrid,
   Menu,
   MessageCircle,
+  Moon,
   Search,
   WifiOff,
   X,
@@ -21,6 +23,11 @@ export const glyphs = {
   back: ChevronLeft,
   error: CircleAlert,
   offline: WifiOff,
+  gallery: LayoutGrid,
+  darkMode: Moon,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof glyphs;
+
+/** Every icon name, in the order above. For lists such as the component gallery. */
+export const iconNames = Object.keys(glyphs) as IconName[];

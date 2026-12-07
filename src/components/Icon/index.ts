@@ -1,2 +1,2 @@
 export { Icon, type IconProps } from './Icon';
-export type { IconName } from './glyphs';
+export { iconNames, type IconName } from './glyphs';
