@@ -4,6 +4,10 @@ import { resetApp } from '@test/resetApp';
 
 jest.mock('@/services/posts/postsService', () => require('@test/postsServiceMock').mockPostsService());
 
+// renderApp loads the whole app, which Jest transforms on first use. On a cold cache (a fresh CI
+// runner) that alone can pass the default 5 s.
+jest.setTimeout(30_000);
+
 afterEach(resetApp);
 
 describe('FavoritesScreen', () => {
