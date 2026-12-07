@@ -11,7 +11,9 @@ No Expo Go: both are standalone builds made by EAS from a release tag. Once inst
 | Platform | Link | How |
 |---|---|---|
 | iOS | [TestFlight public link](https://testflight.apple.com/join/RUn31SMz) | Open it on an iPhone, install TestFlight if asked, then install PostsApp. |
-| Android | [Download the APK](https://expo.dev/artifacts/eas/KO4Oe2jTYB8tVdo6XY-J_WU2MBdVpBdXfoobzDMWyZM.apk) | Open it on an Android phone and allow installing from your browser when asked. |
+| Android | [Download the APK](https://github.com/nthchild2/PostsApp/releases/latest/download/PostsApp.apk) | Open it on an Android phone and allow installing from your browser when asked. |
+
+Both links always install the newest build, so they never need updating: every TestFlight build joins the same public group, and every new APK is attached to the newest [GitHub Release](https://github.com/nthchild2/PostsApp/releases), which the Android link downloads from.
 
 ## What it does
 
@@ -161,7 +163,7 @@ A release starts when a `v<version>` tag is pushed to `main`. EAS Workflows then
 
 - **The fingerprint decides.** Expo computes a hash of everything that affects the native app: native modules, config plugins and the native settings in `app.json`. It's also the app's runtime version, so an update only ever reaches builds whose native code can run it.
 - **Same fingerprint as an existing build: over-the-air update.** Only JavaScript or assets changed, so the release is published with [EAS Update](https://docs.expo.dev/eas-update/introduction/) to the `production` channel. Installed apps download it on their next launch and run it on the launch after. No store upload, no Apple review.
-- **New fingerprint: new build.** Native code changed, so EAS builds the app. The iOS build is uploaded to App Store Connect, and a second workflow adds it to the TestFlight group with that version's [CHANGELOG.md](CHANGELOG.md) section as the "What to Test" notes, then sends it to Beta App Review. The Android build is a new APK.
+- **New fingerprint: new build.** Native code changed, so EAS builds the app. The iOS build is uploaded to App Store Connect, and a second workflow adds it to the TestFlight group with that version's [CHANGELOG.md](CHANGELOG.md) section as the "What to Test" notes, then sends it to Beta App Review. The Android build is a new APK, attached to a GitHub Release for the tag, so the README's download link serves it from then on.
 
 Why it's built this way:
 - **Fixes reach testers in minutes,** without waiting for a build or Apple's review.
@@ -179,7 +181,7 @@ Full specification: **[docs/WORKFLOW.md](docs/WORKFLOW.md)**
 - **Review:** I review every PR and merge it myself. GitHub doesn't allow approving your own PR, so I merge with an admin override that works only through a PR.
 - **Releases on tags only:** pushing a `v<version>` tag ships a new build or an over-the-air update ([Releases and updates](#releases-and-updates)). Nothing builds or ships on a plain branch push.
 - **Changelog:** each PR that changes something testers can see adds a line to [CHANGELOG.md](CHANGELOG.md) under Unreleased.
-- **Install by link, no Expo Go:** a TestFlight public link on iOS and an EAS internal distribution link on Android ([Install](#install)). The spec also outlines how the Android side would move to Google Play for a store release.
+- **Install by link, no Expo Go:** a TestFlight public link on iOS and an APK on the newest GitHub Release on Android, both links that never change ([Install](#install)). The spec also outlines how the Android side would move to Google Play for a store release.
 
 ## Required libraries I wouldn't have chosen
 
