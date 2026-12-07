@@ -209,6 +209,31 @@ The risk is sending JavaScript to a build that can't run it, for example code th
 | A build with this fingerprint already exists | Only JavaScript or assets changed. Publishes an update to the `production` channel. |
 | No build has this fingerprint | Native code changed. Builds the app (and on iOS uploads it to App Store Connect). |
 
+From tag to testers, with the job names that appear on expo.dev:
+
+```mermaid
+flowchart TB
+    tag(["Release tag pushed"])
+
+    subgraph release["release.yml"]
+        fingerprint["Fingerprint"] --> ios{"iOS build with<br>this fingerprint?"}
+        fingerprint --> android{"Android build with<br>this fingerprint?"}
+        ios -- "yes" --> iosUpdate["Publish iOS update"]
+        ios -- "no" --> iosBuild["Build iOS<br>(production)"]
+        iosBuild --> upload["Upload to<br>App Store Connect"]
+        android -- "yes" --> androidUpdate["Publish Android update"]
+        android -- "no" --> androidBuild["Build Android<br>(preview APK)"]
+        androidBuild --> apk["Attach the APK to<br>a GitHub Release"]
+    end
+
+    subgraph testflight["testflight.yml"]
+        notes["Read this version's<br>release notes"] --> distribute["Add to External Group and<br>send to Beta App Review"]
+    end
+
+    tag --> fingerprint
+    upload -. "upload complete" .-> notes
+```
+
 **How testers get an update:** the app checks for one each time it starts. If there is one, it downloads it in the background and runs it **the next time the app starts**. So after a release, testers close and reopen the app once to download it, then once more to run it. A build always starts with the JavaScript it was built with, and replaces it with the newest compatible update once downloaded.
 
 **What testers see:** an update doesn't change the build. TestFlight and Android still show the build's version and number. The drawer shows the version from `app.json` as shipped in the update, so after an OTA release it shows the new version.
