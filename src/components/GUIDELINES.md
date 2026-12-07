@@ -24,7 +24,13 @@ There are two kinds of component, built for different reasons:
 | [Styling](#styling) | Yes | Yes |
 | [Testing](#testing) | Deferred | Deferred |
 
-**Both kinds are dumb by default.** They get data and handlers from the screen, and keep their own state only when there's a reason: an open/closed toggle, an input's text before it's submitted. Fetching, store reads and navigation stay in the screen ([screen guidelines](../screens/GUIDELINES.md#what-a-screen-does)).
+**Both kinds are dumb by default.** They get data and handlers from their parent, and keep their own state only when there's a reason: an open/closed toggle, an input's text before it's submitted. Fetching, store reads and navigation stay in the parent: usually the screen ([screen guidelines](../screens/GUIDELINES.md#what-a-screen-does)), or a navigator's layout for the navigator's own UI, such as the drawer menu.
+
+**What "doesn't read stores or navigate" means:** a component's own code never imports a store, the router, a service or `fetch`. It can still show store data and cause navigation, through its props:
+- The parent reads the store and passes the value: `favoritesCount={ids.length}`.
+- The parent passes a handler whose body writes to the store or navigates: `onPressFavorites={() => navigation.navigate('favorites')}`.
+
+The component calls `onPressFavorites()` without knowing what happens next.
 
 **Nesting.** A local component's own pieces go in its own `components/` folder:
 
@@ -84,7 +90,7 @@ src/components/Icon/
 
 ## Single responsibility
 
-**Rule:** a component does one job. Components, shared or local, don't fetch data, read stores or navigate. Screens in `src/screens/` do that, and pass the results down as props. The one exception is the theme: `useStyles` and `useTheme` from `@/theme` are how every component gets its tokens.
+**Rule:** a component does one job. Components, shared or local, don't fetch data, read stores or navigate in their own code. Their parent does that (a screen in `src/screens/`, or a navigator's layout for its own UI), and passes the results and handlers down as props. The one exception is the theme: `useStyles` and `useTheme` from `@/theme` are how every component gets its tokens.
 
 **Why:** a component that fetches its own data can't be reused with other data, previewed or tested without mocking the network.
 
@@ -258,7 +264,8 @@ export function Avatar({ avatarUrl, name, style, ...rest }: AvatarProps) {
 
 **Do:** `FavoriteButton` takes `isFavorite: boolean` and `onToggle(): void`; the screen reads the store and passes both.
 
-- **Handler props are the default:** `onPress`, `onSubmit`, `onToggle`.
+- **Handler props are the default:** `onPress`, `onSubmit`, `onToggle`. A handler's body, written in the parent, may write to a store or navigate; the component only calls it.
+- **Don't pass the tool itself:** a component gets `onPressFavorites`, not `navigation` or `router`; `isFavorite`, not the store.
 - **Context is for a service many components deep in a tree need**, such as analytics or sharing. The component depends on an interface through a context hook, and the app root provides the implementation. Fetching data is still the screen's job (single responsibility), so this isn't a way to load posts inside a component.
 
 ```tsx

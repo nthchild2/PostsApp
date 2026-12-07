@@ -4,7 +4,7 @@
 
 How to build the screens in `src/screens/`. A screen is the **orchestrator** for its part of the app. It gathers what its part needs and decides what happens, then passes data and handlers down to components that mostly just render. The reasons behind these rules are in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Components follow [`src/components/GUIDELINES.md`](../components/GUIDELINES.md).
 
-The examples below use the app's real data layer (`postsQueries`, [ARCHITECTURE §4](../../docs/ARCHITECTURE.md#server-data-decided)) and its components (`Button`, `IconButton`, `Text`, and the Feed and Favorites cards `PostCard` and `PostCardSkeleton`). They also read favorites from the favorites store (`@/stores/favorites`). One piece they use isn't built yet: `EmptyState`. Its comment says so.
+The examples below use the app's real data layer (`postsQueries`, [ARCHITECTURE §4](../../docs/ARCHITECTURE.md#server-data-decided)) and its components (`Button`, `IconButton`, `Text`, and the Feed and Favorites cards `PostCard` and `PostCardSkeleton`). They also read favorites from the favorites store (`@/stores/favorites`) and show states with `EmptyState`. The Feed examples are trimmed versions of the real files in `src/screens/main/Feed/`, which also handle search, pull to refresh and a failed next page.
 
 ## Where screens live
 
@@ -50,7 +50,9 @@ A screen owns everything its components shouldn't know about:
 - **Navigation:** `router.push` and friends, from expo-router.
 - **States:** loading, error with retry, empty and offline (`docs/UX.md` §7), using the shared state components. Components never decide on their own to show a skeleton.
 
-It passes data and handlers down; shared components get primitives (`title={post.title}`, `onPress={() => handleOpenPost(post.id)}`), local ones may take a `post`. Components don't receive the service, the store or `router`.
+It passes data and handlers down; shared components get primitives (`title={post.title}`, `onPress={() => handleOpenPost(post.id)}`), local ones may take a `post`. Components don't receive the service, the store or `router`. They receive values and handlers, and a handler's body, written here, is where the store gets written or navigation happens.
+
+**Navigator layouts are parents too.** A navigator's `_layout.tsx` renders that navigator's own UI, such as the drawer menu. It may read the store slices that UI shows and pass them down with handlers, the same way a screen does: `src/app/(main)/_layout.tsx` passes the drawer menu `favoritesCount` and `onPressFavorites`. It does nothing else: screens still live in `src/screens/`.
 
 A screen that does all this in a few lines keeps it in the screen file:
 
@@ -163,7 +165,7 @@ export function useFeedScreen() {
 ```tsx
 // src/screens/main/Feed/FeedScreen.tsx
 import { FlatList, View } from 'react-native';
-import { EmptyState } from '../components/EmptyState'; // not built yet
+import { EmptyState } from '../components/EmptyState';
 import { PostCard } from '../components/PostCard';
 import { PostCardSkeleton } from '../components/PostCardSkeleton';
 import { useFeedScreen } from './hooks/useFeedScreen';
@@ -181,7 +183,14 @@ export default function FeedScreen() {
     );
   }
   if (feed.error) {
-    return <EmptyState title="Something went wrong" body={feed.error.message} actionLabel="Try again" onAction={feed.handleRetry} />;
+    return (
+      <EmptyState
+        icon="error"
+        title="Couldn’t load posts"
+        message="Something went wrong."
+        action={{ label: 'Try again', onPress: feed.handleRetry }}
+      />
+    );
   }
 
   return (
