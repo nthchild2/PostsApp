@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { renderRouter, type RenderRouterResult } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, within, type RenderRouterResult } from 'expo-router/testing-library';
 import { useEffect, type ReactNode } from 'react';
 import { Text } from 'react-native';
 import { queryClient } from '@/services/queryClient';
@@ -49,4 +49,13 @@ export async function renderScreenHook<T>(
  */
 export function renderApp(url: string) {
   return renderRouter('./src/app', { initialUrl: url });
+}
+
+/**
+ * Taps the heart on the post card with this accessibility label. The heart is hidden from screen
+ * readers (the card's own action does the same job), but a sighted user taps it.
+ */
+export async function pressPostHeart(cardLabel: string, heartLabel: 'Add to favorites' | 'Remove from favorites') {
+  const card = await screen.findByRole('button', { name: cardLabel });
+  await fireEvent.press(within(card).getByRole('button', { name: heartLabel, includeHiddenElements: true }));
 }
