@@ -56,4 +56,4 @@ Check each line that applies, and fix what fails.
 
 **Everything**
 
-- [ ] `npx tsc --noEmit` and `npx expo lint` pass. No tests for now ([testing](../../../src/components/GUIDELINES.md#testing)).
+- [ ] `npx tsc --noEmit`, `npx expo lint` and `npm test` pass. A component gets a spec test ([components](../../../src/components/GUIDELINES.md#testing)); a screen or view-model hook gets the tests in [testing screens](../../../src/screens/GUIDELINES.md#testing-screens).
