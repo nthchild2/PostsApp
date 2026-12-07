@@ -30,10 +30,7 @@ export function Text({ variant, color, mono = false, style, ...rest }: TextProps
   const colour = colourName && (theme.color[colourName] ?? theme.color.fg);
   return (
     <Nested value>
-      <RNText
-        {...rest}
-        style={[type, colour && { color: colour }, mono && { fontFamily: theme.font.mono }, style]}
-      />
+      <RNText {...rest} style={[type, colour && { color: colour }, mono && { fontFamily: theme.font.mono }, style]} />
     </Nested>
   );
 }

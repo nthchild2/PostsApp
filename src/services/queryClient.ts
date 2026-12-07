@@ -65,4 +65,3 @@ if (Platform.OS !== 'web') {
     return () => subscription.remove();
   });
 }
-
