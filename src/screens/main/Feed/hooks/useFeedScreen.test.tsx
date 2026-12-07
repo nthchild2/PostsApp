@@ -89,7 +89,19 @@ describe('useFeedScreen', () => {
     expect(searches().map(({ params }) => params?.q)).toEqual(['lime']);
   });
 
-  it('goes straight back to the Feed when the search is cleared', async () => {
+  it('goes straight back to the Feed when a finished search is cleared', async () => {
+    const { result } = await renderLoadedFeed();
+    await act(() => result.current.handleChangeSearch('lime'));
+    await waitFor(() => expect(result.current.posts).toEqual([posts[6]]));
+
+    await act(() => result.current.handleClearSearch());
+
+    // At once, without waiting out the search pause.
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.posts).toHaveLength(10);
+  });
+
+  it("doesn't send a search cleared before the pause ends", async () => {
     const { result } = await renderLoadedFeed();
 
     await act(() => result.current.handleChangeSearch('li'));
@@ -138,6 +150,17 @@ describe('useFeedScreen', () => {
 
     expect(result.current.posts).toHaveLength(25);
     expect(fakeClient.calls).toEqual([]);
+  });
+
+  it('keeps the list when a later page fails', async () => {
+    const { result } = await renderLoadedFeed();
+    failNextOffline();
+
+    await act(() => result.current.handleLoadMore());
+    await waitFor(() => expect(result.current.loadMoreFailed).toBe(true));
+
+    expect(result.current.error).toBeNull();
+    expect(result.current.posts).toHaveLength(10);
   });
 
   it("doesn't retry a failed page on its own", async () => {

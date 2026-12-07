@@ -53,6 +53,14 @@ describe('usePostDetailsScreen', () => {
     await waitFor(() => expect(withNone.result.current.comments).toEqual([]));
   });
 
+  it('shows the comments loading until they arrive', async () => {
+    const { result } = await renderPost(1);
+
+    expect(result.all[0].isLoadingComments).toBe(true);
+    await waitFor(() => expect(result.current.comments).toHaveLength(3));
+    expect(result.current.isLoadingComments).toBe(false);
+  });
+
   it('uses comments already loaded by the Feed', async () => {
     await queryClient.fetchQuery(postsQueries.allComments());
     fakeClient.reset();
