@@ -76,10 +76,14 @@ src/components/Icon/
   index.ts      export { Icon, type IconProps } from './Icon'; export type { IconName } from './glyphs';
   Icon.tsx
   glyphs.ts     internal: not in the index
+src/components/Button/
+  index.ts
+  Button.tsx
+  styles.ts     internal: Button's useStyles (see Styling)
 ```
 
 - **Code outside the folder imports only through the index:** `import { Icon } from '@/components/Icon'`, never `'@/components/Icon/Icon'` or `'@/components/Icon/glyphs'`. Lint enforces it for `src/components/`.
-- **Files inside the folder import each other directly** (`'./Icon'`, `'./glyphs'`), never through their own index (`'.'`, `'./index'`). That makes an import cycle, which can break fast refresh. Lint enforces it.
+- **Files inside the folder import each other directly** (`'./Icon'`, `'./glyphs'`, `'./styles'`), never through their own index (`'.'`, `'./index'`). That makes an import cycle, which can break fast refresh. Lint enforces it.
 - **There is no `src/components/index.ts`** listing every component. Each import names its component's folder.
 
 **Why keep the index files:** the index is the component's public surface. What it doesn't list (Icon's glyph map) is internal and can change freely, and the files behind it can be split without changing anyone's imports. Imports also stay short.
@@ -288,8 +292,26 @@ export function usePostsApi(): PostsApi {
 
 ## Styling
 
-- Styles come from `makeStyles((theme) => ({ ... }))` in `@/theme`, defined at the bottom of the component's file. Values come from tokens: `theme.color.*`, `theme.space[...]`, `theme.radius.*`, `theme.type.*`. There are no raw colours or sizes (`docs/THEMING.md` §6).
-- If a value has no token, propose adding one rather than hardcoding it.
+- **Styles live in their own file, `styles.ts`, in the component's folder.** It exports a `useStyles` hook made with `createStyles` from `@/theme`, and the component imports it from `'./styles'`. Screens follow the same rule.
+- **Values come from tokens:** `theme.color.*`, `theme.space[...]`, `theme.radius.*`, `theme.type.*`. There are no raw colours or sizes (`docs/THEMING.md` §6).
+- **Styles can take params** when they depend on a prop or state: declare the param in the factory, and the hook requires it.
+
+  ```ts
+  // src/screens/main/components/DrawerContent/styles.ts
+  import { createStyles } from '@/theme';
+
+  export const useStyles = createStyles((t, { isActive }: { isActive: boolean }) => ({
+    item: { backgroundColor: isActive ? t.color.surfaceSunken : t.color.bg },
+  }));
+
+  // DrawerContent.tsx
+  const styles = useStyles({ isActive });
+  ```
+
+  A param is a value or an object of values (string, number, boolean). Styles are cached per theme and per params, so keep params to a small set of values, such as flags and variant names. A value that changes continuously, such as a width while dragging, goes in an inline style instead.
+- **The mode isn't a param.** `t.mode` and the theme's colours already follow light and dark mode.
+- **A design value with no token lives in `src/theme/constants.ts`**, imported from `@/theme`: the tap target (`TAP_TARGET`), press offsets (`PRESS_OFFSET.sm`, `.md`), the drawer's sizes, the readable width, the skeleton pulse. Never define one in a component or its `styles.ts`, even if only one component uses it today: the next one that needs it should find it. If the value belongs to the design system, propose a token instead.
+- **Behaviour values stay with their code:** a search delay, a page size, how many skeleton rows to show. They aren't design values, and only that code uses them.
 - The caller's `style` merges after the component's (see above).
 
 ## Testing

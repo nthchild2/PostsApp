@@ -2,7 +2,8 @@ import { useRef, useState, type ComponentPropsWithRef, type ComponentRef } from 
 import { TextInput, View, type TextInputBlurEvent, type TextInputFocusEvent } from 'react-native';
 import { Icon, type IconProps } from '@/components/Icon';
 import { IconButton, type IconButtonProps } from '@/components/IconButton';
-import { makeStyles, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
+import { useStyles } from './styles';
 
 type OwnProps = {
   /** Props for the frame around the input: margins, width, a testID. Its `style` merges last. */
@@ -112,31 +113,3 @@ export function SearchField({ containerProps, iconProps, clearButtonProps, ref, 
     </View>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  frame: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space['2'],
-    minHeight: t.space['12'],
-    paddingHorizontal: t.space['4'],
-    backgroundColor: t.color.surfaceSunken,
-    borderWidth: 1,
-    borderColor: t.color.borderStrong,
-    borderRadius: t.radius.control,
-  },
-  focused: {
-    borderColor: t.color.primary,
-    boxShadow: t.elevation.focus.boxShadow,
-  },
-  input: {
-    flex: 1,
-    alignSelf: 'stretch',
-    paddingVertical: 0,
-    paddingHorizontal: 0,
-    fontFamily: t.type.body.fontFamily,
-    fontSize: t.type.body.fontSize,
-    letterSpacing: t.type.body.letterSpacing,
-    color: t.color.fg,
-  },
-}));

@@ -2,13 +2,14 @@ import { FlatList, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/IconButton';
 import { SearchField } from '@/components/SearchField';
-import { makeStyles, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 import { EmptyState } from '@/components/EmptyState';
 import { PostCard } from '../components/PostCard';
 import { PostCardSkeleton } from '../components/PostCardSkeleton';
 import { errorCopy } from '@/screens/utils/errorCopy';
 import { ListFooter } from './components/ListFooter';
 import { useFeedScreen } from './hooks/useFeedScreen';
+import { useStyles } from './styles';
 
 /** Skeleton cards on first load: enough to fill a phone screen (wireframe 6). */
 const SKELETON_COUNT = 4;
@@ -74,7 +75,11 @@ export default function FeedScreen() {
           <ListFooter isLoading={feed.isLoadingMore} failed={feed.loadMoreFailed} onRetry={feed.handleRetryLoadMore} />
         }
         refreshControl={
-          <RefreshControl refreshing={feed.isRefreshing} onRefresh={feed.handleRefresh} tintColor={theme.color.fgMuted} />
+          <RefreshControl
+            refreshing={feed.isRefreshing}
+            onRefresh={feed.handleRefresh}
+            tintColor={theme.color.fgMuted}
+          />
         }
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -106,20 +111,3 @@ function Separator() {
   const styles = useStyles();
   return <View style={styles.separator} />;
 }
-
-const useStyles = makeStyles((t) => ({
-  screen: { flex: 1, backgroundColor: t.color.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space['3'],
-    paddingLeft: t.space['3'],
-    paddingRight: t.space.gutter,
-    paddingBottom: t.space['2'],
-  },
-  search: { flex: 1 },
-  skeletons: { padding: t.space.gutter, gap: t.space['4'] },
-  list: { padding: t.space.gutter },
-  separator: { height: t.space['4'] },
-  centered: { flex: 1, justifyContent: 'center' },
-}));

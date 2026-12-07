@@ -1,12 +1,8 @@
 import type { ComponentPropsWithRef } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 import { Icon, type IconName, type IconProps } from '@/components/Icon';
-import { useTheme } from '@/theme';
-
-/** The smallest comfortable tap target (UX.md). The theme has no token for it. */
-const TARGET = 44;
-/** How far a press shifts the button: the offset of Brutal-Glass's brick shadow. */
-const PRESS_OFFSET = 3;
+import { TAP_TARGET, useTheme } from '@/theme';
+import { useStyles } from './styles';
 
 type OwnProps = {
   /** Which icon to show. */
@@ -27,6 +23,7 @@ export type IconButtonProps = OwnProps & Omit<ComponentPropsWithRef<typeof Press
  */
 export function IconButton({ icon, label, size = 'md', color, filled, style, ...rest }: IconButtonProps) {
   const theme = useTheme();
+  const styles = useStyles();
   const iconSize = theme.space[size === 'sm' ? '4' : '6'];
   // React Native ranks aria-label over accessibilityLabel and role over accessibilityRole, so a
   // default under one spelling would beat the caller's other one. Defaults apply only when the
@@ -37,7 +34,7 @@ export function IconButton({ icon, label, size = 'md', color, filled, style, ...
     <Pressable
       {...(defaultRole ? { role: 'button', accessibilityRole: 'button' } : {})}
       {...(defaultLabel ? { 'aria-label': label, accessibilityLabel: label } : {})}
-      hitSlop={(TARGET - iconSize) / 2}
+      hitSlop={(TAP_TARGET - iconSize) / 2}
       {...rest}
       style={(state) => [state.pressed && styles.pressed, typeof style === 'function' ? style(state) : style]}
     >
@@ -45,7 +42,3 @@ export function IconButton({ icon, label, size = 'md', color, filled, style, ...
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  pressed: { transform: [{ translateX: PRESS_OFFSET }, { translateY: PRESS_OFFSET }] },
-});

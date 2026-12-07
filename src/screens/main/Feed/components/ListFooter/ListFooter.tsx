@@ -2,7 +2,8 @@ import type { ComponentPropsWithRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
-import { makeStyles, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
+import { useStyles } from './styles';
 
 type OwnProps = {
   isLoading: boolean;
@@ -41,13 +42,3 @@ export function ListFooter({ isLoading, failed, onRetry, style, ...rest }: ListF
     </View>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: t.space['2'],
-    paddingVertical: t.space['2'],
-  },
-}));

@@ -1,12 +1,7 @@
 import type { ComponentPropsWithRef } from 'react';
 import { Pressable } from 'react-native';
 import { Text } from '@/components/Text';
-import { makeStyles } from '@/theme';
-
-/** The smallest comfortable tap target (UX.md). The theme has no token for it. */
-const TARGET = 44;
-/** How far a press shifts the button: the offset of `elevation.control`, Brutal-Glass's shadow-brick-md. */
-const PRESS_OFFSET = 6;
+import { useStyles } from './styles';
 
 type OwnProps = {
   /** The button's text. Shown uppercase; screen readers get it as written, through the default accessibility label. */
@@ -49,24 +44,3 @@ export function Button({ label, style, ...rest }: ButtonProps) {
     </Pressable>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  button: {
-    minHeight: TARGET,
-    paddingHorizontal: t.space['6'],
-    paddingVertical: t.space['3'],
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: t.color.borderInk,
-    borderRadius: t.radius.control,
-    backgroundColor: t.color.primary,
-    boxShadow: t.elevation.control.boxShadow,
-  },
-  pressed: {
-    transform: [{ translateX: PRESS_OFFSET }, { translateY: PRESS_OFFSET }],
-    boxShadow: [],
-  },
-  disabled: { opacity: 0.5, boxShadow: [] },
-  label: { textAlign: 'center', textTransform: 'uppercase' },
-}));

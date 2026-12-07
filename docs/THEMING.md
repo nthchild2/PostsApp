@@ -133,7 +133,8 @@ src/theme/                  the only place components get design values from
   types.ts                  the Theme type: the semantic contract (§3)
   generated/brutal-glass.ts build output (by Metro or tokens:build), committed, never edited by hand
   themes.ts                 the list of available themes
-  useTheme.ts, makeStyles.ts
+  useTheme.ts, createStyles.ts
+  constants.ts              design values with no token (tap target, press offsets, drawer sizes)
 src/ui/                     the component library: imports only from src/theme
 ```
 
@@ -171,7 +172,7 @@ Radii: `control` → `radius-md` (8), `card` → `radius-lg` (14), `badge` → `
 ## 6. Consuming tokens in the app
 
 - **No React Context (Decided).** The assignment makes Zustand the client-state tool, so there's no `ThemeProvider`. The chosen theme and the mode preference live in the Zustand store (below). The themes themselves are static objects imported from `generated/`, not state.
-- **`useTheme()`** reads the store and the phone's scheme, resolves the mode, and returns the matching `Theme` object. Components build styles with a small helper, `makeStyles(theme => ({ ... }))`, memoized on the theme object, so styles are rebuilt only when the theme or mode actually changes.
+- **`useTheme()`** reads the store and the phone's scheme, resolves the mode, and returns the matching `Theme` object. Components build styles with a small helper, `createStyles((theme, params) => ({ ... }))`, in a `styles.ts` beside the component. It returns the `useStyles` hook the component calls. Styles are cached per theme object and per params, so they're rebuilt only when the theme, the mode or a param changes.
 - **Plain `StyleSheet`**, with no styling library. NativeWind (which the Boletify app uses) would add a dependency and a compile step this app doesn't need.
 - **Fonts:** every theme's fonts are bundled at build time with `expo-font`, so switching themes never downloads anything. The root layout loads them with `useFonts` and keeps the splash screen up until they're ready, so text never renders in the system font first.
 - **Outside React components:** the navigation theme (header and background colours for Expo Router), the status bar style, and the system background behind the app all read from the same `Theme`.

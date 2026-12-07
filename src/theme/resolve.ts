@@ -19,7 +19,7 @@ export function resolveMode(def: ThemeDefinition, preference: ModePreference, sy
 
 /**
  * The theme object to render with. Returns the registered object itself (never a copy),
- * so `makeStyles` can cache styles on its identity.
+ * so `createStyles` can cache styles on its identity.
  * An unknown or unset theme id falls back to the first registered theme.
  */
 export function resolveTheme(

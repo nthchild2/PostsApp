@@ -7,11 +7,12 @@ import { IconButton } from '@/components/IconButton';
 import { SearchField } from '@/components/SearchField';
 import { Text } from '@/components/Text';
 import type { Post } from '@/services/posts';
-import { makeStyles, type Theme, useTheme } from '@/theme';
+import { type Theme, useTheme } from '@/theme';
 import { EmptyState } from '@/components/EmptyState';
 import { PostCard } from '../components/PostCard';
 import { PostCardSkeleton } from '../components/PostCardSkeleton';
 import { useShowcaseScreen } from './hooks/useShowcaseScreen';
+import { useStyles } from './styles';
 
 /** A made-up post, so the gallery never waits on the network. */
 const SAMPLE_POST: Post = {
@@ -161,21 +162,3 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
     </View>
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  screen: { flex: 1, backgroundColor: t.color.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: t.space['3'],
-    paddingLeft: t.space['3'],
-    paddingRight: t.space.gutter,
-    paddingBottom: t.space['2'],
-  },
-  content: { padding: t.space.gutter, gap: t.space['8'] },
-  section: { gap: t.space['3'] },
-  sectionTitle: { textTransform: 'uppercase' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: t.space['3'] },
-  wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space['4'] },
-  iconCell: { alignItems: 'center', gap: t.space['1'], minWidth: t.space['12'] },
-}));
