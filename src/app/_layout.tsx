@@ -1,8 +1,10 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
+import { queryClient } from '@/services/queryClient';
 import { fonts, rootColors, useTheme } from '@/theme';
 
 // Keep the splash screen up until the theme's fonts are loaded, so no text renders in the system font first.
@@ -22,5 +24,9 @@ export default function RootLayout() {
 
   if (!loaded && !error) return null;
 
-  return <Stack screenOptions={screen} />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Stack screenOptions={screen} />
+    </QueryClientProvider>
+  );
 }

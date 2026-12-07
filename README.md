@@ -48,6 +48,16 @@ Full specification: **[docs/WORKFLOW.md](docs/WORKFLOW.md)**
 - **Builds on release tags only:** pushing a `v<version>` tag triggers EAS builds. Nothing builds on a plain branch push.
 - **Install by link, no Expo Go:** a TestFlight public link on iOS and an EAS internal distribution link on Android. The spec also outlines how the Android side would move to Google Play for a store release.
 
+## Required libraries I wouldn't have chosen
+
+The assignment requires **Axios** for networking, **TanStack Query** for server state and **Zustand** for client state. I use them because they're required. Left to me, I wouldn't have picked them, because they overlap a lot:
+
+- **Axios and TanStack Query.** TanStack's `QueryClient` sounds like an HTTP client but never makes a request: it caches whatever a function you hand it returns. React Native's built-in `fetch` could be that function, so Axios adds a dependency for a few conveniences (timeouts, interceptors, errors on 4xx/5xx) that take a few lines with `fetch`.
+- **TanStack Query and Zustand.** Both are stores the UI reads and re-renders from. The app ends up with two, split by where the data came from: the server (TanStack) or the user (Zustand).
+- **TanStack Query and the layers.** It has to sit between screens and data, so either screens import it or the app adds a layer of data hooks to hide it. I let screens import it, which leaks a caching detail into screens.
+
+To limit the cost, each one is confined to one layer: Axios to `src/client/`, TanStack to the posts query definitions and the screens' hook calls, and Zustand to its stores. Dropping any of them later touches only its layer. Details: [docs/ARCHITECTURE.md §4](docs/ARCHITECTURE.md#server-data-decided).
+
 ## Design
 
 - **[docs/UX.md](docs/UX.md):** screens, navigation and interaction decisions, with links to the wireframes.
