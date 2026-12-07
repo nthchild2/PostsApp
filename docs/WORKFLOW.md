@@ -183,20 +183,24 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
   - `preview` profile: an Android APK for internal distribution.
 - **[`.eas/workflows/release.yml`](../.eas/workflows/release.yml)**, triggered by `v*` tags:
   1. Builds iOS (`production`).
-  2. A `testflight` job uploads the build, sends it to Beta App Review and adds it to the external **"External Group"**, whose public link is shared with testers.
+  2. A `submit` job uploads the build to App Store Connect.
   3. In parallel, builds the Android APK (`preview`).
+- **[`.eas/workflows/testflight.yml`](../.eas/workflows/testflight.yml)**, triggered by App Store Connect when an upload completes: adds the build to the external **"External Group"**, whose public link is shared with testers, and sends it to Beta App Review.
+
+**Why two workflows:** on Expo's free plan, the `testflight` job can't take an EAS build (`build_id`), only a build already in App Store Connect (`asc_build_id`). So `release.yml` uploads with a plain `submit` job, and App Store Connect's upload event starts `testflight.yml` with the new build's ID. A paid plan would let one `testflight` job do both.
 
 **One-time setup (needs my Apple and GitHub accounts):**
 - Done 2026-12-07: `eas credentials --platform ios`, run once interactively. It created the distribution certificate, the App Store provisioning profile and the App Store Connect API key that the workflow uses to talk to Apple without a person present.
 - Done 2026-12-07: the App Store Connect app record; its `ascAppId` is in the `production` submit profile.
 - Done 2026-12-07: the GitHub repo is connected to the Expo project, so tag pushes trigger the workflow.
 - Done 2026-12-07: TestFlight's Test Information (beta description, feedback email, contact details), which external testing and Beta App Review require.
+- Still to do: connect the App Store Connect app to the Expo project (expo.dev → posts-app → Project settings → General → Connections), so uploads start `testflight.yml`. Until then, add each build to "External Group" by hand in App Store Connect.
 - Done 2026-12-07: the external TestFlight group **"External Group"**, with build 1 of `1.0.0` in it and its public link turned on: [testflight.apple.com/join/RUn31SMz](https://testflight.apple.com/join/RUn31SMz).
 
 **What `v1.0.0` taught us:**
-- Apple only offers external groups once the app has a build, so the `v1.0.0` workflow uploaded without a group (`external_groups` and `submit_beta_review` are commented out in `release.yml`).
+- Apple only offers external groups once the app has a build, so the `v1.0.0` workflow uploaded without a group.
 - On Expo's free plan, a `testflight` job can't submit an EAS build (`build_id`); it needs a paid plan or an `asc_build_id`. So the `v1.0.0` build was sent with `npx eas-cli@latest submit -p ios --id <build id> --profile production`, using the API key above.
-- Next release: either submit the same way after the workflow builds, or move the workflow to a `submit` job. Either way, put `external_groups: ['External Group']` and `submit_beta_review: true` back.
+- From `v1.0.1` on, the two workflows above replace that manual step.
 - **Android link:** the APK from the `preview` build of `v1.0.0`, linked from the README's Install section.
 
 ---
