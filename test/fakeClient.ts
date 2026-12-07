@@ -8,7 +8,9 @@ export type FakeClient = Client & {
   calls: { path: string; params?: QueryParams }[];
   /** Makes the next request reject with this error. */
   failNext(error: AppError): void;
-  /** Forgets recorded calls and pending failures. */
+  /** Keeps the next request waiting until the returned function is called, to see a loading state. */
+  holdNext(): () => void;
+  /** Forgets recorded calls, pending failures and holds. */
   reset(): void;
 };
 
@@ -18,6 +20,7 @@ export function createFakeClient(
 ): FakeClient {
   const calls: FakeClient['calls'] = [];
   const failures: AppError[] = [];
+  const holds: Promise<void>[] = [];
 
   /** Rejects a parameter the fake doesn't implement, so a test can't pass on unfiltered data. */
   function allowOnly(path: string, params: QueryParams, allowed: readonly string[]) {
@@ -33,7 +36,8 @@ export function createFakeClient(
       return data.comments;
     }
 
-    const postMatch = /^\/posts\/(\d+)$/.exec(path);
+    // Like JSONPlaceholder: any ID that isn't a post's, `abc` or `NaN` included, is a 404.
+    const postMatch = /^\/posts\/([^/]+)$/.exec(path);
     if (postMatch) {
       allowOnly(path, params, []);
       const post = data.posts.find(({ id }) => id === Number(postMatch[1]));
@@ -71,21 +75,25 @@ export function createFakeClient(
     failNext: (error) => {
       failures.push(error);
     },
+    holdNext: () => {
+      let release = () => {};
+      holds.push(new Promise<void>((resolve) => (release = resolve)));
+      return () => release();
+    },
     reset: () => {
       calls.length = 0;
       failures.length = 0;
+      holds.length = 0;
     },
-    get: <T>(path: string, params?: QueryParams): Promise<T> => {
+    get: async <T>(path: string, params?: QueryParams): Promise<T> => {
       // A copy, so a caller changing its params object afterwards doesn't change the record.
       calls.push(params === undefined ? { path } : { path, params: structuredClone(params) });
       const failure = failures.shift();
-      if (failure) return Promise.reject(failure);
-      try {
-        // A copy, so a test can't change the shared data.
-        return Promise.resolve(structuredClone(answer(path, params)) as T);
-      } catch (error) {
-        return Promise.reject(error);
-      }
+      const hold = holds.shift();
+      if (hold) await hold;
+      if (failure) throw failure;
+      // A copy, so a test can't change the shared data.
+      return structuredClone(answer(path, params)) as T;
     },
   };
 }

@@ -238,4 +238,5 @@ Test screens and view-model hooks with only the network faked: a fake client sta
 
 - **Don't mock the app's own modules** to test another one in isolation.
 - **Query what a user perceives:** text, role and accessibility label. A test ID only when nothing else identifies the element.
-- **Put tests next to what they test:** `useFeedScreen.test.ts` beside `useFeedScreen.ts`.
+- **Put tests next to what they test:** `useFeedScreen.test.tsx` beside `useFeedScreen.ts`.
+- **Use the shared helpers in `test/`:** `renderScreenHook` runs a hook as a route in Expo Router's test router; `renderApp` renders the real `src/app`; `resetApp` in `afterEach` starts each test from a fresh install.
