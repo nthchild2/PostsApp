@@ -47,12 +47,12 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
 ## 3. Feed (Decided, with open details)
 
 - **Infinite scroll:** posts load in pages as the user scrolls. JSONPlaceholder supports pagination (`_page` / `_limit`). It only has 100 posts, so the feed ends quickly, but the pattern is what a real feed needs.
-- **Post card:** title, body and comment count, plus a favorite toggle.
+- **Post card:** title (2 lines), a 3-line preview of the body and the comment count, plus a favorite toggle. The preview follows the wireframe; the full body is on Post details.
 - **Tap a card** to open Post details.
+- **Screen readers** get each card as one element ("Title, 5 comments, favorited, button") and favorite it through an action on the card ("Add to favorites"), the way Mail and Messages handle actions on list rows. The heart is hidden from them, so each card is one swipe stop.
 - **Pull to refresh.**
 
 **Open:**
-- Show the full body on the card, or a truncated preview?
 - Search scope: only the posts loaded so far, or all posts? JSONPlaceholder has no search endpoint, so search is client-side either way.
 
 ---
