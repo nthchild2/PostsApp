@@ -6,7 +6,7 @@ Improvements and next steps the project's design leaves room for, grouped by are
 
 ## Testing
 
-- **Implement the test suite.** Write the tests to the design in [TESTING.md](TESTING.md), in three pull requests: the logic layers (client, service, queries, cache rules and favorites store, with the shared `test/` folder); the view-model hooks and the three screen tests; the component specs. The first one removes `passWithNoTests` from `jest.config.js`, so a run that finds no tests fails.
+- **Finish the test suite.** The logic layers are tested. Two pull requests complete the design in [TESTING.md](TESTING.md): the view-model hooks with one test per screen, then the component specs.
 - **End-to-end tests on a device.** Maestro flows against the real API would cover what the unit suite can't, such as the client's `id=1&id=3` query-string format that Favorites depends on ([TESTING.md, Limits](TESTING.md#limits)).
 
 ## Releases and distribution
