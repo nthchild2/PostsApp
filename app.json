@@ -10,7 +10,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.nthchild.postsapp",
-      "icon": "./assets/postsapp.icon"
+      "icon": "./assets/postsapp.icon",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.nthchild.postsapp",
@@ -30,12 +33,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#f4f4f8",
+          "backgroundColor": "#c6ff2e",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
-          "dark": {
-            "backgroundColor": "#08080c",
-            "image": "./assets/images/splash-icon.png"
+          "imageWidth": 220,
+          "android": {
+            "image": "./assets/images/splash-icon-android.png",
+            "imageWidth": 288
           }
         }
       ]
