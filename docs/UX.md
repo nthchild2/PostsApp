@@ -6,7 +6,7 @@ Screens, navigation and interaction decisions, with the reasoning behind each. T
 
 > Status markers: **Decided** = agreed. **Open** = still to decide.
 
-**Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states, built from components. Reusable ones in `src/components/`: Icon, IconButton, Button and Search Field. Post Card with its skeleton and Empty State are shared by Feed and Favorites from their route folder (`src/screens/main/components/`). Comment Row is local to Post details. The drawer's panel is a custom Drawer Content, also in that folder, because its Favorites row carries a count badge. Spacing, radii and type follow the Brutal-Glass (Boletify) scale; colour comes later.
+**Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states, built from components. Reusable ones in `src/components/`: Icon, IconButton, Button, Search Field and Empty State (Post details uses it too). Post Card with its skeleton is shared by Feed and Favorites from their route folder (`src/screens/main/components/`). Comment Row and the details skeleton are local to Post details. The drawer's panel is a custom Drawer Content, also in that folder, because its Favorites row carries a count badge. Spacing, radii and type follow the Brutal-Glass (Boletify) scale; colour comes later.
 
 ---
 
@@ -51,14 +51,17 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
 - **Tap a card** to open Post details.
 - **Screen readers** get each card as one element ("Title, 5 comments, favorited, button") and favorite it through an action on the card ("Add to favorites"), the way Mail and Messages handle actions on list rows. The heart is hidden from them, so each card is one swipe stop.
 - **Pull to refresh.**
-- **Search:** searches every post on the server, not just the loaded ones. JSONPlaceholder's full-text `q` parameter pages like the plain feed. The request goes out once typing pauses (300ms); the current results stay on screen while the next ones load, and clearing the field returns to the feed at once. Filtering only loaded posts was rejected because results would change as you scroll.
+- **Search:** searches every post on the server, not just the loaded ones. JSONPlaceholder's full-text `q` parameter pages like the plain feed. The request goes out once typing pauses (300ms); each search starts from an empty list: the old results go as soon as you type, and skeleton cards show until the new ones arrive. Results already in the cache show straight away, and clearing the field returns to the feed at once. Keeping the old results on screen was rejected because they look like answers to the new text. Filtering only loaded posts was rejected because results would change as you scroll.
 
 ---
 
 ## 4. Post details (Decided)
 
 - The full post (title and body) at the top, followed by its comments (name, email, body).
-- The favorite toggle is available here too.
+- The favorite toggle is available here too, in the header beside the back button.
+- **Opened by tapping a card** in the Feed or Favorites. The post shows at once from what the list already loaded; only a deep link to a post that isn't loaded waits for it.
+- **Comments load on their own:** they get their own skeleton, error ("Couldn't load comments." with **Try again**) and empty ("No comments yet.") states, so a failed comments request never hides the post.
+- **A post that doesn't exist** shows "This post doesn't exist" with a **Back** button, not a generic error.
 
 ---
 
@@ -90,7 +93,8 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
 Loading, error with retry, empty, and offline. A production app has to get these right; the assignment asks for close to production quality.
 
 Wireframed (screens 5–8):
-- **Loading:** skeleton cards in the shape of a Post Card on first load. A small inline indicator only for the next page.
+- **Loading:** skeleton cards in the shape of a Post Card on first load. A small inline indicator only for the next page. Post details has its own skeleton in the shape of the post and its comments.
+- **No spinners, and skeletons wait:** the API usually answers in well under half a second, so a skeleton that flashes for a moment is worse than a blank frame. Post details shows its skeletons only after 400ms of waiting. A search is the exception: it clears the list at once, so skeletons show straight away (§3).
 - **Empty:** one Empty State component (icon, title, one sentence, at most one action), reused for no favorites and for a search with no results ("Clear search").
 - **Error:** the same component with the cause in plain words and **Try again**.
 - Every tappable control has a 44pt target; icons stay 24pt and the extra area is invisible.

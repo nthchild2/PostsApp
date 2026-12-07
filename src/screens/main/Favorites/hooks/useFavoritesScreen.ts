@@ -46,6 +46,7 @@ export function useFavoritesScreen() {
     handleBack: () => (router.canGoBack() ? router.back() : router.navigate('/')),
     handleBrowsePosts: () => router.navigate('/'),
     handleRetry: () => posts.refetch(),
+    handleOpenPost: (id: number) => router.push({ pathname: '/post/[id]', params: { id } }),
     handleToggleFavorite: (id: number) => toggleFavorite(id),
   };
 }

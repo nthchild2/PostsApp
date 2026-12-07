@@ -4,10 +4,10 @@ import { IconButton } from "@/components/IconButton";
 import { SearchField } from "@/components/SearchField";
 import { Text } from "@/components/Text";
 import { makeStyles, useTheme } from "@/theme";
-import { EmptyState } from "../components/EmptyState";
+import { EmptyState } from "@/components/EmptyState";
 import { PostCard } from "../components/PostCard";
 import { PostCardSkeleton } from "../components/PostCardSkeleton";
-import { errorCopy } from "../utils/errorCopy";
+import { errorCopy } from "@/screens/utils/errorCopy";
 import { useFavoritesScreen } from "./hooks/useFavoritesScreen";
 
 /**
@@ -86,6 +86,7 @@ export default function FavoritesScreen() {
             }
             isFavorite
             onToggleFavorite={() => favorites.handleToggleFavorite(post.id)}
+            onPress={() => favorites.handleOpenPost(post.id)}
           />
         )}
         ItemSeparatorComponent={Separator}
