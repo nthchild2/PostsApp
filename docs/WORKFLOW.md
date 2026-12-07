@@ -186,11 +186,11 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
   2. A `testflight` job uploads the build, sends it to Beta App Review and adds it to the external **"Public"** group, whose public link is shared with testers.
   3. In parallel, builds the Android APK (`preview`).
 
-**Still to set up (one-time, needs my Apple and GitHub accounts):**
-- Connect the GitHub repo to the Expo project (expo.dev → project settings → GitHub), so tag pushes trigger the workflow.
-- Run `eas credentials --platform ios` once, interactively. It creates the distribution certificate, the provisioning profile and the App Store Connect API key that the workflow uses to talk to Apple without a person present.
-- Create the app record in App Store Connect and add its `ascAppId` to the `production` submit profile.
-- Create the external TestFlight group **"Public"** and turn on its public link.
+**One-time setup (needs my Apple and GitHub accounts):**
+- Done 2026-12-07: `eas credentials --platform ios`, run once interactively. It created the distribution certificate, the App Store provisioning profile and the App Store Connect API key that the workflow uses to talk to Apple without a person present.
+- Done 2026-12-07: the App Store Connect app record; its `ascAppId` is in the `production` submit profile.
+- Still to do: connect the GitHub repo to the Expo project (expo.dev → project settings → GitHub), so tag pushes trigger the workflow.
+- Still to do: create the external TestFlight group **"Public"** and turn on its public link (Apple allows the link once the group has a build).
 
 ---
 
