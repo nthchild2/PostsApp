@@ -3,20 +3,23 @@
 // Run by release.yml's `publish_apk` job after an Android build. See docs/WORKFLOW.md §6.
 //
 // Environment:
-//   BUILD_ID              The EAS build whose APK to attach.
+//   APK_PATH              The APK to attach. release.yml downloads it with the eas/download_build
+//                         step; the EAS CLI isn't installed on workflow job machines.
 //   TAG                   The release tag, e.g. v1.0.1.
 //   REPO                  owner/name on GitHub.
 //   GITHUB_RELEASE_TOKEN  A fine-grained token for REPO with "Contents: read and write".
 //
 // Safe to rerun: it reuses the tag's release and replaces the APK.
 
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const ASSET_NAME = 'PostsApp.apk';
-const { BUILD_ID, TAG, REPO, GITHUB_RELEASE_TOKEN } = process.env;
+const APK_PATH = process.env.APK_PATH;
+const TAG = process.env.TAG;
+const REPO = process.env.REPO;
+const GITHUB_RELEASE_TOKEN = process.env.GITHUB_RELEASE_TOKEN;
 
-for (const [name, value] of Object.entries({ BUILD_ID, TAG, REPO, GITHUB_RELEASE_TOKEN })) {
+for (const [name, value] of Object.entries({ APK_PATH, TAG, REPO, GITHUB_RELEASE_TOKEN })) {
   if (!value) throw new Error(`${name} is not set.`);
 }
 
@@ -48,14 +51,9 @@ function releaseNotes() {
     .trim();
 }
 
-// 1. Download the APK from EAS.
-const build = JSON.parse(execFileSync('eas', ['build:view', BUILD_ID, '--json'], { encoding: 'utf8' }));
-const apkUrl = build.artifacts?.buildUrl;
-if (!apkUrl) throw new Error(`Build ${BUILD_ID} has no artifact.`);
-const apkResponse = await fetch(apkUrl);
-if (!apkResponse.ok) throw new Error(`Downloading ${apkUrl} failed: ${apkResponse.status}`);
-const apk = Buffer.from(await apkResponse.arrayBuffer());
-console.log(`Downloaded ${apkUrl} (${apk.length} bytes).`);
+// 1. Read the APK.
+const apk = readFileSync(APK_PATH);
+console.log(`Read ${APK_PATH} (${apk.length} bytes).`);
 
 // 2. Find or create the tag's release, marked as the latest one.
 let release = await github(`${api}/releases/tags/${TAG}`).then((r) => (r.ok ? r.json() : undefined));
