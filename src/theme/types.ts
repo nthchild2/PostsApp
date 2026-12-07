@@ -40,14 +40,20 @@ export type Theme = {
     | 'onAccent'
     | 'dangerText'
     | 'scrim'
-    | 'skeleton',
+    | 'skeleton'
+    | 'glassTint'
+    | 'glassEdge'
+    | 'glassHighlight'
+    | 'meshA'
+    | 'meshB'
+    | 'meshC',
     string
   >;
   type: Record<'caption' | 'bodySmall' | 'body' | 'title' | 'headline' | 'label', TextStyle>;
   font: Record<'body' | 'mono', string>;
   space: Record<'0' | '1' | '2' | '3' | '4' | '5' | '6' | '8' | '10' | '12' | 'gutter', number>;
-  radius: Record<'control' | 'card' | 'badge' | 'pill', number>;
-  elevation: Record<'card' | 'control' | 'focus', { boxShadow: string }>;
+  radius: Record<'control' | 'card' | 'badge' | 'pill' | 'glass', number>;
+  elevation: Record<'card' | 'control' | 'focus' | 'glass', { boxShadow: string }>;
   motion: Record<'feedback' | 'object', Motion>;
 };
 

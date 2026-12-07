@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Badge } from '@/components/Badge';
 import { Icon, type IconName } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme';
@@ -29,7 +30,7 @@ export type DrawerContentProps = OwnProps & ComponentPropsWithRef<typeof ScrollV
  * The drawer's panel: the app's name, the sections (Favorite posts with a count badge, the component
  * gallery), and at the bottom a dark mode switch and the app's name and version (wireframe 2).
  * Its parent, the drawer layout, supplies every value and what each tap does; the panel never sees
- * the stores or the router.
+ * the stores or the router. Its glass tint frosts whatever the layout draws behind it (the mesh).
  */
 export function DrawerContent({
   favoritesCount,
@@ -40,6 +41,7 @@ export function DrawerContent({
   isDarkMode,
   onChangeDarkMode,
   footer,
+  style,
   contentContainerStyle,
   ...rest
 }: DrawerContentProps) {
@@ -50,6 +52,7 @@ export function DrawerContent({
   return (
     <ScrollView
       {...rest}
+      style={[styles.root, style]}
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + theme.space['6'], paddingBottom: insets.bottom + theme.space['4'] },
@@ -70,13 +73,7 @@ export function DrawerContent({
         isActive={isFavoritesActive}
         onPress={onPressFavorites}
       >
-        {favoritesCount > 0 ? (
-          <View style={styles.badge}>
-            <Text variant="caption" mono style={styles.badgeText}>
-              {favoritesCount}
-            </Text>
-          </View>
-        ) : null}
+        {favoritesCount > 0 ? <Badge label={String(favoritesCount)} /> : null}
       </DrawerItem>
       <DrawerItem icon="gallery" label="Components" isActive={isGalleryActive} onPress={onPressGallery} />
 

@@ -1,7 +1,8 @@
 import { createStyles } from '@/theme';
 
 export const useStyles = createStyles((t) => ({
-  screen: { flex: 1, backgroundColor: t.color.bg },
+  // No background: the MeshBackground behind everything is the screen's ground.
+  screen: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -14,5 +15,6 @@ export const useStyles = createStyles((t) => ({
   skeletons: { padding: t.space.gutter, gap: t.space['4'] },
   list: { padding: t.space.gutter },
   separator: { height: t.space['4'] },
-  centered: { flex: 1, justifyContent: 'center' },
+  // Centres the empty state in the space below the header without stretching its glass panel.
+  centered: { marginVertical: 'auto' },
 }));

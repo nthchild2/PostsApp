@@ -25,7 +25,13 @@ export const theme = {
         "onAccent": "#f4f4f8",
         "dangerText": "#7a1020",
         "scrim": "#00000099",
-        "skeleton": "#e8e8f0"
+        "skeleton": "#e8e8f0",
+        "glassTint": "#ffffff99",
+        "glassEdge": "#0000000f",
+        "glassHighlight": "#ffffffb3",
+        "meshA": "#c6ff2e1a",
+        "meshB": "#ff2e881a",
+        "meshC": "#ff9e0014"
       },
       "type": {
         "caption": {
@@ -86,7 +92,8 @@ export const theme = {
         "control": 8,
         "card": 14,
         "badge": 2,
-        "pill": 9999
+        "pill": 9999,
+        "glass": 22
       },
       "elevation": {
         "card": {
@@ -97,6 +104,9 @@ export const theme = {
         },
         "focus": {
           "boxShadow": "0px 0px 0px 2px #c6ff2e, 0px 0px 16px 0px #c6ff2e73"
+        },
+        "glass": {
+          "boxShadow": "0px 12px 32px -8px #00000029, 0px 4px 12px -4px #0000001a"
         }
       },
       "motion": {
@@ -138,7 +148,13 @@ export const theme = {
         "onAccent": "#08080c",
         "dangerText": "#ff6b7a",
         "scrim": "#00000099",
-        "skeleton": "#161620"
+        "skeleton": "#161620",
+        "glassTint": "#ffffff0d",
+        "glassEdge": "#ffffff1a",
+        "glassHighlight": "#ffffff1a",
+        "meshA": "#c6ff2e14",
+        "meshB": "#ff2e881a",
+        "meshC": "#7a10202e"
       },
       "type": {
         "caption": {
@@ -199,7 +215,8 @@ export const theme = {
         "control": 8,
         "card": 14,
         "badge": 2,
-        "pill": 9999
+        "pill": 9999,
+        "glass": 22
       },
       "elevation": {
         "card": {
@@ -210,6 +227,9 @@ export const theme = {
         },
         "focus": {
           "boxShadow": "0px 0px 0px 2px #c6ff2e, 0px 0px 16px 0px #c6ff2e73"
+        },
+        "glass": {
+          "boxShadow": "0px 8px 24px -4px #00000059, 0px 2px 8px -2px #00000040"
         }
       },
       "motion": {

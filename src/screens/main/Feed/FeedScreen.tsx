@@ -4,6 +4,7 @@ import { IconButton } from '@/components/IconButton';
 import { SearchField } from '@/components/SearchField';
 import { useTheme } from '@/theme';
 import { EmptyState } from '@/components/EmptyState';
+import { MeshBackground } from '@/components/MeshBackground';
 import { PostCard } from '../components/PostCard';
 import { PostCardSkeleton } from '../components/PostCardSkeleton';
 import { errorCopy } from '@/screens/utils/errorCopy';
@@ -89,6 +90,7 @@ export default function FeedScreen() {
 
   return (
     <View style={styles.screen}>
+      <MeshBackground />
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <IconButton icon="menu" label="Open menu" onPress={feed.handleOpenDrawer} />
         <SearchField

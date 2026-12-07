@@ -34,7 +34,7 @@ Check each line that applies, and fix what fails.
 - [ ] One job; no data fetching, store reads or navigation inside.
 - [ ] No imports of API clients, `fetch`, stores (other than the theme), storage or `expo-router` navigation; a service needed deep in the tree comes through a context hook typed by an interface ([dependency inversion](../../../src/components/GUIDELINES.md#dependency-inversion)).
 - [ ] State only with a reason (a toggle, an input's text before submit).
-- [ ] Styles come from `makeStyles` and tokens; no raw colours or sizes ([styling](../../../src/components/GUIDELINES.md#styling)).
+- [ ] Styles come from `createStyles` and tokens; no raw colours or sizes ([styling](../../../src/components/GUIDELINES.md#styling)).
 - [ ] A local component sits in the nearest common parent's `components/` of what uses it: a screen's folder, or the route folder above the screens that share it (`src/screens/main/components/`). No more than about three levels deep.
 
 **Shared components** (`src/components/`)

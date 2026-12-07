@@ -25,3 +25,6 @@ export const READABLE_WIDTH = 310;
 
 /** One skeleton pulse, there and back, in ms. Slower than any theme motion: a skeleton breathes, it doesn't react. */
 export const SKELETON_PULSE = 900;
+
+/** An initials avatar's diameter, in points: as tall as a label line and a caption line together, so it sits beside a name and an email. */
+export const AVATAR_SIZE = 32;

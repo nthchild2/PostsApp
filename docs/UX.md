@@ -6,7 +6,7 @@ Screens, navigation and interaction decisions, with the reasoning behind each. T
 
 > Status markers: **Decided** = agreed. **Open** = still to decide.
 
-**Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states, built from components. Reusable ones in `src/components/`: Icon, IconButton, Button, Search Field and Empty State (Post details uses it too). Post Card with its skeleton is shared by Feed and Favorites from their route folder (`src/screens/main/components/`). Comment Row and the details skeleton are local to Post details. The drawer's panel is a custom Drawer Content, also in that folder, because its Favorites row carries a count badge. Spacing, radii and type follow the Brutal-Glass (Boletify) scale; colour comes later.
+**Wireframes:** [PostsApp Wireframes (Figma)](https://www.figma.com/design/zfrvBbGYohyqwE4msFriB8/PostsApp-Wireframes?node-id=0-1). Low-fidelity screens for the Feed, the open drawer, Post details, Favorites, and the empty, loading, no-results and error states, built from components. Reusable ones in `src/components/`: Icon, IconButton, Button, Search Field, Empty State (Post details uses it too), Badge, Glass Panel and Mesh Background. Post Card with its skeleton is shared by Feed and Favorites from their route folder (`src/screens/main/components/`). Comment Row and the details skeleton are local to Post details. The drawer's panel is a custom Drawer Content, also in that folder, because its Favorites row carries a count badge. Spacing, radii and type follow the Brutal-Glass (Boletify) scale; colour comes later.
 
 ---
 
@@ -30,6 +30,8 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
   - Components: a gallery of every component in each of its states, for checking how they look in light and dark mode.
   - At the bottom: a Dark mode switch, then the app's name and version ("PostsApp · v1.0.0").
 - **Later:** theme / brand switcher, settings, about.
+
+**Look:** a glass sheet: the mesh under a frosted tint, with a glass edge and rounded outer corners (§6).
 
 **Dark mode switch (Decided):** the app follows the phone's light or dark setting until the switch is first used. From then on it stays on what the user picked, even when the phone changes. There's no "follow the phone" option in the drawer: the switch always shows the mode on screen, so it's never wrong, and one control is simpler than three. The store still keeps `system` as the default ([THEMING.md](THEMING.md)), so a settings screen could offer it again later.
 
@@ -63,6 +65,8 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
 ## 4. Post details (Decided)
 
 - The full post (title and body) at the top, followed by its comments (name, email, body).
+- **Hierarchy:** the post sits on a glass panel over Brutal-Glass's colour mesh, with a monospaced kicker ("POST #1 · USER 1") above its title, so it reads first. The comments sit on the mesh below, under "Comments" and a count badge; each has the commenter's initial in a circle and a hairline above the next. The header's "Post" is label-sized, so the post's title is the largest text on the screen.
+- **Scrolling to the comments** fades the post out and fades in a pinned bar under the header: the kicker and the title on one line. Tapping it scrolls back to the full post. The bar is opaque because comments scroll beneath it. With reduce motion on, the bar switches in and out without fading.
 - The favorite toggle is available here too, in the header beside the back button.
 - **Opened by tapping a card** in the Feed or Favorites. The post shows at once from what the list already loaded; only a deep link to a post that isn't loaded waits for it.
 - **Comments load on their own:** they get their own skeleton, error ("Couldn't load comments." with **Try again**) and empty ("No comments yet.") states, so a failed comments request never hides the post.
@@ -88,6 +92,7 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
 - **Built for multiple themes:** the token system supports swapping brand themes. That makes a brand switcher in the drawer a small addition later. How tokens are written, built and consumed, and how light and dark mode fit in: [THEMING.md](THEMING.md).
 
 - **Light and dark mode:** both are supported, with a switch in the drawer (§2).
+- **Glass and brick (Decided):** every screen sits on Brutal-Glass's colour mesh, kept faint so it never competes with text. What you tap (post cards, buttons, the search field) keeps its hard black brick shadow. What you read or hold (the post in Post details, empty and error states, the drawer) is glass. Glass here has no blur; [THEMING.md](THEMING.md) says why.
 
 **Open:**
 - Brand direction, palette and fonts.

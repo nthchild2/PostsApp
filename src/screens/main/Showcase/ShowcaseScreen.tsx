@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
+import { GlassPanel } from '@/components/GlassPanel';
 import { Icon, iconNames } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
+import { MeshBackground } from '@/components/MeshBackground';
 import { SearchField } from '@/components/SearchField';
 import { Text } from '@/components/Text';
 import type { Post } from '@/services/posts';
@@ -37,6 +40,7 @@ export default function ShowcaseScreen() {
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.screen}>
+      <MeshBackground />
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <IconButton icon="menu" label="Open menu" onPress={showcase.handleOpenDrawer} />
         <Text variant="title" role="heading" accessibilityRole="header">
@@ -98,6 +102,27 @@ export default function ShowcaseScreen() {
         <Section title="Button">
           <Button label="Sample button" onPress={showcase.handleSamplePress} />
           <Button label="Disabled" disabled />
+        </Section>
+
+        <Section title="Badge">
+          <View style={styles.row}>
+            <Badge label="5" />
+            <Badge label="128" />
+            <Badge label="NEW" />
+          </View>
+        </Section>
+
+        <Section title="MeshBackground · GlassPanel">
+          <View style={styles.meshSample}>
+            <MeshBackground />
+            <GlassPanel style={styles.glassSample}>
+              <Text variant="caption" color="fgMuted" mono>
+                KICKER · MONO
+              </Text>
+              <Text variant="title">A glass panel over the mesh</Text>
+              <Text variant="bodySmall">For the objects people value, such as a post read in full.</Text>
+            </GlassPanel>
+          </View>
         </Section>
 
         <Section title="SearchField">

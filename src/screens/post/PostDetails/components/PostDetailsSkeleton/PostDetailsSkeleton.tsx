@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef } from 'react';
 import { View, type DimensionValue } from 'react-native';
 import Animated, { useReducedMotion, type CSSAnimationProperties } from 'react-native-reanimated';
+import { GlassPanel } from '@/components/GlassPanel';
 import { SKELETON_PULSE } from '@/theme';
 import { useStyles } from './styles';
 
@@ -20,7 +21,8 @@ const COMMENT_ROWS = 2;
 export type PostDetailsSkeletonProps = ComponentPropsWithRef<typeof View>;
 
 /**
- * Post details' shape while the post loads: bars for the title and body, then the comments.
+ * Post details' shape while the post loads: the glass panel with bars for the kicker, title and
+ * body, then the comments.
  * Shown only after a short wait (useDelayedFlag), so a post from the cache never flashes it.
  * Screen readers skip it; the screen says that it's loading.
  */
@@ -34,16 +36,19 @@ export function PostDetailsSkeleton({ style, ...rest }: PostDetailsSkeletonProps
       {...rest}
       style={[styles.root, style]}
     >
-      <Animated.View style={[styles.lines, !reduceMotion && PULSE]}>
-        <Bar line="headline" width="90%" />
-        <Bar line="headline" width="60%" />
-        <View style={styles.gap} />
-        <Bar line="body" width="100%" />
-        <Bar line="body" width="96%" />
-        <Bar line="body" width="88%" />
-        <Bar line="body" width="45%" />
-      </Animated.View>
-      <View style={styles.divider} />
+      <GlassPanel>
+        <Animated.View style={[styles.lines, !reduceMotion && PULSE]}>
+          <Bar line="caption" width="35%" />
+          <View style={styles.gap} />
+          <Bar line="headline" width="90%" />
+          <Bar line="headline" width="60%" />
+          <View style={styles.gap} />
+          <Bar line="body" width="100%" />
+          <Bar line="body" width="96%" />
+          <Bar line="body" width="88%" />
+          <Bar line="body" width="45%" />
+        </Animated.View>
+      </GlassPanel>
       <CommentsSkeleton />
     </View>
   );
@@ -61,11 +66,14 @@ export function CommentsSkeleton({ style, ...rest }: PostDetailsSkeletonProps) {
       style={[styles.comments, !reduceMotion && PULSE, style]}
     >
       {Array.from({ length: COMMENT_ROWS }, (_, index) => (
-        <View key={index} style={styles.lines}>
-          <Bar line="label" width="55%" />
-          <Bar line="caption" width="35%" />
-          <Bar line="bodySmall" width="100%" />
-          <Bar line="bodySmall" width="80%" />
+        <View key={index} style={styles.row}>
+          <View style={styles.avatar} />
+          <View style={[styles.lines, styles.rowText]}>
+            <Bar line="label" width="55%" />
+            <Bar line="caption" width="35%" />
+            <Bar line="bodySmall" width="100%" />
+            <Bar line="bodySmall" width="80%" />
+          </View>
         </View>
       ))}
     </Animated.View>

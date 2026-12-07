@@ -79,6 +79,36 @@
       "$type": "color",
       "$value": "{color.surfaceSunken}",
       "$description": "Added for this app: loading placeholders use the sunken surface."
+    },
+    "glassTint": {
+      "$type": "color",
+      "$value": "#ffffff0d",
+      "$description": "Brutal-Glass color-glass-tint (white 5%). Glass surface fill; Brutal-Glass pairs it with a backdrop blur, this app draws it over the mesh without one."
+    },
+    "glassEdge": {
+      "$type": "color",
+      "$value": "#ffffff1a",
+      "$description": "Brutal-Glass color-glass-edge (white 10%). Glass hairline border."
+    },
+    "glassHighlight": {
+      "$type": "color",
+      "$value": "#ffffff1a",
+      "$description": "Added for this app: the catch-light along a glass panel's top edge (white 10%), from the inset layer of Brutal-Glass shadow-glass-md, which React Native's boxShadow tokens can't carry."
+    },
+    "meshA": {
+      "$type": "color",
+      "$value": "#c6ff2e14",
+      "$description": "Brutal-Glass --bg-mesh-ambient, first light: signal lime at 8%, top left. Ambient colour behind glass, not an action signal; faint so it never competes with text."
+    },
+    "meshB": {
+      "$type": "color",
+      "$value": "#ff2e881a",
+      "$description": "Brutal-Glass --bg-mesh-ambient, second light: rosa mexicano at 10%, top right."
+    },
+    "meshC": {
+      "$type": "color",
+      "$value": "#7a10202e",
+      "$description": "Brutal-Glass --bg-mesh's third light (oxblood floor glow, bottom), at 18%, about half its full strength, like the other two."
     }
   },
   "elevation": {
@@ -171,6 +201,50 @@
         }
       ],
       "$description": "Brutal-Glass shadow-glow-focus: a 2px signal-lime ring plus a soft 16px lime glow at 45%, around the focused field. Same in both modes."
+    },
+    "glass": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#00000059",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 8,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 24,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -4,
+            "unit": "px"
+          }
+        },
+        {
+          "color": "#00000040",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 8,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -2,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Brutal-Glass shadow-glass-md without its inset catch-light (see color.glassHighlight). Soft, for glass panels; never on the same element as a brick shadow."
     }
   }
 }

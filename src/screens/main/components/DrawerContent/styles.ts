@@ -1,6 +1,8 @@
 import { createStyles, DRAWER_ROW_HEIGHT } from '@/theme';
 
 export const useStyles = createStyles((t) => ({
+  // Frosts the mesh the drawer layout draws behind the panel, so the drawer reads as a glass sheet.
+  root: { backgroundColor: t.color.glassTint },
   content: { flexGrow: 1, paddingHorizontal: t.space.gutter, gap: t.space['2'] },
   divider: { height: 1, backgroundColor: t.color.border, marginVertical: t.space['1'] },
   spacer: { flex: 1 },
@@ -14,15 +16,5 @@ export const useStyles = createStyles((t) => ({
   },
   itemActive: { backgroundColor: t.color.surfaceSunken },
   label: { flex: 1 },
-  badge: {
-    minWidth: t.space['6'],
-    height: t.space['6'],
-    paddingHorizontal: t.space['1'],
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: t.radius.badge,
-    backgroundColor: t.color.fg,
-  },
-  badgeText: { color: t.color.bg },
   footer: { paddingHorizontal: t.space['3'] },
 }));

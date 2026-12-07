@@ -5,6 +5,7 @@ import { SearchField } from '@/components/SearchField';
 import { Text } from '@/components/Text';
 import { useTheme } from '@/theme';
 import { EmptyState } from '@/components/EmptyState';
+import { MeshBackground } from '@/components/MeshBackground';
 import { PostCard } from '../components/PostCard';
 import { PostCardSkeleton } from '../components/PostCardSkeleton';
 import { errorCopy } from '@/screens/utils/errorCopy';
@@ -91,6 +92,7 @@ export default function FavoritesScreen() {
 
   return (
     <View style={styles.screen}>
+      <MeshBackground />
       <View style={[styles.titleRow, { paddingTop: insets.top }]}>
         <IconButton icon="back" label="Back" onPress={favorites.handleBack} />
         <Text variant="title" role="heading" accessibilityRole="header">

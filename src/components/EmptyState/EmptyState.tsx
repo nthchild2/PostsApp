@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef } from 'react';
-import { View } from 'react-native';
+import type { View } from 'react-native';
 import { Button, type ButtonProps } from '@/components/Button';
+import { GlassPanel } from '@/components/GlassPanel';
 import { Icon, type IconName } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { useStyles } from './styles';
@@ -16,18 +17,19 @@ type OwnProps = {
   actionProps?: Partial<ButtonProps>;
 };
 
-/** Everything View accepts: the root is the primary element. */
+/** Everything View accepts: the root, a GlassPanel, is the primary element. */
 export type EmptyStateProps = OwnProps & ComponentPropsWithRef<typeof View>;
 
 /**
  * What a list shows instead of items: no favorites, no search results, an error or no connection.
- * An icon, a title, one sentence and at most one action, centred (UX §7). The title is a heading,
- * so a screen reader can jump to it.
+ * An icon, a title, one sentence and at most one action, centred on a glass panel (UX §7). The title
+ * is a heading, so a screen reader can jump to it. To centre it in a screen, give it
+ * `marginVertical: 'auto'` rather than `flex: 1`, which would stretch the panel.
  */
 export function EmptyState({ icon, title, message, action, actionProps, style, ...rest }: EmptyStateProps) {
   const styles = useStyles();
   return (
-    <View {...rest} style={[styles.root, style]}>
+    <GlassPanel {...rest} style={[styles.root, style]}>
       <Icon name={icon} />
       <Text variant="title" role="heading" accessibilityRole="header" style={styles.center}>
         {title}
@@ -38,6 +40,6 @@ export function EmptyState({ icon, title, message, action, actionProps, style, .
       {action || actionProps ? (
         <Button label={action?.label ?? ''} onPress={action?.onPress} style={styles.action} {...actionProps} />
       ) : null}
-    </View>
+    </GlassPanel>
   );
 }
