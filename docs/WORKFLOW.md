@@ -190,7 +190,8 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 - Done 2026-12-07: `eas credentials --platform ios`, run once interactively. It created the distribution certificate, the App Store provisioning profile and the App Store Connect API key that the workflow uses to talk to Apple without a person present.
 - Done 2026-12-07: the App Store Connect app record; its `ascAppId` is in the `production` submit profile.
 - Still to do: connect the GitHub repo to the Expo project (expo.dev → project settings → GitHub), so tag pushes trigger the workflow.
-- Still to do: create the external TestFlight group **"Public"** and turn on its public link (Apple allows the link once the group has a build).
+- Still to do: fill in TestFlight's Test Information (beta description, feedback email, contact details), which external testing and Beta App Review require.
+- Still to do: create the external TestFlight group **"Public"**, add the first build to it (which sends it to Beta App Review) and turn on its public link. Apple only offers external groups once the app has a build, so the `v1.0.0` workflow uploads without a group; `external_groups` and `submit_beta_review` go back into `release.yml` for the next release.
 
 ---
 

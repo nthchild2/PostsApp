@@ -23,8 +23,11 @@ jobs:
     needs: [build_ios]
     params:
       build_id: ${{ needs.build_ios.outputs.build_id }}
-      external_groups: ['Public']
-      submit_beta_review: true
+      # Upload only for 1.0.0: Apple only allows an external group once the app has a build, and
+      # Beta App Review needs the TestFlight test information. After this build lands, the "Public"
+      # group is created and the build added by hand; then these come back (WORKFLOW §6):
+      # external_groups: ['Public']
+      # submit_beta_review: true
 
   # Android: installable APK, shared through an EAS internal distribution link.
   build_android:
