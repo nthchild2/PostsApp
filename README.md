@@ -1,10 +1,110 @@
-# Posts App
+# PostsApp
 
 A React Native (Expo) app that lists posts from [JSONPlaceholder](https://jsonplaceholder.typicode.com), shows each post's comments, and supports search, favorites and filtering.
 
-> This README is a work in progress. Architecture, setup and design sections will be added as the project takes shape.
-
 **Docs site:** [nthchild2.github.io/PostsApp](https://nthchild2.github.io/PostsApp/), the decisions and guidelines below as a browsable site, built from these files on every merge to `develop`. <!-- repo-only -->
+
+## Install
+
+No Expo Go: both are standalone builds made by EAS from the `v1.0.0` release tag.
+
+| Platform | Link | How |
+|---|---|---|
+| iOS | [TestFlight public link](https://testflight.apple.com/join/RUn31SMz) | Open it on an iPhone, install TestFlight if asked, then install PostsApp. |
+| Android | [Download the APK](https://expo.dev/artifacts/eas/KO4Oe2jTYB8tVdo6XY-J_WU2MBdVpBdXfoobzDMWyZM.apk) | Open it on an Android phone and allow installing from your browser when asked. |
+
+## What it does
+
+- **Feed:** every post with its title, body and comment count, loaded 10 at a time as you scroll.
+- **Search:** searches posts on the server as you type (debounced), with skeletons while each search loads.
+- **Favorites:** a heart on every post. The Favorites screen in the drawer is the filter: it lists only favourited posts, and works offline once the Feed has loaded. Favorites are saved on the device.
+- **Post details:** the full post and its comments.
+- **Every state is designed:** loading skeletons, errors with retry, empty results and offline.
+- **Light and dark mode**, following the system or chosen in the drawer.
+- **Component gallery:** a drawer screen showing every shared component and its variants.
+
+## Run it locally
+
+You need Node 22, and Xcode (iOS) or Android Studio (Android), because the app runs as a native build rather than in Expo Go.
+
+```bash
+npm install
+npx expo run:ios       # or: npx expo run:android
+```
+
+This builds the native app, installs it on a simulator or emulator and starts Metro. After the first build, `npx expo start` is enough until a native dependency changes.
+
+Checks (the same ones a pull request must pass):
+
+```bash
+npm run lint
+npm run typecheck
+npm run tokens:check   # fails if the compiled themes are out of date with the token files
+```
+
+## Architecture
+
+Full decisions and the options I rejected: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. The rules for writing code live next to it: [components](src/components/GUIDELINES.md) and [screens](src/screens/GUIDELINES.md).
+
+**This app vs reusable code.** `src/app/` and `src/screens/` are this app. Everything else in `src/` knows nothing about posts screens or navigation and could be lifted into another app.
+
+```
+src/
+  app/          navigation tree (Expo Router): one-line route files that mirror the navigation
+  screens/      this app's screens, with their local components and hooks; mirrors app/
+  components/   shared UI: Text, Button, IconButton, Icon, SearchField, GlassPanel, ...
+  services/     one API each (posts), plus the query cache settings
+  client/       the HTTP client: the only code that knows about Axios
+  stores/       client state (favorites)
+  hooks/        shared hooks
+  theme/        themes compiled from design tokens, light and dark modes
+```
+
+**Navigation.** A root stack holds a drawer with Feed, Favorites and a gallery of the shared components. Post details sits in the root stack, pushed over the drawer, because both sections open it: one route and one URL per post.
+
+**Layers: client → service → screen → components.** Each knows only the one below it.
+
+- The **client** makes HTTP requests and turns every failure into one `AppError` with a `kind` (`offline`, `timeout`, `notFound`, `server`, `unknown`), so a screen knows which state to show.
+- A **service** speaks to one API. It receives the client instead of importing it, so a test can hand it a fake.
+- **Screens** orchestrate: they read route params and stores, fetch through query definitions, handle navigation and render every state. When a screen's logic grows, it moves into a view-model hook (`useFeedScreen`), not before.
+- **Components** are dumb by default: they get data and `onX` handlers passed in.
+
+**Server state** lives in TanStack Query. Screens pass the service's query definitions (`postsQueries.list`, `detail`, `byIds`, `allComments`) to TanStack's hooks and never write a query key, so screens showing the same data share one cache. All comments are fetched once and counted per post, so the whole app makes a single comments request. Opening a post or the Favorites screen reuses posts already in the cache.
+
+**Client state** lives in Zustand stores, persisted with AsyncStorage: favorites and the chosen theme mode.
+
+**Theming.** Colours, type, spacing and radii are W3C design tokens, compiled into typed themes. Components read them through `createStyles`, so nothing hard-codes a colour. Details: [docs/THEMING.md](docs/THEMING.md).
+
+## Decisions I made
+
+Each significant decision was written up before it was built: the options, the trade-offs and the one I picked. The full records are in the repo, in [`docs/`](docs/) and [`docs/superpowers/specs/`](https://github.com/nthchild2/PostsApp/tree/develop/docs/superpowers/specs). Specs quote the words I approved them with.
+
+| Area | My decision | Record |
+|---|---|---|
+| Code structure | App-specific code in `src/app` and `src/screens`; everything else reusable | [Architecture §1](docs/ARCHITECTURE.md#1-this-app-vs-reusable-code-decided) |
+| Navigation | Post details in the root stack, not duplicated per section | [Architecture §2](docs/ARCHITECTURE.md#2-navigation-structure-decided) |
+| Data layer | Query definitions next to the service, no custom hook layer ("the middle ground") | [API layer spec](https://github.com/nthchild2/PostsApp/blob/develop/docs/superpowers/specs/2026-12-06-api-layer-design.md) |
+| Screens | Screens orchestrate; view-model hooks only when complexity pays for them | [Architecture §5](docs/ARCHITECTURE.md#5-screens-orchestrate-decided) |
+| Required libraries | Each confined to one layer, so any can be dropped later | [Below](#required-libraries-i-wouldnt-have-chosen) |
+| Favorites | A persisted Zustand store of ids; the Favorites screen is the filter | [Favorites store spec](https://github.com/nthchild2/PostsApp/blob/develop/docs/superpowers/specs/2026-12-06-favorites-store-design.md), [Feed and Favorites spec](https://github.com/nthchild2/PostsApp/blob/develop/docs/superpowers/specs/2026-12-07-feed-and-favorites-design.md) |
+| Components | Defaults, not locks: callers can override any default; components move to the nearest common parent | [Component guidelines](src/components/GUIDELINES.md) |
+| Visual language | Brutal-Glass: brick-shadowed cards for things you tap, glass for chrome | [Theming](docs/THEMING.md), [Post card spec](https://github.com/nthchild2/PostsApp/blob/develop/docs/superpowers/specs/2026-12-06-post-card-design.md) |
+| Post details | A glass panel over the mesh background (option C of three) | [Post details spec](https://github.com/nthchild2/PostsApp/blob/develop/docs/superpowers/specs/2026-12-06-post-details-glass-design.md) |
+| Loading | Delayed skeletons; each search clears the list and shows skeletons | [Post details spec](https://github.com/nthchild2/PostsApp/blob/develop/docs/superpowers/specs/2026-12-07-post-details-design.md) |
+| App icon | The brick post card (option A of three) | [App icon spec](https://github.com/nthchild2/PostsApp/blob/develop/docs/superpowers/specs/2026-12-07-app-icon-design.md) |
+| Process | Gitflow, protected branches, builds on release tags only | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+
+## Tests
+
+There are no tests yet, and that's deliberate. Jest and React Native Testing Library are installed (`npm test`), but I'd rather decide what is worth testing, at which layer and why, than let the agent generate a suite that pins implementation details and adds noise to every change.
+
+The code is built to be tested when that decision is made:
+
+- Services receive their client, so they can be tested against a fake with no network mocking.
+- Query definitions are plain objects, testable without rendering.
+- Screen logic moves into view-model hooks once it's complex enough to need testing.
+
+Once tests exist, they join the required check on every PR ([WORKFLOW §8](docs/WORKFLOW.md#8-future-additions)).
 
 ## How this app is built: AI-assisted engineering
 
@@ -27,7 +127,7 @@ In 2026, writing every line by hand is no longer the best use of an engineer's t
 1. **Decide first, then build.** Each significant decision is written down with its reasoning *before* code is written. The "why" is meant to live in this repo, not in a chat log.
 2. **Small, reviewed steps.** The agent works in small increments. I review each change before it's committed, and I reject or redirect anything that doesn't meet the bar.
 3. **Honest history.** Commits made with the agent carry a `Co-Authored-By` trailer, so the git history shows exactly how the work was done.
-4. **Quality gates apply to everyone.** AI-written code gets the same treatment as human-written code: types, linting, tests and review.
+4. **Quality gates apply to everyone.** AI-written code gets the same treatment as human-written code: types, linting and review.
 
 **See it for yourself:** the [Claude Code session this app is being built in](https://claude.ai/code/cshk_013gNYxyiKjh7LwDtcfwhBxK7QRjb9RtnZVsxQbCQWwSHs) shows every decision, question and review as it happened.
 
@@ -46,7 +146,7 @@ Full specification: **[docs/WORKFLOW.md](docs/WORKFLOW.md)**
 - **Pull requests:** small, one change each, described with a template that records the decisions made. A required check runs lint, typecheck and the tokens check. Features are squashed into `develop`; releases and hotfixes merge with merge commits.
 - **Review:** I review every PR and merge it myself. GitHub doesn't allow approving your own PR, so I merge with an admin override that works only through a PR.
 - **Builds on release tags only:** pushing a `v<version>` tag triggers EAS builds. Nothing builds on a plain branch push.
-- **Install by link, no Expo Go:** a TestFlight public link on iOS and an EAS internal distribution link on Android. The spec also outlines how the Android side would move to Google Play for a store release.
+- **Install by link, no Expo Go:** a TestFlight public link on iOS and an EAS internal distribution link on Android ([Install](#install)). The spec also outlines how the Android side would move to Google Play for a store release.
 
 ## Required libraries I wouldn't have chosen
 
