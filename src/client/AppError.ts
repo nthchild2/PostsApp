@@ -26,7 +26,8 @@ export function toAppError(error: unknown): AppError {
   if (!isAxiosError(error)) return new AppError('unknown', 'The request failed.', { cause: error });
 
   // The client sets `clarifyTimeoutError`, so a timeout is ETIMEDOUT and ECONNABORTED only means aborted.
-  if (error.code === AxiosError.ETIMEDOUT) return new AppError('timeout', 'The server took too long to answer.', { cause: error });
+  if (error.code === AxiosError.ETIMEDOUT)
+    return new AppError('timeout', 'The server took too long to answer.', { cause: error });
 
   const status = error.response?.status;
   if (status === undefined) {

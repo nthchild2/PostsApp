@@ -10,12 +10,12 @@
 - **iOS:** an Icon Composer bundle, `assets/postsapp.icon`: a solid `#f4f4f8` fill and the card as one SVG layer, with translucency, shadow and specular off so the brick stays flat. iOS draws its own dark and tinted versions from it.
 - **Android:** adaptive icon with the card scaled into the safe zone over a `#f4f4f8` background colour; the monochrome (themed) icon is the card's silhouette with the bars and heart cut out.
 - **Everywhere else:** `icon.png` (1024, opaque, for the App Store and Expo), the 48px favicon.
-- **Splash:** the card alone, 200pt wide, on `#f4f4f8`, or on `ink.950` in dark mode.
+- **Splash:** the card alone, 200pt wide, on `#f4f4f8`, or on `ink.950` in dark mode. Replaced the same day by the lime splash (`2026-12-07-splash-screen-design.md`).
 - **Name** ("Rename to PostsApp first"): `app.json`'s `name` is now "PostsApp", the label under the icon and the App Store Connect record's name. The slug stays `posts-app`, so the EAS project is unchanged. The drawer footer now reads the name from the config instead of writing it in the code.
 
 ## Sources
 
-`assets/source/*.svg` are the masters. The PNGs are rendered from them with `rsvg-convert` (`icon-full` → `icon.png` and the favicon, `android-fg` → the adaptive foreground at 512, `android-mono` → the monochrome at 432, `splash` → `splash-icon.png`), and `card.svg` is the `.icon` bundle's layer.
+`assets/source/*.svg` are the masters. The PNGs are rendered from them with `rsvg-convert` (`icon-full` → `icon.png` and the favicon, `android-fg` → the adaptive foreground at 512, `android-mono` → the monochrome at 432, and `card.svg` is the `.icon` bundle's layer.
 
 ## Builder's calls
 

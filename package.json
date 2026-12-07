@@ -1,6 +1,6 @@
 {
   "name": "posts-app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -16,11 +16,13 @@
     "expo-glass-effect": "~58.0.6",
     "expo-image": "~58.0.19",
     "expo-linking": "~58.0.17",
+    "expo-network": "~58.0.6",
     "expo-router": "~58.0.34",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
+    "expo-updates": "~58.0.23",
     "expo-web-browser": "~58.1.0",
     "lucide-react-native": "^1.88.0",
     "react": "19.3.0",
@@ -43,8 +45,12 @@
     "dtcg-react-native": "^0.2.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
+    "eslint-config-prettier": "^10.1.9",
+    "husky": "^9.1.7",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -52,12 +58,22 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint",
+    "lint": "expo lint src test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "tokens:build": "dtcg-react-native build",
     "tokens:check": "dtcg-react-native check",
     "test": "jest",
-    "pretest": "dtcg-react-native check"
+    "pretest": "dtcg-react-native check",
+    "prepare": "husky"
   },
-  "private": true
+  "private": true,
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,tsx}": [
+      "prettier --write --ignore-unknown",
+      "eslint --fix --no-warn-ignored"
+    ],
+    "*.{json,yml,yaml}": "prettier --write --ignore-unknown"
+  }
 }

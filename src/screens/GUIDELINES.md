@@ -4,16 +4,17 @@
 
 How to build the screens in `src/screens/`. A screen is the **orchestrator** for its part of the app. It gathers what its part needs and decides what happens, then passes data and handlers down to components that mostly just render. The reasons behind these rules are in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Components follow [`src/components/GUIDELINES.md`](../components/GUIDELINES.md).
 
-The examples below use the app's real data layer (`postsQueries`, [ARCHITECTURE §4](../../docs/ARCHITECTURE.md#server-data-decided)) and its components (`Button`, `IconButton`, `Text`, and the Feed and Favorites cards `PostCard` and `PostCardSkeleton`). They also read favorites from the favorites store (`@/stores/favorites`) and show states with `EmptyState`. The Feed examples are trimmed versions of the real files in `src/screens/main/Feed/`, which also handle search, pull to refresh and a failed next page.
+The examples below use the app's real data layer (`postsQueries`, [ARCHITECTURE §4](../../docs/ARCHITECTURE.md#server-data)) and its components (`IconButton`, `Text`, the Feed and Favorites cards `PostCard` and `PostCardSkeleton`, and Post details' `PostDetailsSkeleton`). They also read favorites from the favorites store (`@/stores/favorites`) and show states with `EmptyState`. The Feed examples are trimmed versions of the real files in `src/screens/main/Feed/`, which also handle search, pull to refresh and a failed next page.
 
 ## Where screens live
 
-`src/app/` holds the navigation and nothing else. Every file there is a route ([ARCHITECTURE §2](../../docs/ARCHITECTURE.md#2-navigation-structure-decided)). Each screen lives in `src/screens/`, in a tree that mirrors `src/app/` ([§3](../../docs/ARCHITECTURE.md#3-screens-mirror-the-routes-decided)):
+`src/app/` holds the navigation and nothing else. Every file there is a route ([ARCHITECTURE §2](../../docs/ARCHITECTURE.md#2-navigation-structure)). Each screen lives in `src/screens/`, in a tree that mirrors `src/app/` ([§3](../../docs/ARCHITECTURE.md#3-screens-mirror-the-routes)):
 
 | Route | Screen |
 |---|---|
 | `src/app/(main)/index.tsx` | `src/screens/main/Feed/FeedScreen.tsx` |
 | `src/app/(main)/favorites.tsx` | `src/screens/main/Favorites/FavoritesScreen.tsx` |
+| `src/app/(main)/showcase.tsx` | `src/screens/main/Showcase/ShowcaseScreen.tsx` |
 | `src/app/post/[id].tsx` | `src/screens/post/PostDetails/PostDetailsScreen.tsx` |
 
 - Navigator levels keep their route names, and groups drop their parentheses: `(main)` → `main`.
@@ -26,7 +27,7 @@ The examples below use the app's real data layer (`postsQueries`, [ARCHITECTURE 
 export { default } from '@/screens/post/PostDetails/PostDetailsScreen';
 ```
 
-Typed routes are on (`app.json`), so after adding a route, run `npx expo start` once to regenerate `.expo/types/router.d.ts`. Until then, `npx tsc --noEmit` rejects `router.push` to the new path.
+Typed routes are on (`app.json`), so after adding a route, run `npx expo start` once to regenerate `.expo/types/router.d.ts`. Until then, `npm run typecheck` rejects `router.push` to the new path.
 
 A screen's folder holds only what that screen needs:
 
@@ -47,26 +48,27 @@ A screen owns everything its components shouldn't know about:
 
 - **Route params:** `useLocalSearchParams`, converted to the types the screen works with (`Number(id)`).
 - **Stores:** read the slices it needs with selectors, and derive what the view needs.
-- **Server data:** pass a definition from `postsQueries` to TanStack Query's hooks (`useQuery(postsQueries.detail(id))`), and never write a query key in the screen ([ARCHITECTURE §4](../../docs/ARCHITECTURE.md#server-data-decided)). It never uses `fetch`, Axios or the client directly. A failed query's `error` is an `AppError`; its `kind` (`offline`, `notFound`, …) picks the message.
+- **Server data:** pass a definition from `postsQueries` to TanStack Query's hooks (`useQuery(postsQueries.detail(id))`), and never write a query key in the screen ([ARCHITECTURE §4](../../docs/ARCHITECTURE.md#server-data)). It never uses `fetch`, Axios or the client directly. A failed query's `error` is an `AppError`; its `kind` (`offline`, `notFound`, …) picks the message.
 - **Navigation:** `router.push` and friends, from expo-router.
-- **States:** loading, error with retry, empty and offline (`docs/UX.md` §7), using the shared state components. Components never decide on their own to show a skeleton.
+- **States:** loading, error with retry, empty and offline ([UX §7](../../docs/UX.md#7-states-every-screen-handles)), using the shared state components. Components never decide on their own to show a skeleton.
 
 It passes data and handlers down; shared components get primitives (`title={post.title}`, `onPress={() => handleOpenPost(post.id)}`), local ones may take a `post`. Components don't receive the service, the store or `router`. They receive values and handlers, and a handler's body, written here, is where the store gets written or navigation happens.
 
 **Navigator layouts are parents too.** A navigator's `_layout.tsx` renders that navigator's own UI, such as the drawer menu. It may read the store slices that UI shows and pass them down with handlers, the same way a screen does: `src/app/(main)/_layout.tsx` passes the drawer menu `favoritesCount` and `onPressFavorites`. It does nothing else: screens still live in `src/screens/`.
 
-A screen that does all this in a few lines keeps it in the screen file:
+A screen that does all this in a few lines keeps it in the screen file. A simplified Post details screen:
 
 ```tsx
-// src/screens/post/PostDetails/PostDetailsScreen.tsx
 import { useQuery } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
-import { Button } from '@/components/Button';
+import { router, useLocalSearchParams } from 'expo-router';
+import { ScrollView } from 'react-native';
+import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
 import { Text } from '@/components/Text';
+import { errorCopy } from '@/screens/utils/errorCopy';
 import { postsQueries } from '@/services/posts';
 import { useFavoritesStore } from '@/stores/favorites';
+import { PostDetailsSkeleton } from './components/PostDetailsSkeleton';
 
 export default function PostDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -75,16 +77,27 @@ export default function PostDetailsScreen() {
   const isFavorite = useFavoritesStore((state) => state.ids.includes(postId));
   const toggleFavorite = useFavoritesStore((state) => state.toggle);
 
+  const handleBack = () => router.back();
   const handleRetry = () => post.refetch();
   const handleToggleFavorite = () => toggleFavorite(postId);
 
-  if (post.isPending) return <ActivityIndicator />;
+  if (post.isPending) return <PostDetailsSkeleton />;
   if (post.isError) {
+    if (post.error.kind === 'notFound') {
+      return (
+        <EmptyState
+          icon="error"
+          title="This post doesn’t exist"
+          message="It may have been removed, or the link is wrong."
+          action={{ label: 'Back', onPress: handleBack }}
+        />
+      );
+    }
     return (
-      <View>
-        <Text>{post.error.kind === 'notFound' ? 'This post no longer exists.' : "This post couldn't be loaded."}</Text>
-        <Button label="Try again" onPress={handleRetry} />
-      </View>
+      <EmptyState
+        {...errorCopy(post.error.kind, 'this post')}
+        action={{ label: 'Try again', onPress: handleRetry }}
+      />
     );
   }
   return (
@@ -103,15 +116,16 @@ export default function PostDetailsScreen() {
 ```
 
 - **Loading, errors and retries come from the query:** `isPending`, `isError`, `error` and `refetch()`. Don't keep your own loading state next to a query.
-- **No manual memoisation:** the React Compiler is on (`app.json`), so don't add `useMemo` or `useCallback` by hand.
+- **The real screen does more:** it waits 400ms before showing the skeleton, so a fast load shows nothing; it shows the comments with their own states; and the post collapses into a pinned bar on scroll. With that much logic, it moves into a view-model hook, `usePostDetailsScreen` ([below](#when-to-extract-a-view-model-hook)).
+- **No manual memoization:** the React Compiler is on (`app.json`), so don't add `useMemo` or `useCallback` by hand.
 
 ## Naming handlers
 
-Each layer names things by its own purpose ([ARCHITECTURE §4](../../docs/ARCHITECTURE.md#4-layers-decided)):
+Each layer names things by its own purpose ([ARCHITECTURE §4](../../docs/ARCHITECTURE.md#4-layers)):
 
 ```
 PostCard       onToggleFavorite                  the heart was pressed
-FeedScreen     handleToggleFavorite(id)          the user favourited a post
+FeedScreen     handleToggleFavorite(id)          the user favorited a post
 favorites      toggle(id)                        remember it on the device
 postsService   fetchPost(id)                     ask the API
 ```
@@ -126,7 +140,7 @@ Logic stays in the screen file until it gets in the way of reading the layout. M
 
 - The screen holds several pieces of state, or more than one data source.
 - The handlers outnumber the things rendered, or the JSX is hard to find.
-- You'd like to test the logic without rendering the screen.
+- The logic is worth testing without rendering the screen.
 
 The hook returns what the view needs: its state and its handlers. The screen is then layout only:
 
@@ -216,8 +230,13 @@ export default function FeedScreen() {
 - `PostCard` and `PostCardSkeleton` come from `../components/`, the route folder Feed and Favorites share, not from `@/components/` ([promotion ladder](../components/GUIDELINES.md#the-promotion-ladder)).
 - If the view-model hook itself grows, split it the same way you split components: smaller local hooks in the same `hooks/` folder.
 - A hook that another screen needs climbs the [promotion ladder](../components/GUIDELINES.md#the-promotion-ladder): to the nearest common parent's `hooks/`, and to `src/hooks/` only once any part of the app could use it.
-- Don't add a view-model hook to a screen that doesn't need one ([ARCHITECTURE §5](../../docs/ARCHITECTURE.md#5-screens-orchestrate-decided)).
+- Don't add a view-model hook to a screen that doesn't need one ([ARCHITECTURE §5](../../docs/ARCHITECTURE.md#5-screens-orchestrate)).
 
 ## Testing screens
 
-**Deferred.** What to test, how and why will be decided later. Don't add tests for now.
+Test screens and view-model hooks with only the network faked: a fake client stands in for the real one, and everything above it runs for real. What each layer's tests cover, and what isn't tested: [`docs/TESTING.md`](../../docs/TESTING.md#what-is-tested-at-each-layer).
+
+- **Don't mock the app's own modules** to test another one in isolation.
+- **Query what a user perceives:** text, role and accessibility label. A test ID only when nothing else identifies the element.
+- **Put tests next to what they test:** `useFeedScreen.test.tsx` beside `useFeedScreen.ts`.
+- **Use the shared helpers in `test/`:** `renderScreenHook` runs a hook as a route in Expo Router's test router; `renderApp` renders the real `src/app`; `resetApp` in `afterEach` starts each test from a fresh install.

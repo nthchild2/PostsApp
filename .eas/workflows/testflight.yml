@@ -1,0 +1,49 @@
+# TestFlight distribution: runs when a build finishes uploading to App Store Connect, which
+# release.yml does whenever a release needs a new iOS build. Split from release.yml because on
+# Expo's free plan the `testflight` job only accepts a build already in App Store Connect
+# (`asc_build_id`), and this event is what provides that ID.
+# Needs the project's App Store Connect connection (Expo dashboard: Project settings > General >
+# Connections) and TestFlight's test information filled in. See docs/WORKFLOW.md §6.
+name: TestFlight
+
+on:
+  app_store_connect:
+    build_upload:
+      states:
+        - complete
+
+jobs:
+  # The "What to Test" notes: this version's section of CHANGELOG.md, read from `main`, where the
+  # release is merged and tagged before its build finishes.
+  release_notes:
+    name: Read this version's release notes
+    env:
+      # Steps can't read the App Store Connect context, so the job hands the version over.
+      APP_VERSION: ${{ app_store_connect.build_upload.cf_bundle_short_version_string }}
+    outputs:
+      changelog: ${{ steps.notes.outputs.changelog }}
+    steps:
+      - uses: eas/checkout
+      - name: Extract the CHANGELOG.md section for this version
+        id: notes
+        run: |
+          git fetch --depth=1 origin main
+          # Lines after "## <version>", up to the next "## " heading, without leading blank lines.
+          NOTES=$(git show origin/main:CHANGELOG.md \
+            | awk -v heading="## $APP_VERSION" '$0 == heading { found = 1; next } /^## / { found = 0 } found' \
+            | sed '/./,$!d')
+          if [ -z "$NOTES" ]; then
+            NOTES="PostsApp $APP_VERSION. CHANGELOG.md has no notes for this version."
+          fi
+          echo "$NOTES"
+          set-output changelog "$NOTES"
+
+  distribute:
+    name: Add to External Group and send to Beta App Review
+    type: testflight
+    needs: [release_notes]
+    params:
+      asc_build_id: ${{ app_store_connect.build_upload.build.id }}
+      external_groups: ['External Group']
+      changelog: ${{ needs.release_notes.outputs.changelog }}
+      submit_beta_review: true

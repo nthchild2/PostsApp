@@ -1,5 +1,13 @@
-# Release pipeline: runs only when a release tag (v<version>) is pushed.
-# See docs/WORKFLOW.md §5 for the reasoning behind tag-only builds.
+# Release pipeline: runs only when a release tag (v<version>) is pushed. See docs/WORKFLOW.md §6.
+#
+# Each platform either gets a new build or an over-the-air update, decided by the fingerprint: a
+# hash of everything that affects the native app (native modules, config plugins, app.json's native
+# settings). The app's runtime version is that fingerprint, so an update only reaches builds whose
+# native code it can run.
+# - A build with this fingerprint already exists: only JavaScript or assets changed. Publish an
+#   update to the `production` channel; installed apps download it on their next launch.
+# - No build has this fingerprint: native code changed. Build, and on iOS upload to App Store
+#   Connect, which starts testflight.yml.
 name: Release
 
 on:
@@ -8,31 +16,95 @@ on:
       - 'v*'
 
 jobs:
-  # iOS: store build, uploaded to TestFlight and sent to Beta App Review,
-  # then shared through the public link of the external testing group.
+  # app.json reads no EAS environment variables, so one fingerprint matches both build profiles.
+  fingerprint:
+    name: Fingerprint
+    type: fingerprint
+    environment: production
+
+  # --- iOS: the TestFlight build -----------------------------------------------------------------
+
+  get_ios_build:
+    name: Find an iOS build with this fingerprint
+    type: get-build
+    needs: [fingerprint]
+    params:
+      platform: ios
+      profile: production
+      fingerprint_hash: ${{ needs.fingerprint.outputs.ios_fingerprint_hash }}
+
   build_ios:
     name: Build iOS (production)
     type: build
+    needs: [get_ios_build]
+    if: ${{ !needs.get_ios_build.outputs.build_id }}
     params:
       platform: ios
       profile: production
 
-  testflight:
-    name: Distribute to TestFlight
-    type: testflight
+  # A plain submit, not the `testflight` job: on Expo's free plan, `testflight` can't take an EAS
+  # build (`build_id`), only a build already in App Store Connect (`asc_build_id`).
+  upload_ios:
+    name: Upload to App Store Connect
+    type: submit
     needs: [build_ios]
     params:
       build_id: ${{ needs.build_ios.outputs.build_id }}
-      # Upload only for 1.0.0: Apple only allows an external group once the app has a build, and
-      # Beta App Review needs the TestFlight test information. After this build lands, the "Public"
-      # group is created and the build added by hand; then these come back (WORKFLOW §6):
-      # external_groups: ['Public']
-      # submit_beta_review: true
 
-  # Android: installable APK, shared through an EAS internal distribution link.
-  build_android:
-    name: Build Android (preview APK)
-    type: build
+  update_ios:
+    name: Publish iOS update
+    type: update
+    needs: [get_ios_build]
+    if: ${{ needs.get_ios_build.outputs.build_id }}
+    params:
+      platform: ios
+      channel: production
+      message: Release ${{ github.ref_name }}
+
+  # --- Android: the APK, attached to a GitHub Release by publish_apk ------------------------------
+
+  get_android_build:
+    name: Find an Android build with this fingerprint
+    type: get-build
+    needs: [fingerprint]
     params:
       platform: android
       profile: preview
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+
+  build_android:
+    name: Build Android (preview APK)
+    type: build
+    needs: [get_android_build]
+    if: ${{ !needs.get_android_build.outputs.build_id }}
+    params:
+      platform: android
+      profile: preview
+
+  # The README's Android link (releases/latest/download/PostsApp.apk) serves the APK attached to the
+  # newest GitHub Release. Only a new APK creates a release, so an update-only release leaves the
+  # link on the last APK, which is still the one to install.
+  publish_apk:
+    name: Attach the APK to a GitHub Release
+    needs: [build_android]
+    # Holds the GITHUB_RELEASE_TOKEN secret. app.json doesn't read environment variables, so the
+    # secret doesn't change the fingerprint.
+    environment: production
+    env:
+      BUILD_ID: ${{ needs.build_android.outputs.build_id }}
+      TAG: ${{ github.ref_name }}
+      REPO: nthchild2/PostsApp
+    steps:
+      - uses: eas/checkout
+      - name: Create the release and upload the APK
+        run: node scripts/publish-apk-release.mjs
+
+  update_android:
+    name: Publish Android update
+    type: update
+    needs: [get_android_build]
+    if: ${{ needs.get_android_build.outputs.build_id }}
+    params:
+      platform: android
+      channel: production
+      message: Release ${{ github.ref_name }}
