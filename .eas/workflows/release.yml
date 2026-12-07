@@ -16,7 +16,7 @@ on:
       - 'v*'
 
 jobs:
-  # No EAS environment variables are used, so one fingerprint matches both build profiles.
+  # app.json reads no EAS environment variables, so one fingerprint matches both build profiles.
   fingerprint:
     name: Fingerprint
     type: fingerprint
@@ -80,6 +80,24 @@ jobs:
     params:
       platform: android
       profile: preview
+
+  # The README's Android link (releases/latest/download/PostsApp.apk) serves the APK attached to the
+  # newest GitHub Release. Only a new APK creates a release, so an update-only release leaves the
+  # link on the last APK, which is still the one to install.
+  publish_apk:
+    name: Attach the APK to a GitHub Release
+    needs: [build_android]
+    # Holds the GITHUB_RELEASE_TOKEN secret. app.json doesn't read environment variables, so the
+    # secret doesn't change the fingerprint.
+    environment: production
+    env:
+      BUILD_ID: ${{ needs.build_android.outputs.build_id }}
+      TAG: ${{ github.ref_name }}
+      REPO: nthchild2/PostsApp
+    steps:
+      - uses: eas/checkout
+      - name: Create the release and upload the APK
+        run: node scripts/publish-apk-release.mjs
 
   update_android:
     name: Publish Android update

@@ -191,7 +191,8 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 2. Merge it into `main` via PR, then tag the merge commit `v<version>`.
 3. The tag starts `release.yml`. For each platform it ships either a **new build** or an **over-the-air update** (below).
 4. A new iOS build is uploaded to App Store Connect, which starts `testflight.yml`: the build joins "External Group" with that version's changelog as its "What to Test" notes, and goes to Beta App Review.
-5. Merge the release branch back into `develop` via PR.
+5. A new Android APK is attached to a GitHub Release for the tag, with the same changelog section as its notes. The README's download link always serves the newest one.
+6. Merge the release branch back into `develop` via PR.
 
 ### Build or over-the-air update: the fingerprint
 
@@ -237,7 +238,9 @@ TestFlight shows testers a "What to Test" note for each build. They come from [`
 | Platform | How testers install | Why |
 |---|---|---|
 | iOS | **TestFlight public link** | The only iOS option where anyone can install from one link. Ad hoc builds need each device registered ahead of time. |
-| Android | **EAS internal distribution link** (APK) | Anyone can install from the link; no store or account needed. Play Console testing tracks were considered and rejected for reviewers: each one needs tester sign-up, a Google Group, a hidden setting or a store review (see §7). |
+| Android | **APK on the newest GitHub Release**: [`releases/latest/download/PostsApp.apk`](https://github.com/nthchild2/PostsApp/releases/latest/download/PostsApp.apk) | Anyone can install from the link; no store or account needed. Play Console testing tracks were considered and rejected for reviewers: each one needs tester sign-up, a Google Group, a hidden setting or a store review (see §7). |
+
+**Why links that never change:** the TestFlight public link belongs to the group, not to a build, so it always offers the newest build. An EAS build's own download link points at that one build and goes stale with the next, so the README would need editing on every Android build. Instead, `release.yml` attaches each new APK to a GitHub Release for its tag, and GitHub's `releases/latest/download/<file>` URL always serves the file from the newest release. A release that ships only as an over-the-air update creates no GitHub Release, so the link stays on the last APK, which is still the one to install.
 
 ### Versioning
 
@@ -257,7 +260,7 @@ TestFlight shows testers a "What to Test" note for each build. They come from [`
   1. Computes the fingerprint.
   2. For each platform, looks for an existing build with that fingerprint (`get-build`).
   3. Found: publishes an update to the `production` channel, with "Release v<version>" as its message.
-  4. Not found: builds. On iOS, a `submit` job uploads the build to App Store Connect.
+  4. Not found: builds. On iOS, a `submit` job uploads the build to App Store Connect. On Android, `publish_apk` runs [`scripts/publish-apk-release.mjs`](../scripts/publish-apk-release.mjs): it downloads the APK from EAS and attaches it as `PostsApp.apk` to the tag's GitHub Release, creating the release (marked latest, with the version's changelog section as its notes) if needed. Rerunning it replaces the APK.
 - **[`.eas/workflows/testflight.yml`](../.eas/workflows/testflight.yml)**, started by App Store Connect when an upload completes: reads the version's notes from `CHANGELOG.md`, adds the build to the external **"External Group"** with them, and sends it to Beta App Review.
 
 **Why two workflows:** on Expo's free plan, the `testflight` job can't take an EAS build (`build_id`), only a build already in App Store Connect (`asc_build_id`). So `release.yml` uploads with a plain `submit` job, and App Store Connect's upload event starts `testflight.yml` with the new build's ID. A paid plan would let one `testflight` job do both.
@@ -269,6 +272,7 @@ TestFlight shows testers a "What to Test" note for each build. They come from [`
 - Done 2026-12-07: the GitHub repo is connected to the Expo project, so tag pushes start the workflow.
 - Done 2026-12-07: TestFlight's Test Information (beta description, feedback email, contact details), which external testing and Beta App Review require.
 - Done 2026-12-07: the App Store Connect app is connected to the Expo project (expo.dev → posts-app → Project settings → General → Connections), so uploads start `testflight.yml`.
+- **To do:** a fine-grained GitHub token for this repo only, with "Contents: read and write", saved in Expo as the secret `GITHUB_RELEASE_TOKEN` in the `production` environment (expo.dev → posts-app → Environment variables). `publish_apk` uses it to create releases and upload APKs. Until it exists, `publish_apk` fails after the Android build; the build itself is unaffected.
 - Done 2026-12-07: the external TestFlight group **"External Group"**, with build 1 of `1.0.0` in it and its public link turned on: [testflight.apple.com/join/RUn31SMz](https://testflight.apple.com/join/RUn31SMz).
 
 ### What `v1.0.0` taught us
