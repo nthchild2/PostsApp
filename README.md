@@ -109,7 +109,7 @@ The code is built to be tested when that decision is made:
 - Query definitions are plain objects, testable without rendering.
 - Screen logic moves into view-model hooks once it's complex enough to need testing.
 
-`npm test` already runs in the required check on every PR, so tests count from the first one ([WORKFLOW §5](docs/WORKFLOW.md#what-github-enforces)).
+`npm test` runs in the required check on every PR ([WORKFLOW §5](docs/WORKFLOW.md#what-github-enforces)).
 
 ## How this app is built: AI-assisted engineering
 

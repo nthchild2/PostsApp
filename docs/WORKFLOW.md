@@ -48,7 +48,7 @@ Two GitHub rulesets, **"Protect develop"** and **"Protect main"**, apply the sam
 
 **Why two rulesets:** a ruleset sets one list of allowed merge methods for every branch it targets, and `develop` and `main` need different lists.
 
-The unit tests run in the required check on every PR. The suite itself is being written to the testing strategy, layer by layer.
+The unit tests run in the required check on every PR.
 
 ---
 
@@ -145,7 +145,7 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 4. `npm run tokens:check`: fails if the generated themes are out of date with the token files.
 5. `npx jest --ci`: the unit tests.
 
-**Why the check is called "Checks":** the rulesets require a check by its name, so renaming it means updating both rulesets at once, or every PR waits for a check that never reports. A generic name means adding a step never needs a rename. It was "Lint, typecheck and tokens" until tests and formatting joined it.
+**Why the check is called "Checks":** the rulesets require a check by its name, so renaming it means updating both rulesets at once, or every PR waits for a check that never reports. A generic name means adding a step never needs a rename.
 
 ### Formatting and linting
 
