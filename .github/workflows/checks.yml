@@ -19,7 +19,8 @@ jobs:
   checks:
     # This name is the status check the rulesets require. Renaming it means
     # updating both rulesets, or every PR will wait on a check that never reports.
-    name: Lint, typecheck and tokens
+    # Kept generic so adding a step never means renaming it.
+    name: Checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -28,6 +29,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run tokens:check
+      # `jest` directly: `npm test` would run tokens:check again first (pretest).
+      - run: npx jest --ci
