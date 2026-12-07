@@ -252,6 +252,7 @@ TestFlight shows testers a "What to Test" note for each build. They come from [`
 
 - **Identifiers:** iOS bundle ID and Android package name are both `com.nthchild.postsapp`.
 - **[`app.json`](../app.json):** `runtimeVersion` uses the fingerprint policy; `updates.url` points at the project's EAS Update server.
+- **Export compliance:** `app.json` sets `ios.config.usesNonExemptEncryption: false` (the app only uses HTTPS), so App Store Connect doesn't hold each build at "Missing Compliance". Build 1 of 1.0.0 predates it, so its compliance question is answered by hand in App Store Connect.
 - **[`eas.json`](../eas.json):**
   - `production` profile: the iOS store build, with build numbers managed remotely by EAS and auto-incremented. Channel `production`.
   - `preview` profile: the Android APK for internal distribution. Channel `production`.
