@@ -194,7 +194,7 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 - Done 2026-12-07: the App Store Connect app record; its `ascAppId` is in the `production` submit profile.
 - Done 2026-12-07: the GitHub repo is connected to the Expo project, so tag pushes trigger the workflow.
 - Done 2026-12-07: TestFlight's Test Information (beta description, feedback email, contact details), which external testing and Beta App Review require.
-- Still to do: connect the App Store Connect app to the Expo project (expo.dev → posts-app → Project settings → General → Connections), so uploads start `testflight.yml`. Until then, add each build to "External Group" by hand in App Store Connect.
+- Done 2026-12-07: the App Store Connect app is connected to the Expo project (expo.dev → posts-app → Project settings → General → Connections), so uploads start `testflight.yml`.
 - Done 2026-12-07: the external TestFlight group **"External Group"**, with build 1 of `1.0.0` in it and its public link turned on: [testflight.apple.com/join/RUn31SMz](https://testflight.apple.com/join/RUn31SMz).
 
 **What `v1.0.0` taught us:**
