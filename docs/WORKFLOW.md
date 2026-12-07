@@ -148,60 +148,107 @@ GitHub fills in every new PR's description from [`.github/pull_request_template.
 
 ---
 
-## 6. Builds and distribution (In place)
+## 6. Builds, updates and distribution (In place)
 
 **Build service:** [EAS Build](https://docs.expo.dev/build/introduction/) under the `nthchild1` Expo account, project [`@nthchild1/posts-app`](https://expo.dev/accounts/nthchild1/projects/posts-app). The app stays fully managed: `ios/` and `android/` are generated at build time and never committed.
 
-**Trigger: release tags only.** Builds start when a release tag (`v<version>`, e.g. `v1.0.0`) is pushed, via [EAS Workflows](https://docs.expo.dev/eas/workflows/get-started/). Nothing builds on a plain push to a branch.
+**Trigger: release tags only.** Everything that reaches testers starts when a release tag (`v<version>`, e.g. `v1.0.1`) is pushed, via [EAS Workflows](https://docs.expo.dev/eas/workflows/get-started/). Nothing builds or ships on a plain push to a branch.
 
 **Why tags:**
-- Store builds are deliberate, reviewed releases, not side effects of a push.
-- In Gitflow, a tag marks the moment a release lands on `main`, which is exactly when a build should happen.
+- Releases are deliberate and reviewed, not side effects of a push.
+- In Gitflow, a tag marks the moment a release lands on `main`, which is exactly when testers should get it.
 
-**Release flow:**
-1. Branch `release/<version>` from `develop`; bump the version and apply final fixes.
+### Release flow
+
+1. Branch `release/<version>` from `develop`. Bump `version` in `app.json`, and in [`CHANGELOG.md`](../CHANGELOG.md) rename **Unreleased** to the version (`## 1.0.1`) with a new, empty **Unreleased** above it. Apply final fixes.
 2. Merge it into `main` via PR, then tag the merge commit `v<version>`.
-3. The tag triggers the EAS workflow: iOS and Android builds.
-4. Merge the release branch back into `develop` via PR.
+3. The tag starts `release.yml`. For each platform it ships either a **new build** or an **over-the-air update** (below).
+4. A new iOS build is uploaded to App Store Connect, which starts `testflight.yml`: the build joins "External Group" with that version's changelog as its "What to Test" notes, and goes to Beta App Review.
+5. Merge the release branch back into `develop` via PR.
 
-**Distribution: install by link, no Expo Go.**
+### Build or over-the-air update: the fingerprint
+
+Not every release needs a new build. A build is the native app: the compiled iOS and Android code, the native modules and their configuration. Most changes only touch the JavaScript bundle and assets that run inside it. Those can be sent to installed apps directly as an **over-the-air (OTA) update** with [EAS Update](https://docs.expo.dev/eas-update/introduction/): no new build, no store upload, no Apple review, and testers get it in minutes.
+
+The risk is sending JavaScript to a build that can't run it, for example code that calls a native module the installed build doesn't have. That crashes the app. **Runtime versions** prevent it: every build is stamped with one, and an update only goes to builds with the same runtime version.
+
+**Our runtime version is the fingerprint** (`"runtimeVersion": { "policy": "fingerprint" }` in `app.json`): a hash that Expo computes from everything that affects the native app, including native dependencies, config plugins and the native parts of `app.json`. It changes exactly when the native app changes, so nobody has to remember to bump it. The `version` field isn't part of it: bumping `1.0.0` to `1.0.1` alone doesn't change the fingerprint.
+
+`release.yml` uses it to choose, separately for each platform:
+
+| Fingerprint of the tagged commit | What `release.yml` does |
+|---|---|
+| A build with this fingerprint already exists | Only JavaScript or assets changed. Publishes an update to the `production` channel. |
+| No build has this fingerprint | Native code changed. Builds the app (and on iOS uploads it to App Store Connect). |
+
+**How testers get an update:** the app checks for one each time it starts. If there is one, it downloads it in the background and runs it **the next time the app starts**. So after a release, testers close and reopen the app once to download it, then once more to run it. A build always starts with the JavaScript it was built with, and replaces it with the newest compatible update once downloaded.
+
+**What testers see:** an update doesn't change the build. TestFlight and Android still show the build's version and number. The drawer shows the version from `app.json` as shipped in the update, so after an OTA release it shows the new version.
+
+**Channels:** both build profiles in `eas.json` (`production` for iOS, `preview` for the Android APK) use the `production` channel, so every installed copy of a release gets the same updates.
+
+**Rolling back a bad update:** republish the previous update group (`npx eas-cli@latest update:republish --group <id>`, IDs from `update:list`), or send installed apps back to the JavaScript inside their build (`npx eas-cli@latest update:roll-back-to-embedded --channel production`). Either way, apps pick it up the same way as an update. A fix then goes out as a normal release.
+
+**Limits:**
+- Builds made before EAS Update was added (`1.0.0`, build 1) can't receive updates. The first release after it always makes new builds.
+- An update can't change native code, permissions, the app icon or the splash screen. Changing those changes the fingerprint, so the release builds instead.
+
+### "What to Test" notes
+
+TestFlight shows testers a "What to Test" note for each build. They come from [`CHANGELOG.md`](../CHANGELOG.md):
+- Each PR that changes something testers can see adds a line under **Unreleased**, written for testers.
+- The release branch renames **Unreleased** to the version (step 1 of the release flow).
+- When a build's upload completes, `testflight.yml` first runs a small job that reads `CHANGELOG.md` from `main` and takes the section whose heading matches the build's version, which App Store Connect sends with the event. The `testflight` job passes it as the notes.
+- If there's no section for the version, the note says so instead of being empty, so a missed step shows up in TestFlight.
+
+**Why `CHANGELOG.md`:** notes generated from PR titles would need no extra step, but PR titles are written for developers ("Add createStyles with params"), not testers. Writing the changelog is a deliberate part of each release, and it doubles as the project's history of user-visible changes.
+
+**Why read it from `main`:** the App Store Connect event doesn't say which commit the build came from. When the upload completes, the release is already merged and tagged on `main`; the merge back into `develop` may not have happened yet.
+
+### Distribution: install by link, no Expo Go
 
 | Platform | How testers install | Why |
 |---|---|---|
 | iOS | **TestFlight public link** | The only iOS option where anyone can install from one link. Ad hoc builds need each device registered ahead of time. |
 | Android | **EAS internal distribution link** (APK) | Anyone can install from the link; no store or account needed. Play Console testing tracks were considered and rejected for reviewers: each one needs tester sign-up, a Google Group, a hidden setting or a store review (see §7). |
 
-**Versioning:**
-- The marketing version stays `1.0.0` while iterating. EAS auto-increments the build number.
-- Apple fully reviews only the first TestFlight build of a version. Later builds of the same version are usually approved much faster.
-- So the first build goes to TestFlight as soon as the app has a basic working screen, to get the full review out of the way early.
+### Versioning
 
-**Configuration (in place):**
+- The marketing version (`version` in `app.json`) goes up with each release. EAS auto-increments the build number for each new build.
+- Apple fully reviews only the first TestFlight build of a version. Later builds of the same version are usually approved much faster.
+- So the first build went to TestFlight as soon as the app had a basic working screen, to get the full review out of the way early.
+
+### Configuration
+
 - **Identifiers:** iOS bundle ID and Android package name are both `com.nthchild.postsapp`.
+- **[`app.json`](../app.json):** `runtimeVersion` uses the fingerprint policy; `updates.url` points at the project's EAS Update server.
 - **[`eas.json`](../eas.json):**
-  - `production` profile: an iOS store build, with build numbers managed remotely by EAS and auto-incremented.
-  - `preview` profile: an Android APK for internal distribution.
-- **[`.eas/workflows/release.yml`](../.eas/workflows/release.yml)**, triggered by `v*` tags:
-  1. Builds iOS (`production`).
-  2. A `submit` job uploads the build to App Store Connect.
-  3. In parallel, builds the Android APK (`preview`).
-- **[`.eas/workflows/testflight.yml`](../.eas/workflows/testflight.yml)**, triggered by App Store Connect when an upload completes: adds the build to the external **"External Group"**, whose public link is shared with testers, and sends it to Beta App Review.
+  - `production` profile: the iOS store build, with build numbers managed remotely by EAS and auto-incremented. Channel `production`.
+  - `preview` profile: the Android APK for internal distribution. Channel `production`.
+  - `production` submit profile: the App Store Connect app (`ascAppId`) that uploads go to.
+- **[`.eas/workflows/release.yml`](../.eas/workflows/release.yml)**, started by `v*` tags:
+  1. Computes the fingerprint.
+  2. For each platform, looks for an existing build with that fingerprint (`get-build`).
+  3. Found: publishes an update to the `production` channel, with "Release v<version>" as its message.
+  4. Not found: builds. On iOS, a `submit` job uploads the build to App Store Connect.
+- **[`.eas/workflows/testflight.yml`](../.eas/workflows/testflight.yml)**, started by App Store Connect when an upload completes: reads the version's notes from `CHANGELOG.md`, adds the build to the external **"External Group"** with them, and sends it to Beta App Review.
 
 **Why two workflows:** on Expo's free plan, the `testflight` job can't take an EAS build (`build_id`), only a build already in App Store Connect (`asc_build_id`). So `release.yml` uploads with a plain `submit` job, and App Store Connect's upload event starts `testflight.yml` with the new build's ID. A paid plan would let one `testflight` job do both.
 
-**One-time setup (needs my Apple and GitHub accounts):**
-- Done 2026-12-07: `eas credentials --platform ios`, run once interactively. It created the distribution certificate, the App Store provisioning profile and the App Store Connect API key that the workflow uses to talk to Apple without a person present.
+### One-time setup (needs my Apple, Expo and GitHub accounts)
+
+- Done 2026-12-07: `eas credentials --platform ios`, run once interactively. It created the distribution certificate, the App Store provisioning profile and the App Store Connect API key that the workflows use to talk to Apple without a person present.
 - Done 2026-12-07: the App Store Connect app record; its `ascAppId` is in the `production` submit profile.
-- Done 2026-12-07: the GitHub repo is connected to the Expo project, so tag pushes trigger the workflow.
+- Done 2026-12-07: the GitHub repo is connected to the Expo project, so tag pushes start the workflow.
 - Done 2026-12-07: TestFlight's Test Information (beta description, feedback email, contact details), which external testing and Beta App Review require.
 - Done 2026-12-07: the App Store Connect app is connected to the Expo project (expo.dev → posts-app → Project settings → General → Connections), so uploads start `testflight.yml`.
 - Done 2026-12-07: the external TestFlight group **"External Group"**, with build 1 of `1.0.0` in it and its public link turned on: [testflight.apple.com/join/RUn31SMz](https://testflight.apple.com/join/RUn31SMz).
 
-**What `v1.0.0` taught us:**
+### What `v1.0.0` taught us
+
 - Apple only offers external groups once the app has a build, so the `v1.0.0` workflow uploaded without a group.
-- On Expo's free plan, a `testflight` job can't submit an EAS build (`build_id`); it needs a paid plan or an `asc_build_id`. So the `v1.0.0` build was sent with `npx eas-cli@latest submit -p ios --id <build id> --profile production`, using the API key above.
-- From `v1.0.1` on, the two workflows above replace that manual step.
-- **Android link:** the APK from the `preview` build of `v1.0.0`, linked from the README's Install section.
+- On Expo's free plan, a `testflight` job can't submit an EAS build (`build_id`); it needs a paid plan or an `asc_build_id`. So the `v1.0.0` build was sent with `npx eas-cli@latest submit -p ios --id <build id> --profile production`, using the API key above. From `v1.0.1` on, the two workflows replace that manual step.
+- **Android link:** the APK from the `preview` build of `v1.0.0`, linked from the README's Install section. The next native release makes a new APK with a new link, which replaces it there.
 
 ---
 
