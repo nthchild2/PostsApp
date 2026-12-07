@@ -4,7 +4,7 @@
 
 How to build the screens in `src/screens/`. A screen is the **orchestrator** for its part of the app. It gathers what its part needs and decides what happens, then passes data and handlers down to components that mostly just render. The reasons behind these rules are in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Components follow [`src/components/GUIDELINES.md`](../components/GUIDELINES.md).
 
-The examples below use the app's real data layer (`postsQueries`, [ARCHITECTURE §4](../../docs/ARCHITECTURE.md#server-data-decided)) and its components (`Button`, `IconButton`, `Text`, and the Feed and Favorites cards `PostCard` and `PostCardSkeleton`). Two pieces they use aren't built yet: the favorites store and `EmptyState`. Their comments say so.
+The examples below use the app's real data layer (`postsQueries`, [ARCHITECTURE §4](../../docs/ARCHITECTURE.md#server-data-decided)) and its components (`Button`, `IconButton`, `Text`, and the Feed and Favorites cards `PostCard` and `PostCardSkeleton`). They also read favorites from the favorites store (`@/stores/favorites`). One piece they use isn't built yet: `EmptyState`. Its comment says so.
 
 ## Where screens live
 
@@ -63,7 +63,7 @@ import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 import { Text } from '@/components/Text';
 import { postsQueries } from '@/services/posts';
-import { useFavoritesStore } from '@/stores/favorites'; // not designed yet
+import { useFavoritesStore } from '@/stores/favorites';
 
 export default function PostDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -132,7 +132,7 @@ The hook returns what the view needs: its state and its handlers. The screen is 
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { countByPost, postsQueries } from '@/services/posts';
-import { useFavoritesStore } from '@/stores/favorites'; // not designed yet
+import { useFavoritesStore } from '@/stores/favorites';
 
 /** Everything FeedScreen needs: its data, its states and the handlers its components call. */
 export function useFeedScreen() {
