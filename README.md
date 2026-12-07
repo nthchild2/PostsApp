@@ -6,7 +6,7 @@ A React Native (Expo) app that lists posts from [JSONPlaceholder](https://jsonpl
 
 ## Install
 
-No Expo Go: both are standalone builds made by EAS from the `v1.0.0` release tag.
+No Expo Go: both are standalone builds made by EAS from a release tag. Once installed, the app keeps itself up to date: later releases that don't change native code arrive as over-the-air updates, so there's nothing to reinstall ([Releases and updates](#releases-and-updates)).
 
 | Platform | Link | How |
 |---|---|---|
@@ -93,6 +93,7 @@ Each significant decision was written up before it was built: the options, the t
 | Loading | Delayed skeletons; each search clears the list and shows skeletons | [Post details spec](https://github.com/nthchild2/PostsApp/blob/develop/docs/superpowers/specs/2026-12-07-post-details-design.md) |
 | App icon | The brick post card (option A of three) | [App icon spec](https://github.com/nthchild2/PostsApp/blob/develop/docs/superpowers/specs/2026-12-07-app-icon-design.md) |
 | Process | Gitflow, protected branches, builds on release tags only | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+| Releases | Each tag ships a new build or an over-the-air update, chosen by the fingerprint; TestFlight notes come from `CHANGELOG.md` | [WORKFLOW §6](docs/WORKFLOW.md#6-builds-updates-and-distribution-in-place), [Release spec](https://github.com/nthchild2/PostsApp/blob/develop/docs/superpowers/specs/2026-12-07-release-notes-and-ota-updates-design.md) |
 
 ## Tests
 
@@ -137,6 +138,22 @@ In 2026, writing every line by hand is no longer the best use of an engineer's t
 - **It's how modern teams ship.** Directing and reviewing AI-written code well is now a core tech-lead skill. This project shows that skill directly.
 - **Transparency beats pretending.** Hiding AI involvement would make the work harder to trust. Showing it makes the decisions easy to inspect.
 
+## Releases and updates
+
+Full specification: **[docs/WORKFLOW.md §6](docs/WORKFLOW.md#6-builds-updates-and-distribution-in-place)**. What changed in each release: **[CHANGELOG.md](CHANGELOG.md)**.
+
+A release starts when a `v<version>` tag is pushed to `main`. EAS Workflows then decides, separately for iOS and Android, whether the release needs a new build or can ship as an over-the-air update:
+
+- **The fingerprint decides.** Expo computes a hash of everything that affects the native app: native modules, config plugins and the native settings in `app.json`. It's also the app's runtime version, so an update only ever reaches builds whose native code can run it.
+- **Same fingerprint as an existing build: over-the-air update.** Only JavaScript or assets changed, so the release is published with [EAS Update](https://docs.expo.dev/eas-update/introduction/) to the `production` channel. Installed apps download it on their next launch and run it on the launch after. No store upload, no Apple review.
+- **New fingerprint: new build.** Native code changed, so EAS builds the app. The iOS build is uploaded to App Store Connect, and a second workflow adds it to the TestFlight group with that version's [CHANGELOG.md](CHANGELOG.md) section as the "What to Test" notes, then sends it to Beta App Review. The Android build is a new APK.
+
+Why it's built this way:
+- **Fixes reach testers in minutes,** without waiting for a build or Apple's review.
+- **An update can't crash an older build,** because the fingerprint keeps native changes away from builds that can't run them, without anyone remembering to bump a version.
+- **It runs on Expo's free plan.** The free plan's TestFlight job only accepts builds already in App Store Connect, so uploading and distributing are two workflows linked by App Store Connect's upload event.
+- **Testers read notes written for them.** Each PR that changes something visible adds a line to the changelog, and the release turns those lines into the TestFlight notes.
+
 ## Development workflow
 
 Full specification: **[docs/WORKFLOW.md](docs/WORKFLOW.md)**
@@ -145,7 +162,8 @@ Full specification: **[docs/WORKFLOW.md](docs/WORKFLOW.md)**
 - **Protected branches:** `main` and `develop` accept changes only through pull requests. Force pushes and deletion are blocked.
 - **Pull requests:** small, one change each, described with a template that records the decisions made. A required check runs lint, typecheck and the tokens check. Features are squashed into `develop`; releases and hotfixes merge with merge commits.
 - **Review:** I review every PR and merge it myself. GitHub doesn't allow approving your own PR, so I merge with an admin override that works only through a PR.
-- **Builds on release tags only:** pushing a `v<version>` tag triggers EAS builds. Nothing builds on a plain branch push.
+- **Releases on tags only:** pushing a `v<version>` tag ships a new build or an over-the-air update ([Releases and updates](#releases-and-updates)). Nothing builds or ships on a plain branch push.
+- **Changelog:** each PR that changes something testers can see adds a line to [CHANGELOG.md](CHANGELOG.md) under Unreleased.
 - **Install by link, no Expo Go:** a TestFlight public link on iOS and an EAS internal distribution link on Android ([Install](#install)). The spec also outlines how the Android side would move to Google Play for a store release.
 
 ## Required libraries I wouldn't have chosen
