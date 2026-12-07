@@ -23,6 +23,19 @@ No Expo Go: both are standalone builds made by EAS from a release tag. Once inst
 - **Light and dark mode**, following the system or chosen in the drawer.
 - **Component gallery:** a drawer screen showing every shared component and its variants.
 
+## Screenshots
+
+|  | Feed | Post details | Favorites | Drawer |
+|---|---|---|---|---|
+| **Light** | <img src="docs/images/feed-light.jpg" width="180" alt="Feed in light mode"> | <img src="docs/images/details-light.jpg" width="180" alt="Post details in light mode"> | <img src="docs/images/favorites-light.jpg" width="180" alt="Favorites in light mode"> | <img src="docs/images/drawer-light.jpg" width="180" alt="Drawer in light mode"> |
+| **Dark** | <img src="docs/images/feed-dark.jpg" width="180" alt="Feed in dark mode"> | <img src="docs/images/details-dark.jpg" width="180" alt="Post details in dark mode"> | <img src="docs/images/favorites-dark.jpg" width="180" alt="Favorites in dark mode"> | <img src="docs/images/drawer-dark.jpg" width="180" alt="Drawer in dark mode"> |
+
+| iOS icon | Android icon | iOS splash | Android splash |
+|---|---|---|---|
+| <img src="docs/images/icon-ios.png" width="90" alt="iOS app icon"> | <img src="docs/images/icon-android.png" width="90" alt="Android app icon"> | <img src="docs/images/splash-ios.jpg" width="180" alt="iOS splash screen"> | <img src="docs/images/splash-android.jpg" width="180" alt="Android splash screen"> |
+
+Screens captured on an iPhone 17 Pro simulator. The splash is the same in light and dark mode: the brand's lime with the app icon.
+
 ## Run it locally
 
 You need Node 22, and Xcode (iOS) or Android Studio (Android), because the app runs as a native build rather than in Expo Go.
