@@ -5,8 +5,8 @@ import { DrawerContent } from '@/screens/main/components/DrawerContent';
 import { useFavoritesStore } from '@/stores/favorites';
 import { DRAWER_SWIPE_EDGE, DRAWER_WIDTH, useTheme, useThemePreferences } from '@/theme';
 
-/** The app's display name. app.json's `name` is the slug-style "posts-app", so it's written here. */
-const APP_NAME = 'PostsApp';
+/** The app's display name, from app.json's `name` (the home-screen label). */
+const APP_NAME = Constants.expoConfig?.name ?? 'PostsApp';
 const APP_VERSION = Constants.expoConfig?.version;
 
 /**

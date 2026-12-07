@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "posts-app",
+    "name": "PostsApp",
     "slug": "posts-app",
     "owner": "nthchild1",
     "version": "1.0.0",
@@ -10,14 +10,13 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.nthchild.postsapp",
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/postsapp.icon"
     },
     "android": {
       "package": "com.nthchild.postsapp",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#f4f4f8",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -31,9 +30,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#f4f4f8",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 200,
+          "dark": {
+            "backgroundColor": "#08080c",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ]
     ],
