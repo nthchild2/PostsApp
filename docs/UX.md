@@ -25,8 +25,13 @@ Screens, navigation and interaction decisions, with the reasoning behind each. T
 The app's main navigation is a **draggable side drawer**, opened from a menu button in the header or by swiping from the edge.
 
 **Drawer contents:**
-- **Now:** Favorite posts.
+- **Now:**
+  - Favorite posts, with a count badge.
+  - Components: a gallery of every component in each of its states, for checking how they look in light and dark mode.
+  - At the bottom: a Dark mode switch, then the app's name and version ("PostsApp · v1.0.0").
 - **Later:** theme / brand switcher, settings, about.
+
+**Dark mode switch (Decided):** the app follows the phone's light or dark setting until the switch is first used. From then on it stays on what the user picked, even when the phone changes. There's no "follow the phone" option in the drawer: the switch always shows the mode on screen, so it's never wrong, and one control is simpler than three. The store still keeps `system` as the default ([THEMING.md](THEMING.md)), so a settings screen could offer it again later.
 
 **Options considered:**
 
@@ -79,9 +84,10 @@ The app's main navigation is a **draggable side drawer**, opened from a menu but
 - **Design tokens** for colors, typography, spacing and radii, as the assignment requires.
 - **Built for multiple themes:** the token system supports swapping brand themes. That makes a brand switcher in the drawer a small addition later. How tokens are written, built and consumed, and how light and dark mode fit in: [THEMING.md](THEMING.md).
 
+- **Light and dark mode:** both are supported, with a switch in the drawer (§2).
+
 **Open:**
 - Brand direction, palette and fonts.
-- Light and dark mode support.
 
 ---
 
