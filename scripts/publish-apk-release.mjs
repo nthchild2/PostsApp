@@ -42,7 +42,10 @@ function releaseNotes() {
   const start = lines.indexOf(`## ${version}`);
   if (start === -1) return `PostsApp ${version}. CHANGELOG.md has no notes for this version.`;
   const end = lines.findIndex((line, index) => index > start && line.startsWith('## '));
-  return lines.slice(start + 1, end === -1 ? undefined : end).join('\n').trim();
+  return lines
+    .slice(start + 1, end === -1 ? undefined : end)
+    .join('\n')
+    .trim();
 }
 
 // 1. Download the APK from EAS.
