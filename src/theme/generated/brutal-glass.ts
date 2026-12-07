@@ -96,7 +96,7 @@ export const theme = {
           "boxShadow": "6px 6px 0px 0px #000000"
         },
         "focus": {
-          "boxShadow": "0px 0px 0px 2px #c6ff2e"
+          "boxShadow": "0px 0px 0px 2px #c6ff2e, 0px 0px 16px 0px #c6ff2e73"
         }
       },
       "motion": {
@@ -209,7 +209,7 @@ export const theme = {
           "boxShadow": "6px 6px 0px 0px #000000"
         },
         "focus": {
-          "boxShadow": "0px 0px 0px 2px #c6ff2e"
+          "boxShadow": "0px 0px 0px 2px #c6ff2e, 0px 0px 16px 0px #c6ff2e73"
         }
       },
       "motion": {

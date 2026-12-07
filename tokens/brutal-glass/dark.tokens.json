@@ -130,26 +130,47 @@
     },
     "focus": {
       "$type": "shadow",
-      "$value": {
-        "color": "{palette.signal.500}",
-        "offsetX": {
-          "value": 0,
-          "unit": "px"
+      "$value": [
+        {
+          "color": "{palette.signal.500}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 2,
+            "unit": "px"
+          }
         },
-        "offsetY": {
-          "value": 0,
-          "unit": "px"
-        },
-        "blur": {
-          "value": 0,
-          "unit": "px"
-        },
-        "spread": {
-          "value": 2,
-          "unit": "px"
+        {
+          "color": "#c6ff2e73",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 16,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
         }
-      },
-      "$description": "Brutal-Glass shadow-glow-focus, ring only: a 2px signal-lime ring around the focused field. Same in both modes. Its soft 16px glow is left out until dtcg-react-native supports layered shadows."
+      ],
+      "$description": "Brutal-Glass shadow-glow-focus: a 2px signal-lime ring plus a soft 16px lime glow at 45%, around the focused field. Same in both modes."
     }
   }
 }
