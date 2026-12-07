@@ -67,16 +67,20 @@ describe('queryClient', () => {
     const observer = new QueryObserver(queryClient, { queryKey: ['reconnect'], queryFn });
     const unsubscribe = observer.subscribe(() => {});
 
-    await jest.runAllTimersAsync();
-    expect(observer.getCurrentResult().error?.kind).toBe('offline');
+    // Unmounted even when an assertion fails, so the next tests start with an unmounted client.
+    try {
+      await jest.runAllTimersAsync();
+      expect(observer.getCurrentResult().error?.kind).toBe('offline');
 
-    onlineManager.setOnline(true);
-    await jest.runAllTimersAsync();
+      onlineManager.setOnline(true);
+      await jest.runAllTimersAsync();
 
-    expect(queryFn).toHaveBeenCalledTimes(2);
-    expect(observer.getCurrentResult().data).toBe('posts');
-    unsubscribe();
-    queryClient.unmount();
+      expect(queryFn).toHaveBeenCalledTimes(2);
+      expect(observer.getCurrentResult().data).toBe('posts');
+    } finally {
+      unsubscribe();
+      queryClient.unmount();
+    }
   });
 
   it('counts an unknown connection as online', () => {

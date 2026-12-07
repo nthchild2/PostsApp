@@ -19,17 +19,30 @@ export function createFakeClient(
   const calls: FakeClient['calls'] = [];
   const failures: AppError[] = [];
 
+  /** Rejects a parameter the fake doesn't implement, so a test can't pass on unfiltered data. */
+  function allowOnly(path: string, params: QueryParams, allowed: readonly string[]) {
+    const unknown = Object.keys(params).filter((name) => !allowed.includes(name));
+    if (unknown.length > 0) {
+      throw new AppError('unknown', `The fake client doesn't support ${unknown.join(', ')} on ${path}.`);
+    }
+  }
+
   function answer(path: string, params: QueryParams = {}): unknown {
-    if (path === '/comments') return data.comments;
+    if (path === '/comments') {
+      allowOnly(path, params, []);
+      return data.comments;
+    }
 
     const postMatch = /^\/posts\/(\d+)$/.exec(path);
     if (postMatch) {
+      allowOnly(path, params, []);
       const post = data.posts.find(({ id }) => id === Number(postMatch[1]));
       if (!post) throw new AppError('notFound', 'Not found.', { status: 404 });
       return post;
     }
 
     if (path === '/posts') {
+      allowOnly(path, params, ['id', 'q', '_page', '_limit']);
       let result = data.posts;
       if (params.id !== undefined) {
         const ids = new Set((Array.isArray(params.id) ? params.id : [params.id]).map(Number));
@@ -41,9 +54,10 @@ export function createFakeClient(
           Object.values(post).some((value) => String(value).toLowerCase().includes(query)),
         );
       }
-      if (params._page !== undefined && params._limit !== undefined) {
-        const limit = Number(params._limit);
-        const start = (Number(params._page) - 1) * limit;
+      if (params._page !== undefined || params._limit !== undefined) {
+        // Like JSONPlaceholder: a page without a limit has 10 posts; a limit without a page starts at page 1.
+        const limit = Number(params._limit ?? 10);
+        const start = (Number(params._page ?? 1) - 1) * limit;
         result = result.slice(start, start + limit);
       }
       return result;
@@ -62,7 +76,8 @@ export function createFakeClient(
       failures.length = 0;
     },
     get: <T>(path: string, params?: QueryParams): Promise<T> => {
-      calls.push(params === undefined ? { path } : { path, params });
+      // A copy, so a caller changing its params object afterwards doesn't change the record.
+      calls.push(params === undefined ? { path } : { path, params: structuredClone(params) });
       const failure = failures.shift();
       if (failure) return Promise.reject(failure);
       try {

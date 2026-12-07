@@ -43,8 +43,10 @@ describe('postsQueries.list', () => {
     const { getNextPageParam } = postsQueries.list();
     const fullPage = posts.slice(0, 10);
 
-    expect(getNextPageParam(fullPage, [fullPage], 3, [3])).toBe(4);
-    expect(getNextPageParam([], [fullPage, []], 4, [3, 4])).toBeUndefined();
+    // Three full pages loaded: ask for a fourth.
+    expect(getNextPageParam(fullPage, [fullPage, fullPage, fullPage], 3, [1, 2, 3])).toBe(4);
+    // The fourth came back empty: stop.
+    expect(getNextPageParam([], [fullPage, fullPage, fullPage, []], 4, [1, 2, 3, 4])).toBeUndefined();
   });
 
   it('caches each search as its own list', async () => {
@@ -72,7 +74,7 @@ describe('postsQueries.detail', () => {
 });
 
 describe('postsQueries.byIds', () => {
-  it('gives the same IDs in any order, with repeats, one cache entry', () => {
+  it('shares one cache entry for the same IDs in any order or repeated', () => {
     expect(postsQueries.byIds([3, 1]).queryKey).toEqual(postsQueries.byIds([1, 3, 3]).queryKey);
     expect(postsQueries.byIds([3, 1]).queryKey).toEqual(['posts', 'byIds', [1, 3]]);
   });

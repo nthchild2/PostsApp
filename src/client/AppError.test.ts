@@ -8,10 +8,11 @@ function noAnswer(code: string) {
   return new AxiosError('Request failed', code, config, {});
 }
 
-/** An Axios error for a server answer with this status. */
+/** An Axios error for a server answer with this status, with the code Axios gives it. */
 function answered(status: number) {
   const response = { status, statusText: '', data: null, headers: {}, config } as AxiosResponse;
-  return new AxiosError(`Request failed with status ${status}`, AxiosError.ERR_BAD_RESPONSE, config, {}, response);
+  const code = status < 500 ? AxiosError.ERR_BAD_REQUEST : AxiosError.ERR_BAD_RESPONSE;
+  return new AxiosError(`Request failed with status ${status}`, code, config, {}, response);
 }
 
 function expectAppError(input: unknown, kind: AppError['kind'], status?: number) {

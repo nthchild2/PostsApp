@@ -46,14 +46,15 @@ describe('favorites store', () => {
     expect(ids()).toEqual([7, 1]);
   });
 
-  it("starts empty when the saved favorites can't be read", async () => {
-    // Zustand reports the unreadable value; that report isn't what this test is about.
-    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+  it("starts empty and saves new favorites when the saved ones can't be read", async () => {
     await AsyncStorage.setItem(STORAGE_KEY, 'not json');
 
-    await expect(useFavoritesStore.persist.rehydrate()).resolves.not.toThrow();
-
+    await useFavoritesStore.persist.rehydrate();
     expect(ids()).toEqual([]);
-    consoleError.mockRestore();
+
+    toggle(3);
+    expect(ids()).toEqual([3]);
+    const saved = await AsyncStorage.getItem(STORAGE_KEY);
+    expect(JSON.parse(saved ?? 'null')).toEqual({ state: { ids: [3] }, version: 1 });
   });
 });
