@@ -3,7 +3,7 @@ import type { IconName } from '@/components/Icon';
 
 /**
  * What EmptyState says when a list fails to load, by what went wrong. Offline gets its own icon and
- * wording; the app only learns it's offline when a request fails (UX §7).
+ * wording; it's a kind of error, and reconnecting refetches by itself (UX §7).
  */
 export function errorCopy(kind: AppErrorKind, what: string): { icon: IconName; title: string; message: string } {
   if (kind === 'offline') {

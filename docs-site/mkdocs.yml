@@ -14,16 +14,19 @@ exclude_docs: |
   docs/superpowers/
 
 nav:
-  - Home: README.md
-  - Changelog: CHANGELOG.md
-  - Decisions:
+  - Overview: README.md
+  - Design:
       - Architecture: docs/ARCHITECTURE.md
       - User Experience: docs/UX.md
       - Theming: docs/THEMING.md
-      - Development Workflow: docs/WORKFLOW.md
+      - Testing: docs/TESTING.md
   - Guidelines:
       - Components: src/components/GUIDELINES.md
       - Screens: src/screens/GUIDELINES.md
+  - Process:
+      - Development Workflow: docs/WORKFLOW.md
+  - Follow-ups: docs/FOLLOW-UPS.md
+  - Changelog: CHANGELOG.md
 
 hooks:
   - hooks.py
