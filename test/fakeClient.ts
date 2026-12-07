@@ -36,7 +36,8 @@ export function createFakeClient(
       return data.comments;
     }
 
-    const postMatch = /^\/posts\/(\d+)$/.exec(path);
+    // Like JSONPlaceholder: any ID that isn't a post's, `abc` or `NaN` included, is a 404.
+    const postMatch = /^\/posts\/([^/]+)$/.exec(path);
     if (postMatch) {
       allowOnly(path, params, []);
       const post = data.posts.find(({ id }) => id === Number(postMatch[1]));
