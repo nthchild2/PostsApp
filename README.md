@@ -120,7 +120,7 @@ Each decision is recorded with the options considered and their trade-offs, in t
 
 ## Tests
 
-The test design is in **[docs/TESTING.md](docs/TESTING.md)**: only the network is faked, and each layer is tested once, at the cheapest level that proves it. Jest runs in the required **Checks** job on every pull request and in the pre-push hook ([The required check](docs/WORKFLOW.md#the-required-check)). Writing the suite is a [follow-up](docs/FOLLOW-UPS.md#testing).
+The test design is in **[docs/TESTING.md](docs/TESTING.md)**: only the network is faked, and each layer is tested once, at the cheapest level that proves it. Jest runs in the required **Checks** job on every pull request and in the pre-push hook ([The required check](docs/WORKFLOW.md#the-required-check)). The suite covers the logic layers: the client's error mapping, the posts service, the query definitions, the cache's retry and reconnect rules, and the favorites store. Hooks, screens and component specs are a [follow-up](docs/FOLLOW-UPS.md#testing).
 
 ## How this app is built: AI-assisted engineering
 
