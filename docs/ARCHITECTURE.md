@@ -84,17 +84,17 @@ src/app/
 **Code is layered client → service → screen → components.** Each layer knows only the one below it.
 
 - **Client:** makes HTTP requests. It hides the library (axios, `fetch`, GraphQL), interceptors and headers, and turns every failure into one app error type.
-- **Service:** speaks to one API (`fetchPosts`, `fetchFavorites`, `favoritePost`). It **receives the client** rather than importing it, so a test can hand it a fake.
+- **Service:** speaks to one API (`fetchPosts`, `fetchPost`, `fetchAllComments`). It **receives the client** rather than importing it, so a test can hand it a fake.
 - **Screen:** reads server data through the service's query definitions and passes data and handlers down.
 - **Components:** call the handlers they are given.
 
 Each layer names things by its own purpose, not by what happens underneath:
 
 ```
-HeartButton    onPress                           a press happened
-FeedScreen     handleFavoritePost(id)            the user favourited a post
-postsService   favoritePost(id)                  tell the API
-client         post('/favorites', { id })        an HTTP request
+Button             onPress                      a press happened
+PostDetailsScreen  handleRetry()                the user asked to try again
+postsService       fetchPost(id)                ask the API for the post
+client             get('/posts/1')              an HTTP request
 ```
 
 Props are `onX`, screen handlers are `handleX`, and services are verb-noun in camelCase.

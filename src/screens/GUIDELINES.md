@@ -4,7 +4,7 @@
 
 How to build the screens in `src/screens/`. A screen is the **orchestrator** for its part of the app. It gathers what its part needs and decides what happens, then passes data and handlers down to components that mostly just render. The reasons behind these rules are in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Components follow [`src/components/GUIDELINES.md`](../components/GUIDELINES.md).
 
-The examples below were typechecked and their tests run against this project before being written here. They use a posts service and shared components (`Button`, `PostCard`, `EmptyState`, `PostCardSkeleton`) the app will have.
+The examples below use the app's real data layer (`postsQueries`, [ARCHITECTURE §4](../../docs/ARCHITECTURE.md#server-data-decided)) and its components (`Button`, `IconButton`, `Text`, and the Feed and Favorites cards `PostCard` and `PostCardSkeleton`). Two pieces they use aren't built yet: the favorites store and `EmptyState`. Their comments say so.
 
 ## Where screens live
 
@@ -46,7 +46,7 @@ A screen owns everything its components shouldn't know about:
 
 - **Route params:** `useLocalSearchParams`, converted to the types the screen works with (`Number(id)`).
 - **Stores:** read the slices it needs with selectors, and derive what the view needs.
-- **Services:** load data and send actions through a service ([ARCHITECTURE §4](../../docs/ARCHITECTURE.md#4-layers-decided)). It never uses `fetch`, axios or the HTTP client directly.
+- **Server data:** pass a definition from `postsQueries` to TanStack Query's hooks (`useQuery(postsQueries.detail(id))`), and never write a query key in the screen ([ARCHITECTURE §4](../../docs/ARCHITECTURE.md#server-data-decided)). It never uses `fetch`, Axios or the client directly. A failed query's `error` is an `AppError`; its `kind` (`offline`, `notFound`, …) picks the message.
 - **Navigation:** `router.push` and friends, from expo-router.
 - **States:** loading, error with retry, empty and offline (`docs/UX.md` §7), using the shared state components. Components never decide on their own to show a skeleton.
 
@@ -55,52 +55,51 @@ It passes data and handlers down; shared components get primitives (`title={post
 A screen that does all this in a few lines keeps it in the screen file:
 
 ```tsx
+// src/screens/post/PostDetails/PostDetailsScreen.tsx
+import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { Button } from '@/components/Button';
-import { EmptyState } from '@/components/EmptyState';
-import { PostCard } from '@/components/PostCard';
-import { PostCardSkeleton } from '@/components/PostCardSkeleton';
-import { type Post, usePostsService } from '@/services/posts';
+import { IconButton } from '@/components/IconButton';
+import { Text } from '@/components/Text';
+import { postsQueries } from '@/services/posts';
+import { useFavoritesStore } from '@/stores/favorites'; // not designed yet
 
 export default function PostDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const postId = Number(id);
-  const postsService = usePostsService();
-  const [post, setPost] = useState<Post | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const post = useQuery(postsQueries.detail(postId));
+  const isFavorite = useFavoritesStore((state) => state.ids.includes(postId));
+  const toggleFavorite = useFavoritesStore((state) => state.toggle);
 
-  useEffect(() => {
-    let current = true;
-    postsService.fetchPost(postId).then(
-      (loaded) => current && setPost(loaded),
-      () => current && setFailed(true),
+  const handleRetry = () => post.refetch();
+  const handleToggleFavorite = () => toggleFavorite(postId);
+
+  if (post.isPending) return <ActivityIndicator />;
+  if (post.isError) {
+    return (
+      <View>
+        <Text>{post.error.kind === 'notFound' ? 'This post no longer exists.' : "This post couldn't be loaded."}</Text>
+        <Button label="Try again" onPress={handleRetry} />
+      </View>
     );
-    return () => {
-      current = false;
-    };
-  }, [postsService, postId, attempt]);
-
-  const handleRetry = () => {
-    setFailed(false);
-    setAttempt((n) => n + 1);
-  };
-  const handleFavoritePost = () => postsService.favoritePost(postId);
-
-  if (failed) {
-    return <EmptyState title="This post couldn't be loaded" actionLabel="Try again" onAction={handleRetry} />;
   }
-  if (!post) return <PostCardSkeleton />;
   return (
-    <PostCard title={post.title} body={post.body}>
-      <Button label="Favourite" onPress={handleFavoritePost} />
-    </PostCard>
+    <ScrollView>
+      <IconButton
+        icon="favorite"
+        label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+        filled={isFavorite}
+        onPress={handleToggleFavorite}
+      />
+      <Text variant="headline">{post.data.title}</Text>
+      <Text>{post.data.body}</Text>
+    </ScrollView>
   );
 }
 ```
 
-- **Getting the service:** the screen gets its service from a context hook (`usePostsService()`), so tests can provide a fake. **Provisional:** the services layer hasn't been designed yet ([ARCHITECTURE §4, Open](../../docs/ARCHITECTURE.md#4-layers-decided)). Follow this shape until it is.
+- **Loading, errors and retries come from the query:** `isPending`, `isError`, `error` and `refetch()`. Don't keep your own loading state next to a query.
 - **No manual memoisation:** the React Compiler is on (`app.json`), so don't add `useMemo` or `useCallback` by hand.
 
 ## Naming handlers
@@ -108,14 +107,15 @@ export default function PostDetailsScreen() {
 Each layer names things by its own purpose ([ARCHITECTURE §4](../../docs/ARCHITECTURE.md#4-layers-decided)):
 
 ```
-HeartButton    onPress                           a press happened
-FeedScreen     handleFavoritePost(id)            the user favourited a post
-postsService   favoritePost(id)                  tell the API
+PostCard       onToggleFavorite                  the heart was pressed
+FeedScreen     handleToggleFavorite(id)          the user favourited a post
+favorites      toggle(id)                        remember it on the device
+postsService   fetchPost(id)                     ask the API
 ```
 
 - Props that components expose are `onX`.
 - Functions a screen or view-model defines are `handleX`, named after what the user did (`handleOpenPost`, `handleRetry`), not after what they call.
-- Service methods are verb-noun in camelCase (`fetchPosts`, `favoritePost`).
+- Service methods are verb-noun in camelCase (`fetchPosts`, `fetchAllComments`).
 
 ## When to extract a view-model hook
 
@@ -129,76 +129,81 @@ The hook returns what the view needs: its state and its handlers. The screen is 
 
 ```ts
 // src/screens/main/Feed/hooks/useFeedScreen.ts
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { type Post, usePostsService } from '@/services/posts';
+import { countByPost, postsQueries } from '@/services/posts';
+import { useFavoritesStore } from '@/stores/favorites'; // not designed yet
 
-type FeedState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; posts: Post[] };
-
-/** Everything FeedScreen needs: its state and the handlers its components call. */
+/** Everything FeedScreen needs: its data, its states and the handlers its components call. */
 export function useFeedScreen() {
-  const postsService = usePostsService();
-  const [state, setState] = useState<FeedState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const posts = useInfiniteQuery(postsQueries.list());
+  const counts = useQuery({ ...postsQueries.allComments(), select: countByPost });
+  const favoriteIds = useFavoritesStore((state) => state.ids);
+  const toggleFavorite = useFavoritesStore((state) => state.toggle);
 
-  useEffect(() => {
-    let current = true;
-    postsService.fetchPosts().then(
-      (posts) => current && setState({ status: 'ready', posts }),
-      () => current && setState({ status: 'error', message: "Posts couldn't be loaded." }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [postsService, attempt]);
-
-  const handleRetry = () => {
-    setState({ status: 'loading' });
-    setAttempt((n) => n + 1);
-  };
+  const handleRetry = () => posts.refetch();
+  const handleLoadMore = () => posts.hasNextPage && !posts.isFetchingNextPage && posts.fetchNextPage();
   const handleOpenPost = (id: number) => router.push({ pathname: '/post/[id]', params: { id } });
-  const handleFavoritePost = (id: number) => postsService.favoritePost(id);
+  const handleToggleFavorite = (id: number) => toggleFavorite(id);
 
-  return { state, handleRetry, handleOpenPost, handleFavoritePost };
+  return {
+    posts: posts.data?.pages.flat() ?? [],
+    isPending: posts.isPending,
+    error: posts.error,
+    commentCounts: counts.data,
+    favoriteIds,
+    handleRetry,
+    handleLoadMore,
+    handleOpenPost,
+    handleToggleFavorite,
+  };
 }
 ```
 
 ```tsx
 // src/screens/main/Feed/FeedScreen.tsx
-import { FlatList } from 'react-native';
-import { Button } from '@/components/Button';
-import { EmptyState } from '@/components/EmptyState';
-import { PostCard } from '@/components/PostCard';
-import { PostCardSkeleton } from '@/components/PostCardSkeleton';
+import { FlatList, View } from 'react-native';
+import { EmptyState } from '../components/EmptyState'; // not built yet
+import { PostCard } from '../components/PostCard';
+import { PostCardSkeleton } from '../components/PostCardSkeleton';
 import { useFeedScreen } from './hooks/useFeedScreen';
 
 export default function FeedScreen() {
-  const { state, handleRetry, handleOpenPost, handleFavoritePost } = useFeedScreen();
+  const feed = useFeedScreen();
 
-  if (state.status === 'loading') return <PostCardSkeleton />;
-  if (state.status === 'error') {
-    return <EmptyState title="Something went wrong" body={state.message} actionLabel="Try again" onAction={handleRetry} />;
+  if (feed.isPending) {
+    return (
+      <View>
+        <PostCardSkeleton />
+        <PostCardSkeleton />
+        <PostCardSkeleton />
+      </View>
+    );
   }
-  if (state.posts.length === 0) return <EmptyState title="No posts yet" />;
+  if (feed.error) {
+    return <EmptyState title="Something went wrong" body={feed.error.message} actionLabel="Try again" onAction={feed.handleRetry} />;
+  }
 
   return (
     <FlatList
-      data={state.posts}
+      data={feed.posts}
       keyExtractor={(post) => String(post.id)}
+      onEndReached={feed.handleLoadMore}
       renderItem={({ item: post }) => (
-        <PostCard title={post.title} body={post.body}>
-          <Button label="Read" onPress={() => handleOpenPost(post.id)} />
-          <Button label="Favourite" onPress={() => handleFavoritePost(post.id)} />
-        </PostCard>
+        <PostCard
+          post={post}
+          commentCount={feed.commentCounts?.[post.id] ?? (feed.commentCounts ? 0 : undefined)}
+          isFavorite={feed.favoriteIds.includes(post.id)}
+          onPress={() => feed.handleOpenPost(post.id)}
+          onToggleFavorite={() => feed.handleToggleFavorite(post.id)}
+        />
       )}
     />
   );
 }
 ```
 
+- `PostCard` and `PostCardSkeleton` come from `../components/`, the route folder Feed and Favorites share, not from `@/components/` ([promotion ladder](../components/GUIDELINES.md#the-promotion-ladder)).
 - If the view-model hook itself grows, split it the same way you split components: smaller local hooks in the same `hooks/` folder.
 - A hook that another screen needs climbs the [promotion ladder](../components/GUIDELINES.md#the-promotion-ladder): to the nearest common parent's `hooks/`, and to `src/hooks/` only once any part of the app could use it.
 - Don't add a view-model hook to a screen that doesn't need one ([ARCHITECTURE §5](../../docs/ARCHITECTURE.md#5-screens-orchestrate-decided)).
