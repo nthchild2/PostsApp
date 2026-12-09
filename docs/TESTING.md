@@ -2,7 +2,7 @@
 
 > Also on the [docs site](https://nthchild2.github.io/PostsApp/docs/TESTING/). <!-- repo-only -->
 
-What is tested at each layer and why, what isn't, how component tests are written, and how the tests run. Every layer but the components is covered: the client's error mapping, the posts service, the query definitions, the cache's retry and reconnect rules, the favorites store, the view-model hooks and the main path through each screen. The component specs are listed in [FOLLOW-UPS.md](FOLLOW-UPS.md#testing).
+What is tested at each layer and why, what isn't, how component tests are written, and how the tests run. Every layer is covered: the client's error mapping, the posts service, the query definitions, the cache's retry and reconnect rules, the favorites store, the view-model hooks, the main path through each screen and each component's contract. What testing could add next is in [FOLLOW-UPS.md](FOLLOW-UPS.md#testing).
 
 The architecture is built for it: services receive their client, query definitions are plain objects, and screen logic lives in view-model hooks ([ARCHITECTURE.md](ARCHITECTURE.md)).
 

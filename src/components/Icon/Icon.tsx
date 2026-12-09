@@ -34,6 +34,14 @@ export function Icon({ name, size = 'md', color = 'fg', filled = false, ...rest 
     rest['aria-hidden'] === undefined &&
     rest.accessibilityElementsHidden === undefined &&
     rest.importantForAccessibility === undefined;
+  // Lucide adds aria-hidden itself unless it gets an aria-* prop, and aria-hidden outranks the
+  // platform spellings. So a caller who sets only those gets a matching aria-hidden, or Lucide's would win.
+  const matchingAriaHidden =
+    !defaultHidden && rest['aria-hidden'] === undefined
+      ? {
+          'aria-hidden': rest.accessibilityElementsHidden ?? rest.importantForAccessibility === 'no-hide-descendants',
+        }
+      : {};
   return (
     <Glyph
       size={theme.space[size === 'sm' ? '4' : '6']}
@@ -44,6 +52,7 @@ export function Icon({ name, size = 'md', color = 'fg', filled = false, ...rest 
       {...(defaultHidden
         ? { 'aria-hidden': true, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' }
         : {})}
+      {...matchingAriaHidden}
       {...rest}
     />
   );
