@@ -8,7 +8,7 @@
 
 **Tech Stack:** Expo SDK 58, Expo Router, `dtcg-react-native` 0.1, `@expo-google-fonts/inter`, `@expo-google-fonts/jetbrains-mono`, Jest (jest-expo).
 
-**Spec:** `docs/THEMING.md` §3, §5–§8. Source: `/Users/nthchild1/Claude/Common/design-systems/brutal-glass/system/tokens.json` (read only).
+**Spec:** `docs/THEMING.md` §3, §5–§8. Source: `/Users/nthchild1/Claude/Projects/design-systems/brutal-glass/system/tokens.json` (read only).
 
 ## Global Constraints
 
