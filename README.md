@@ -172,3 +172,7 @@ Full specification: **[docs/WORKFLOW.md](docs/WORKFLOW.md)**
 ## Follow-ups
 
 Improvements I'd make next, and known limits worth fixing: [docs/FOLLOW-UPS.md](docs/FOLLOW-UPS.md).
+
+## License
+
+[MIT](LICENSE)
