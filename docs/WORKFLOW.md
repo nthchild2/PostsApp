@@ -260,6 +260,8 @@ TestFlight shows testers a "What to Test" note for each build. They come from [`
 
 ### Distribution: install by link, no Expo Go
 
+> **iOS is paused since December 2026:** the app was removed from App Store Connect, so the TestFlight link no longer works and there's no app for a release to upload to. The iOS parts of this section describe the pipeline as it ran for 1.0.0 and 1.1.0. Android is unaffected.
+
 | Platform | How testers install | Why |
 |---|---|---|
 | iOS | **TestFlight public link** | The only iOS option where anyone can install from one link. Ad hoc builds need each device registered ahead of time. |
@@ -300,5 +302,5 @@ The release pipeline relies on this one-time setup in the Apple, Expo and GitHub
 - **The GitHub repo connected to the Expo project**, so tag pushes start `release.yml`.
 - **The App Store Connect app connected to the Expo project** (expo.dev → posts-app → Project settings → General → Connections), so completed uploads start `testflight.yml`.
 - **TestFlight's Test Information** (beta description, feedback email, contact details), which external testing and Beta App Review require.
-- **The external TestFlight group "External Group"**, with its public link turned on: [testflight.apple.com/join/RUn31SMz](https://testflight.apple.com/join/RUn31SMz). Apple offers external groups only after an app has a build, so the group is created after the first upload.
+- **The external TestFlight group "External Group"**, with its public link turned on. Apple offers external groups only after an app has a build, so the group is created after the first upload.
 - **The `GITHUB_RELEASE_TOKEN` secret:** a fine-grained GitHub token for this repo only, with "Contents: read and write", stored in the Expo project's `production` environment (expo.dev → posts-app → Environment variables). `publish_apk` uses it to create releases and upload APKs. Without it, `publish_apk` fails after the Android build; the build itself is unaffected.

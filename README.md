@@ -6,14 +6,15 @@ A React Native (Expo) app that lists posts from [JSONPlaceholder](https://jsonpl
 
 ## Install
 
-Both links install standalone builds made by EAS from a release tag; Expo Go isn't needed.
+The Android link installs a standalone build made by EAS from a release tag; Expo Go isn't needed.
 
 | Platform | Link | How |
 |---|---|---|
-| iOS | [TestFlight public link](https://testflight.apple.com/join/RUn31SMz) | Open it on an iPhone, install TestFlight if asked, then install PostsApp. |
 | Android | [Download the APK](https://github.com/nthchild2/PostsApp/releases/latest/download/PostsApp.apk) | Open it on an Android phone and allow installing from your browser when asked. |
 
-Both links always serve the newest build: every TestFlight build joins the same public group, and every new APK is attached to the newest [GitHub Release](https://github.com/nthchild2/PostsApp/releases), which the Android link downloads from.
+The link always serves the newest build: every new APK is attached to the newest [GitHub Release](https://github.com/nthchild2/PostsApp/releases), which the link downloads from.
+
+**iPhone:** the app is no longer on TestFlight, so there's no install link. [Run it locally](#run-it-locally) instead.
 
 The 1.0.0 build can't receive over-the-air updates; builds from later releases can, so a release that changes only JavaScript or assets reaches installed apps with no reinstall ([Releases and updates](#releases-and-updates)).
 
