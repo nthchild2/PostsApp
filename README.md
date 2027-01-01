@@ -117,7 +117,7 @@ Each decision is recorded with the options considered and their trade-offs, in t
 | Loading | Skeletons, no full-screen spinners: Post details shows them after 400ms, the Feed at once, on first load and on each search | [UX §7](docs/UX.md#7-states-every-screen-handles) |
 | Testing | A test design that fakes only the network and tests each layer once, at the cheapest level that proves it | [Testing](docs/TESTING.md) |
 | Process | Gitflow, protected branches, builds on release tags only | [Workflow](docs/WORKFLOW.md) |
-| Releases | Each tag ships a new build or an over-the-air update, chosen by the fingerprint; TestFlight notes come from `CHANGELOG.md` | [Release flow](docs/WORKFLOW.md#release-flow) |
+| Releases | Each tag ships a new build or an over-the-air update, chosen by the fingerprint; release notes come from `CHANGELOG.md` | [Release flow](docs/WORKFLOW.md#release-flow) |
 
 ## Tests
 
@@ -155,7 +155,7 @@ The code in this repository is written by an AI coding agent ([Claude Code](http
 Pushing a `v<version>` tag to `main` starts the release. For each platform, EAS compares the app's fingerprint, a hash of everything that affects the native app, with existing builds:
 
 - **Same fingerprint:** only JavaScript or assets changed, so the release ships as an over-the-air update. Installed apps download it on their next launch and run it on the one after.
-- **New fingerprint:** native code changed, so EAS makes a new build. A new iOS build reaches TestFlight with that version's [CHANGELOG.md](CHANGELOG.md) section as its "What to Test" notes; a new APK is attached to a GitHub Release, which the Android install link serves.
+- **New fingerprint:** native code changed, so EAS makes a new build. A new APK is attached to a GitHub Release, which the Android install link serves. iOS builds went to TestFlight the same way until [iOS distribution was paused](docs/WORKFLOW.md#6-builds-updates-and-distribution).
 
 I chose this so fixes reach testers in minutes, without a build or Apple's review, and so an update never reaches a build whose native code can't run it. Full specification: [Build or over-the-air update](docs/WORKFLOW.md#build-or-over-the-air-update-the-fingerprint).
 

@@ -177,6 +177,8 @@ The [Checks workflow](../.github/workflows/checks.yml) runs on every PR into `de
 
 ## 6. Builds, updates and distribution
 
+> **iOS is paused since December 2026:** the app was removed from App Store Connect, so the TestFlight link no longer works and there's no app for a release to upload to. The iOS parts of this section describe the pipeline as it ran for 1.0.0 and 1.1.0. Android is unaffected.
+
 **Build service:** [EAS Build](https://docs.expo.dev/build/introduction/) under the `nthchild1` Expo account, project [`@nthchild1/posts-app`](https://expo.dev/accounts/nthchild1/projects/posts-app). The app stays fully managed: `ios/` and `android/` are generated at build time and never committed.
 
 **Trigger: release tags only.** Everything that reaches testers starts when a release tag (`v<version>`, e.g. `v1.0.1`) is pushed, via [EAS Workflows](https://docs.expo.dev/eas/workflows/get-started/). Nothing builds or ships on a plain push to a branch.
@@ -259,8 +261,6 @@ TestFlight shows testers a "What to Test" note for each build. They come from [`
 **Why read it from `main`:** the App Store Connect event doesn't say which commit the build came from. When the upload completes, the release is already merged and tagged on `main`; the merge back into `develop` may not have happened yet.
 
 ### Distribution: install by link, no Expo Go
-
-> **iOS is paused since December 2026:** the app was removed from App Store Connect, so the TestFlight link no longer works and there's no app for a release to upload to. The iOS parts of this section describe the pipeline as it ran for 1.0.0 and 1.1.0. Android is unaffected.
 
 | Platform | How testers install | Why |
 |---|---|---|
