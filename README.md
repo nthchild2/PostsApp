@@ -117,7 +117,7 @@ Each decision is recorded with the options considered and their trade-offs, in t
 | Loading | Skeletons, no full-screen spinners: Post details shows them after 400ms, the Feed at once, on first load and on each search | [UX §7](docs/UX.md#7-states-every-screen-handles) |
 | Testing | A test design that fakes only the network and tests each layer once, at the cheapest level that proves it | [Testing](docs/TESTING.md) |
 | Process | Gitflow, protected branches, builds on release tags only | [Workflow](docs/WORKFLOW.md) |
-| Releases | Each tag ships a new build or an over-the-air update, chosen by the fingerprint; TestFlight notes come from `CHANGELOG.md` | [Release flow](docs/WORKFLOW.md#release-flow) |
+| Releases | Each tag ships a new build or an over-the-air update, chosen by the fingerprint; release notes come from `CHANGELOG.md` | [Release flow](docs/WORKFLOW.md#release-flow) |
 
 ## Tests
 
